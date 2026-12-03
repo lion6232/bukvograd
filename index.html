@@ -496,6 +496,10 @@ button{cursor:pointer}
 #s-home .mascot img{width:100%;height:100%;object-fit:contain}
 #s-home #b-telegram .ui-icon{width:1.2em;height:1.2em}
 
+
+#s-home .logo{display:flex;align-items:center;justify-content:center}
+#s-home .logo img{display:block;width:100%;max-width:100%;height:auto;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 2px #17386a66)}
+
 </style>
 </head>
 <body>
@@ -517,7 +521,7 @@ button{cursor:pointer}
 
 <section class="screen" id="s-home">
   <div class="grow"></div>
-  <h1 class="logo">Буквоград</h1>
+  <h1 class="logo" aria-label="Буквоград"><img src="assets/bukvograd-logo.svg" alt="Буквоград"></h1>
   <p class="tag" data-i="tag"></p>
   <div class="home-letters" aria-hidden="true"><span>Б</span><span>В</span></div><div class="mascot"><img src="assets/mascot.svg" alt="Рыжий кот из эталонного изображения"></div>
   <p class="hi" id="hi"></p>
