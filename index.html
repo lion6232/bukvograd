@@ -481,6 +481,21 @@ button{cursor:pointer}
 #s-win .win-stars::before{content:"";display:block;width:0}
 #s-win .win-chest{background-image:url("assets/treasure-chest.svg")}
 
+
+/* SVG icon rendering refinements */
+.ui-icon{width:1.3em;height:1.3em;vertical-align:-.22em}
+#s-game .coin-pill .ui-icon{width:26px;height:26px}
+#s-win .win-stars .win-star{width:1em;height:1em;filter:drop-shadow(0 4px 2px #713b00aa)}
+#s-win .win-reward .ui-icon{width:1.05em;height:1.05em;vertical-align:-.15em}
+#s-shop .bar .pill .ui-icon{width:23px;height:23px;vertical-align:middle}
+#s-shop .row span .ui-icon{width:42px;height:42px;vertical-align:middle}
+#s-ranking .avatar{background:linear-gradient(145deg,#ffd6b3,#d98e66);border:2px solid #fff;box-shadow:0 2px 0 #7e9ac7;color:#163e7a}
+#s-settings .langs .tab{display:flex;align-items:center;justify-content:center;gap:3px}
+#s-language .language-choice .ui-icon{width:32px;height:24px;flex:none}
+#s-home .mascot{z-index:1}
+#s-home .mascot img{width:100%;height:100%;object-fit:contain}
+#s-home #b-telegram .ui-icon{width:1.2em;height:1.2em}
+
 </style>
 </head>
 <body>
@@ -704,7 +719,7 @@ function go(id){
   if(id==='shop'){const active=document.querySelector('.screen.on');shopReturn=active?active.id.replace('s-',''):'home'}
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
   if(id==='levels')renderLevels(true);
-  if(id==='shop')$('#shop-coins').textContent='🪙 '+S.coins;
+  if(id==='shop')$('#shop-coins').innerHTML='<svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#coin"></use></svg> '+S.coins;
   if(id==='home')$('#hi').textContent=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)?t('hi')+tg.initDataUnsafe.user.first_name+'!':'';
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -754,7 +769,7 @@ function start(n,daily){
 function renderTop(){
   const s=G.daily?0:(S.st[S.lang][G.n]||0);
   $('#lvl').innerHTML=(G.daily?'📅 '+t('dTag'):t('lvl')+' '+G.n)+' <span style="color:#ffd21f">'+'★'.repeat(s)+'</span>';
-  $('#coins').innerHTML='<span class="coin">●</span> '+S.coins;
+  $('#coins').innerHTML='<svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#coin"></use></svg><span>'+S.coins+'</span>';
 }
 function renderGrid(fresh){
   const {rows,cols}=G.lay,w=$('#gridwrap'),cs=Math.max(22,Math.min(50,Math.floor((w.clientWidth-8-(cols-1)*4)/cols),Math.floor((w.clientHeight-8-(rows-1)*4)/rows)));
@@ -840,11 +855,11 @@ function win(){
   else{const st=S.st[S.lang];st[G.n]=Math.max(st[G.n]||0,stars);if(G.n>=S.lv[S.lang])S.lv[S.lang]=G.n+1}
   save();renderTop();G.reward=reward;
   const tm=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
-  $('#win-stars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+  $('#win-stars').innerHTML=Array.from({length:3},(_,i)=>'<svg class="ui-icon win-star" aria-hidden="true" style="width:1em;height:1em;opacity:'+(i<stars?'1':'.35')+'"><use href="assets/ui-kit.svg#star"></use></svg>').join('');
   $('#win-title').textContent=t('winT');
   $('#win-time').textContent=t('time')+': '+tm;
   $('#win-words').textContent=t('words')+': '+(G.lay.placed.length+G.bonus.size);
-  $('#win-reward').textContent='🪙 +'+reward+' '+t('coins');
+  $('#win-reward').innerHTML='<svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#coin"></use></svg> +'+reward+' '+t('coins');
   go('win');
   buzz('heavy');
 }
