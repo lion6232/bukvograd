@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "languages": {
+    "ru": [],
+    "uk": [],
+    "en": []
+  },
+  "policy": {
+    "require_license": true,
+    "require_version_or_retrieval_date": true,
+    "require_human_editorial_review": true,
+    "do_not_publish_unreviewed_words": true
+  },
+  "status": "sources_not_yet_selected"
+}
