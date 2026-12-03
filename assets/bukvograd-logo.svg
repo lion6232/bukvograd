@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190">
+<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff06a"/><stop offset=".42" stop-color="#ffd12a"/><stop offset="1" stop-color="#ff9d12"/></linearGradient>
+<filter id="depth" x="-20%" y="-20%" width="140%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g font-family="Arial Rounded MT Bold, Trebuchet MS, system-ui, sans-serif" font-weight="1000" text-anchor="middle" paint-order="stroke fill" filter="url(#depth)">
+<text x="360" y="137" font-size="124" letter-spacing="-5" fill="#55244a" stroke="#55244a" stroke-width="26" stroke-linejoin="round">Буквоград</text>
+<text x="360" y="124" font-size="124" letter-spacing="-5" fill="url(#gold)" stroke="#853b13" stroke-width="17" stroke-linejoin="round">Буквоград</text>
+<text x="360" y="124" font-size="124" letter-spacing="-5" fill="url(#gold)" stroke="#ffd85b" stroke-width="3" stroke-linejoin="round">Буквоград</text>
+</g></svg>
