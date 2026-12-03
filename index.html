@@ -1191,9 +1191,22 @@ document.querySelectorAll('#s-settings [data-act]').forEach(b=>b.onclick=()=>{
 async function loadExactHomeArtwork(){
   const target=document.getElementById('home-reference-image');
   if(!target)return;
-  target.src='assets/reference/home-screen.webp?v=1';
   target.alt='Буквоград — главный экран';
-  target.onerror=()=>console.error('Не найден assets/reference/home-screen.webp');
+  target.onerror=async()=>{
+    console.error('Не найден assets/reference/home-screen.webp; временно загружаю прежний экран');
+    try{
+      if(!window.JSZip)throw new Error('JSZip недоступен');
+      const response=await fetch('bukvograd_reference_assets.zip',{cache:'no-store'});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      const archive=await JSZip.loadAsync(await response.arrayBuffer());
+      const entry=archive.file('bukvograd-reference-assets/home-reference-full.png');
+      if(!entry)throw new Error('Нет резервного изображения');
+      const blob=await entry.async('blob');
+      const url=URL.createObjectURL(blob);
+      target.onerror=null;target.onload=()=>URL.revokeObjectURL(url);target.src=url;
+    }catch(error){console.error('Не удалось загрузить резервное изображение',error);}
+  };
+  target.src='assets/reference/home-screen.webp?v=1';
 }
 loadExactHomeArtwork();loadExactHomeArtwork();
 
