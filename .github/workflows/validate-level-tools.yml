@@ -1,0 +1,24 @@
+name: Validate level tooling
+
+on:
+  push:
+    paths:
+      - "scripts/levels/**"
+      - "tests/**"
+      - ".github/workflows/validate-level-tools.yml"
+  pull_request:
+    paths:
+      - "scripts/levels/**"
+      - "tests/**"
+      - ".github/workflows/validate-level-tools.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run validator tests
+        run: python -m unittest discover -s tests -v
