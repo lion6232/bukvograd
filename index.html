@@ -459,6 +459,28 @@ button{cursor:pointer}
  #s-game #wheelbox{height:30%;min-height:175px}
 }
 
+
+/* Actual SVG foreground art assets */
+.ui-icon{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.22em;flex:none;overflow:visible}
+.ib .ui-icon{width:62%;height:62%;vertical-align:middle}
+.daily .di .ui-icon{width:38px;height:38px}
+#b-telegram .ui-icon{width:1.25em;height:1.25em;margin-right:.25em}
+.menu-tile .ui-icon{width:1.55em;height:1.55em}
+#s-shop .row .ui-icon{width:1.45em;height:1.45em}
+#s-win .win-reward .ui-icon{width:1.05em;height:1.05em}
+#s-settings .langs .ui-icon{width:25px;height:19px;vertical-align:middle;margin-right:3px}
+#s-language .language-choice .ui-icon{width:32px;height:24px}
+#s-language .language-choice span{font-size:0}
+#s-game .pill.coin-pill{display:flex;align-items:center;gap:5px}
+#s-game .coin-pill .ui-icon{width:27px;height:27px}
+#s-game .coin-pill span{display:inline-block}
+.avatar{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff,#f4c8a7 48%,#b87555);border:2px solid #fff;box-shadow:0 2px 0 #8aa8d6;color:#17427d;font-size:13px!important;font-weight:1000}
+#s-home .mascot img{object-fit:contain}
+#s-home .home-letters span{font-family:system-ui,sans-serif}
+#s-win .win-stars{display:flex;justify-content:center;gap:4px}
+#s-win .win-stars::before{content:"";display:block;width:0}
+#s-win .win-chest{background-image:url("assets/treasure-chest.svg")}
+
 </style>
 </head>
 <body>
@@ -485,30 +507,30 @@ button{cursor:pointer}
   <div class="home-letters" aria-hidden="true"><span>Б</span><span>В</span></div><div class="mascot"><img src="assets/mascot.svg" alt="Рыжий кот из эталонного изображения"></div>
   <p class="hi" id="hi"></p>
   <button class="btn" id="b-play" data-i="play"></button>
-  <button class="btn blue" id="b-telegram">✈ Войти через Telegram</button>
+  <button class="btn blue" id="b-telegram"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#telegram"></use></svg> Войти через Telegram</button>
   <button class="btn blue" id="b-set0" data-i="settings"></button>
   <div class="menu-grid">
-    <button class="menu-tile" id="b-rank"><b>🏆</b><span data-i="rating"></span></button>
-    <button class="menu-tile" id="b-shop-home"><b>💡</b><span data-i="shop"></span></button>
+    <button class="menu-tile" id="b-rank"><b><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#trophy"></use></svg></b><span data-i="rating"></span></button>
+    <button class="menu-tile" id="b-shop-home"><b><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#bulb"></use></svg></b><span data-i="shop"></span></button>
   </div>
 </section>
 
 <section class="screen" id="s-levels">
-  <div class="bar"><button class="ib" data-go="home">🏠</button><h2 data-i="levels"></h2><button class="ib" id="b-set">⚙️</button></div>
+  <div class="bar"><button class="ib" data-go="home"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#home"></use></svg></button><h2 data-i="levels"></h2><button class="ib" id="b-set"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#gear"></use></svg></button></div>
   <div class="tabs"><button class="tab on" data-i="tabN"></button><button class="tab" id="t-er" data-i="tabE"></button></div>
   <div class="pager"><button class="ib" id="pg-prev">‹</button><span id="pgt"></span><button class="ib" id="pg-next">›</button></div>
   <div id="lv-grid" class="lvgrid"></div>
-  <button class="daily" id="b-daily"><span class="di">📅</span><span><b data-i="daily"></b><small id="dt"></small></span><span class="go">▶</span></button>
+  <button class="daily" id="b-daily"><span class="di"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#calendar"></use></svg></span><span><b data-i="daily"></b><small id="dt"></small></span><span class="go">▶</span></button>
 </section>
 
 <section class="screen" id="s-game">
-  <div class="bar"><button class="ib" id="b-pause">Ⅱ</button><div class="pill" id="coins"></div><div class="pill cn" id="lvl"></div><button class="ib" id="b-game-shop">💡</button></div>
+  <div class="bar"><button class="ib" id="b-pause"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#pause"></use></svg></button><div class="pill coin-pill" id="coins"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#coin"></use></svg><span></span></div><div class="pill cn" id="lvl"></div><button class="ib" id="b-game-shop"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#bulb"></use></svg></button></div>
   <div id="gridwrap"><div id="grid"></div></div>
   <div id="cur"></div>
   <div id="wheelbox">
-    <button class="ib sh" id="b-shuf">🔀</button>
+    <button class="ib sh" id="b-shuf"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#shuffle"></use></svg></button>
     <div id="wheel"><svg id="trail"></svg></div>
-    <button class="ib hint" id="b-hint">💡</button>
+    <button class="ib hint" id="b-hint"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#bulb"></use></svg></button>
   </div>
 </section>
 
@@ -516,20 +538,20 @@ button{cursor:pointer}
 <section class="screen" id="s-shop">
   <div class="bar"><button class="ib" data-go="game">←</button><h2 data-i="shop"></h2><div class="pill" id="shop-coins"></div></div>
   <div class="panel"><h3 data-i="shop"></h3>
-    <div class="row"><span>💡</span><b data-i="hL"></b><button data-buy="l">100 🪙</button></div>
-    <div class="row"><span>🪄</span><b data-i="hW"></b><button data-buy="w">200 🪙</button></div>
-    <div class="row"><span>🔀</span><b data-i="shuffle"></b><button data-buy="shuffle">150 🪙</button></div>
+    <div class="row"><span><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#bulb"></use></svg></span><b data-i="hL"></b><button data-buy="l">100 🪙</button></div>
+    <div class="row"><span><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#wand"></use></svg></span><b data-i="hW"></b><button data-buy="w">200 🪙</button></div>
+    <div class="row"><span><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#shuffle"></use></svg></span><b data-i="shuffle"></b><button data-buy="shuffle">150 🪙</button></div>
     
   </div>
   <div class="grow"></div><button class="btn blue" data-go="game" data-i="back"></button>
 </section>
 <section class="screen" id="s-ranking">
-  <div class="bar"><button class="ib" data-go="home">🏠</button><h2 data-i="rating"></h2><button class="ib" data-go="settings">⚙️</button></div>
-  <div class="panel"><h3 data-i="rankTitle"></h3><div class="rankline"><span>1</span><span>🧑🏻</span><b>Chat Warriors</b><strong>2450</strong></div>
-    <div class="rankline"><span>2</span><span>🧔🏻</span><b>Буквоманы</b><strong>2310</strong></div>
-    <div class="rankline"><span>3</span><span>👨🏼</span><b>Умники</b><strong>2200</strong></div>
-    <div class="rankline"><span>4</span><span>👩🏻</span><b>Книжные</b><strong>2100</strong></div>
-    <div class="rankline"><span>5</span><span>🧑🏽</span><b>Эрудиты</b><strong>1980</strong></div>
+  <div class="bar"><button class="ib" data-go="home"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#home"></use></svg></button><h2 data-i="rating"></h2><button class="ib" data-go="settings"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#gear"></use></svg></button></div>
+  <div class="panel"><h3 data-i="rankTitle"></h3><div class="rankline"><span>1</span><span class="avatar">1</span><b>Chat Warriors</b><strong>2450</strong></div>
+    <div class="rankline"><span>2</span><span class="avatar">2</span><b>Буквоманы</b><strong>2310</strong></div>
+    <div class="rankline"><span>3</span><span class="avatar">3</span><b>Умники</b><strong>2200</strong></div>
+    <div class="rankline"><span>4</span><span class="avatar">4</span><b>Книжные</b><strong>2100</strong></div>
+    <div class="rankline"><span>5</span><span class="avatar">5</span><b>Эрудиты</b><strong>1980</strong></div>
     <p style="text-align:center;margin:12px 0 0;font-size:13px;color:#5574a7" data-i="rankDemo"></p>
   </div>
   <div class="grow"></div><button class="btn blue" data-go="home" data-i="back"></button>
@@ -537,7 +559,7 @@ button{cursor:pointer}
 <section class="screen" id="s-settings">
   <div class="bar"><button class="ib" data-go="home">🏠</button><h2 data-i="settings"></h2><button class="ib" data-go="home">✕</button></div>
   <div class="panel"><h3 data-i="settings"></h3>
-    <div class="setting-line"><b data-i="lang"></b><div class="langs" style="margin:0"><button class="tab" data-lang="ru">🇷🇺 RU</button><button class="tab" data-lang="en">🇬🇧 EN</button><button class="tab" data-lang="uk">🇺🇦 UA</button></div></div>
+    <div class="setting-line"><b data-i="lang"></b><div class="langs" style="margin:0"><button class="tab" data-lang="ru"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#flag-ru"></use></svg> RU</button><button class="tab" data-lang="en"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#flag-uk"></use></svg> EN</button><button class="tab" data-lang="uk"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#flag-ua"></use></svg> UA</button></div></div>
     <div class="setting-line"><span data-i="sound"></span><button class="switch on" data-switch="sound"></button></div>
     <div class="setting-line"><span data-i="music"></span><button class="switch on" data-switch="music"></button></div>
     <div class="setting-line"><span data-i="notify"></span><button class="switch on" data-switch="notify"></button></div>
@@ -554,7 +576,7 @@ button{cursor:pointer}
     <div class="win-ribbon" id="win-title">Уровень пройден!</div>
     <div class="win-stat" id="win-time">Время: 00:42</div>
     <div class="win-stat" id="win-words">Слова: 7</div>
-    <div class="win-reward" id="win-reward">🪙 +30</div>
+    <div class="win-reward" id="win-reward"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#coin"></use></svg> +30</div>
     <div class="win-chest" aria-label="Сундук с монетами"></div>
     <button class="btn" id="b-win-next">Следующий</button>
     <button class="ib win-home" id="b-win-home">⌂</button>
@@ -563,9 +585,9 @@ button{cursor:pointer}
 <section class="screen" id="s-language">
   <div class="language-card">
     <h2>Выберите язык</h2>
-    <button class="language-choice" data-set-language="ru"><span>🇷🇺</span><b>Русский</b></button>
-    <button class="language-choice" data-set-language="en"><span>🇬🇧</span><b>English</b></button>
-    <button class="language-choice" data-set-language="uk"><span>🇺🇦</span><b>Українська</b></button>
+    <button class="language-choice" data-set-language="ru"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#flag-ru"></use></svg><b>Русский</b></button>
+    <button class="language-choice" data-set-language="en"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#flag-uk"></use></svg><b>English</b></button>
+    <button class="language-choice" data-set-language="uk"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#flag-ua"></use></svg><b>Українська</b></button>
     <button class="btn" id="b-language-ok">OK</button>
   </div>
 </section>
