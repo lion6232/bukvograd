@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Буквоград</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap">
+<style>
+:root{--deep:#1d3fa8;--gold:#ffc928;--gold2:#ff9d00;--green:#43d25a;--green2:#1fa23a;--tile:#fff4e0;--ink:#2b2f6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2f5fe0;font-family:'Nunito',system-ui,sans-serif;font-weight:900;color:#fff}
+#app{position:fixed;inset:0;max-width:480px;margin:0 auto;overflow:hidden;background:linear-gradient(#8fd3ff,#4a8cff 55%,#2f5fe0);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.city{position:absolute;left:0;right:0;bottom:0;height:40%;opacity:.5;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='xMidYMax slice'%3E%3Cg%3E%3Crect x='6' y='96' width='54' height='104' rx='6' fill='%237a5cd6'/%3E%3Crect x='66' y='56' width='46' height='144' rx='6' fill='%235b8be8'/%3E%3Crect x='118' y='110' width='60' height='90' rx='6' fill='%23e86aa6'/%3E%3Crect x='184' y='70' width='48' height='130' rx='6' fill='%23f2a43a'/%3E%3Crect x='238' y='104' width='56' height='96' rx='6' fill='%2346b87a'/%3E%3Crect x='300' y='60' width='44' height='140' rx='6' fill='%237a5cd6'/%3E%3Crect x='350' y='100' width='50' height='100' rx='6' fill='%235b8be8'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:14px;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+.grow{flex:1}
+.logo{margin:0;text-align:center;font-size:58px;line-height:1;color:var(--gold);-webkit-text-stroke:7px #7a3a00;paint-order:stroke fill;text-shadow:0 6px 0 #7a3a00}
+.tag{text-align:center;font-size:21px;margin:14px 0;text-shadow:0 2px 0 #1d3fa8aa}
+.mascot{text-align:center;font-size:120px;line-height:1.1;filter:drop-shadow(0 8px 0 #0002)}
+.hi{text-align:center;margin:8px 0 14px;min-height:22px}
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:15px 22px;font:inherit;font-size:22px;color:#fff;background:linear-gradient(var(--green),var(--green2));box-shadow:0 5px 0 #14702a,0 9px 14px #0004;margin-top:12px;text-shadow:0 2px 0 #0003}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #14702a}
+.btn.blue{background:linear-gradient(#4f9bff,#1d56d6);box-shadow:0 5px 0 #12389a,0 9px 14px #0004}
+.btn.gold{background:linear-gradient(var(--gold),var(--gold2));box-shadow:0 5px 0 #b86a00,0 9px 14px #0004;color:#5a2d00;text-shadow:none}
+.btn[disabled]{filter:grayscale(1);opacity:.6}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar h2{flex:1;margin:0;text-align:center;font-size:24px;background:#1d3fa855;border-radius:16px;padding:8px}
+.ib{width:46px;height:46px;border:0;border-radius:50%;font-size:22px;color:#fff;background:linear-gradient(#4f9bff,#1d56d6);box-shadow:0 4px 0 #12389a,0 6px 10px #0004;flex:none}
+.ib:active{transform:translateY(2px)}
+.pill{background:#1d3fa8cc;border-radius:18px;padding:9px 14px;font-size:19px;box-shadow:inset 0 0 0 2px #ffffff33}
+.pill.cn{margin-left:auto}
+.tabs{display:flex;gap:10px;margin-bottom:12px}
+.tab{flex:1;border:0;border-radius:16px;padding:11px;font:inherit;font-size:19px;color:#fff;background:#1d3fa8cc}
+.tab.on{background:#fff;color:var(--ink)}
+.pager{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:20px}.pager .ib{width:38px;height:38px;font-size:22px}.langs{display:flex;gap:8px;margin:10px 0 4px}.langs .tab{font-size:16px;padding:10px 4px}
+.lvgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.lv{aspect-ratio:1;border:0;border-radius:14px;font:inherit;font-size:24px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#cfe3ff,#9fc3f5);box-shadow:0 4px 0 #6d96d6;color:var(--ink)}
+.lv em{font-style:normal;font-size:12px;color:#e8a100;letter-spacing:1px;line-height:1}
+.lv.cur{background:linear-gradient(#ffe066,#ffb300);box-shadow:0 4px 0 #b86a00}
+.lv.lock{background:#5a78b8;box-shadow:0 4px 0 #3b5896;font-size:20px;opacity:.85}
+.daily{margin-top:auto;display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;padding:12px 14px;font:inherit;color:var(--ink);text-align:left;background:linear-gradient(#fff4e0,#ffd9a0);box-shadow:0 5px 0 #c98d3c,0 8px 14px #0004}
+.daily b{display:block;font-size:19px}.daily small{font-size:15px;color:#7a5a2a}
+.di{font-size:34px}.go{margin-left:auto;background:var(--gold2);color:#fff;border-radius:10px;padding:7px 11px}
+#gridwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#grid{display:grid;gap:4px}
+#grid i{display:block}
+.c{width:var(--cs);height:var(--cs);border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:calc(var(--cs)*.62);color:transparent;background:#d6ebff;box-shadow:0 3px 0 #8fb8ea}
+.c.on{color:var(--ink);background:var(--tile);box-shadow:0 3px 0 #c9b48f}
+.c.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.18)}}
+#cur{height:46px;margin:6px auto;min-width:90px;padding:0 22px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:28px;letter-spacing:3px;background:#1d3fa8cc;opacity:0;transition:opacity .15s}
+#cur.v{opacity:1}#cur.ok{background:var(--green2)}#cur.shake{animation:sh .3s;background:#d63c3c}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#wheelbox{position:relative;height:290px;display:flex;justify-content:center;align-items:center}
+#wheel{position:relative;width:270px;height:270px;border-radius:50%;background:radial-gradient(#fffaf0,#f1dfc0);box-shadow:0 7px 0 #b99b68,0 12px 20px #0005;touch-action:none}
+#trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#trail polyline{fill:none;stroke:#43d25acc;stroke-width:14;stroke-linecap:round;stroke-linejoin:round}
+.wl{position:absolute;width:56px;height:56px;display:grid;place-items:center;border-radius:50%;font-size:34px;color:var(--ink);pointer-events:none;transition:background .1s,color .1s}
+.wl.on{background:var(--green2);color:#fff}
+.sh,.hint{position:absolute;bottom:6px}.sh{left:0}.hint{right:0}
+.hint small{position:absolute;right:-4px;bottom:-4px;font-size:12px;background:var(--gold);color:#5a2d00;border-radius:9px;padding:2px 6px}
+.modal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0a1a5588;padding:20px;z-index:5}
+.modal.on{display:flex}
+.card{width:100%;max-height:100%;overflow:auto;text-align:center;border-radius:26px;padding:22px 18px;background:linear-gradient(#2d6bff,#1d3fa8);box-shadow:0 0 0 4px #ffffff55,0 14px 30px #000a}
+.card h3{margin:0 0 10px;font-size:30px;color:var(--gold);text-shadow:0 3px 0 #7a3a00}
+.stars{font-size:54px;letter-spacing:4px;color:#ffd21f;text-shadow:0 4px 0 #b86a00}
+.stars s{color:#ffffff55;text-decoration:none}
+.row{display:flex;align-items:center;gap:10px;background:#fff4e0;color:var(--ink);border-radius:16px;padding:10px 12px;margin-top:10px;text-align:left}
+.row span{font-size:30px}.row b{flex:1;font-size:19px}
+.row button{border:0;border-radius:12px;padding:9px 12px;font:inherit;font-size:17px;color:#fff;background:linear-gradient(var(--green),var(--green2));box-shadow:0 3px 0 #14702a}
+.stat{font-size:21px;margin:6px 0}
+.coin{color:var(--gold)}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#000c;border-radius:14px;padding:10px 16px;font-size:17px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;white-space:nowrap}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="city"></div>
+
+<section class="screen" id="s-home">
+  <div class="grow"></div>
+  <h1 class="logo">Буквоград</h1>
+  <p class="tag" data-i="tag"></p>
+  <div class="mascot">🐱</div>
+  <p class="hi" id="hi"></p>
+  <button class="btn" id="b-play" data-i="play"></button>
+  <button class="btn blue" id="b-set0" data-i="settings"></button>
+</section>
+
+<section class="screen" id="s-levels">
+  <div class="bar"><button class="ib" data-go="home">🏠</button><h2 data-i="levels"></h2><button class="ib" id="b-set">⚙️</button></div>
+  <div class="tabs"><button class="tab on" data-i="tabN"></button><button class="tab" id="t-er" data-i="tabE"></button></div>
+  <div class="pager"><button class="ib" id="pg-prev">‹</button><span id="pgt"></span><button class="ib" id="pg-next">›</button></div>
+  <div id="lv-grid" class="lvgrid"></div>
+  <button class="daily" id="b-daily"><span class="di">📅</span><span><b data-i="daily"></b><small id="dt"></small></span><span class="go">▶</span></button>
+</section>
+
+<section class="screen" id="s-game">
+  <div class="bar"><button class="ib" data-go="levels">←</button><div class="pill" id="lvl"></div><div class="pill cn" id="coins"></div></div>
+  <div id="gridwrap"><div id="grid"></div></div>
+  <div id="cur"></div>
+  <div id="wheelbox">
+    <button class="ib sh" id="b-shuf">🔀</button>
+    <div id="wheel"><svg id="trail"></svg></div>
+    <button class="ib hint" id="b-hint">💡</button>
+  </div>
+</section>
+
+<div class="modal" id="m"><div class="card" id="mc"></div></div>
+<div id="toast"></div>
+</div>
+
+<script>
+//#PURE
+const RAW={
+ru:"КОТ ДОМ ЛЕС СОН НОС РОТ ЛУК МАК РАК БАК ЛОБ ЛЕВ ДУБ ЗУБ МЕД ХОР ШАР ЖУК СОК СЫН ДЫМ ЛЕД СЫР СОМ ТОК ТОН МИР ЛАК ГОД РОД ЛОТ КИТ ЛИС ШОК РОГ ДАР ОСА ФОН ЛЕН ТОП ПЕС ВОР РОВ ОКО АКТ БОТ ШАГ РОК РОМ МАРШ ШАРМ КАРМА КОРТ ДОМА МОДА НОТА ЛУНА ВОДА ИГРА РУКА НОГА ГОРА РЕКА ЗИМА ЛЕТО ПЕНА МОРЕ ПОЛЕ СТОЛ ЛИСА МИНА ШИНА ЛАПА ПЛАН ПЛЕН ПЛОТ КОРА РОТА КРОТ БОЛТ ТЕЛО ТАРА ВАТА ТИНА РАНА КОЛА МОСТ СТОП ПОСТ ПОРТ СОРТ ТОРС РЫБА ВОЛК ДВОР СЛОН СОЛЬ ЛЕНЬ ТЕНЬ ДЕНЬ ПАРК РОСА ТУЧА ДАЧА РЫБКА ПЕСОК ГОРОД ТРАВА СТОЛБ ШКОЛА ЛЕНТА ПЛАТА ПЛАТО ЛАПТА КАРТА НИТКА СМЕТА МЕСТО СПОРТ ВРАТА КОРОВА ЛОПАТА МАШИНА ДОРОГА ПАЛЬТО КАРТОН ПЛАНЕТА ТЕЛЕФОН САМОЛЕТ КАРТИНА РОМАШКА",
+uk:"КІТ ДІМ ЛІС СОН НІС ЛУК МАК РАК БАК ЛЕВ ДУБ ЗУБ МЕД ХОР ШАР ЖУК СІК СИН ДИМ ЛІД СИР СОМ ТОК ТОН МИР РІК ВІК ГІД КИТ ЛАК ДАР РОГ ОКО АКТ ПЕС ЛОТ ФОН ШОК ТОП ГРА МАРШ ШАРМ КАРМА КОРТ НОТА ЛУНА ВОДА РУКА НОГА ГОРА РІКА ЗИМА ЛІТО МОРЕ ПОЛЕ СТІЛ ЛИСА МІНА ШИНА ЛАПА ПЛАН КОРА РОТА КРОВ ТІЛО МІСТ ПОРТ СОРТ ТОРС СТОП ПОСТ ВАТА ТАРА ТИНА РАНА ШАНА КОЛА ВОВК СЛОН ДАЧА ТУЧА РОСА ПАРК ДЕНЬ ТІНЬ СІЛЬ РИБА РИБКА ЗІРКА ЛІТАК КНИГА ШКОЛА ТРАВА ЛЕНТА ПЛАТА ПЛАТО КАРТА НИТКА МІСТО СПОРТ СТОВП ТАЛАН СТІНА КОРОВА ЛОПАТА МАШИНА ДОРОГА ПАЛЬТО КАРТОН ПЛАНЕТА САМОЛІТ КАРТИНА РОМАШКА ТЕЛЕФОН",
+en:"CAT DOG SUN MAP HAT BAT RAT PEN TEN NET ANT ART ARM ASH BED BOX BUS CAR CUP EAR EGG EYE FAN FOX HEN ICE JAM KEY LEG LIP MAN MUG NUT OWL PIG RED RIB ROD SEA SIT TEA TIN TOE WET WIN ZOO AGE ARE ERA EAT ATE ONE OAR END AND OLD MET MAT PAT PAN TAN PET PEA TAP NAP DIG BIG BID RID GOD NOD RAN RAG TIE SET YEN MEN NEW WIT RIM TIME ITEM EMIT MITE LAKE LANE LATE PLAN PEAT LEAN TAKE MAKE MEAT TEAM MATE RATE TEAR NEAR EARN RAGE DRAG DEAR DARE READ GEAR OGRE GONE ROSE SORT SOFT REST FORT TIRE TIER RENT WENT WINE WIRE LIVE VILE EVIL VEIL SIRE RISE LIES BIRD RIDE GRID CASE CAST SALT LAST EAST SEAT STAR ARMS RATS ARTS STEM TERM ROAD MONEY RIDGE PLANE PLANT PLATE PANEL RANGE ANGER ORGAN GRAND STORE WRITE SCALE LEAST SLATE STALE STEAL TALES SMART TEAMS MATES STEAM TERMS TEARS LIVER MAKER MASTER STREAM PLANET GARDEN DANGER GANDER MARKET WINTER ORANGE BRIDGE CASTLE FOREST MONKEY DRAGON SILVER"
+};
+const DICT={};for(const l in RAW)DICT[l]=[...new Set(RAW[l].split(/\s+/).filter(Boolean))];
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(a,R){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fits(w,root){const p=[...root];for(const ch of w){const k=p.indexOf(ch);if(k<0)return false;p.splice(k,1)}return true}
+// Бесконечные уровни: сложность растёт с номером n (размер колеса и число слов).
+function genLevel(lang,n,salt){
+  const D=DICT[lang],R=rng(hash(lang+'|'+n+'|'+salt));
+  let size=Math.min(7,3+Math.ceil(n/8));
+  if(n>8&&R()<0.35)size--;
+  const want=Math.min(10,3+Math.floor(n/3));
+  let roots=[];
+  for(let s=size;s>=4&&!roots.length;s--)roots=D.filter(w=>w.length===s);
+  const need=Math.max(3,Math.min(want-1,6)),good=[];let best=null;
+  for(const root of roots){
+    const subs=D.filter(w=>w!==root&&fits(w,root));
+    if(!best||subs.length>best.subs.length)best={root,subs};
+    if(subs.length>=need)good.push({root,subs});
+  }
+  const c=good.length?good[Math.floor(R()*good.length)]:best;
+  const pick=shuf(c.subs,R).slice(0,want-1);
+  return{letters:c.root,words:[c.root,...pick],valid:[c.root,...c.subs]};
+}
+function layoutOnce(order){
+  const cells=new Map(),placed=[],key=(r,c)=>r+','+c;
+  const ok=(w,r,c,d)=>{
+    const dr=d?1:0,dc=d?0:1;
+    if(cells.has(key(r-dr,c-dc))||cells.has(key(r+dr*w.length,c+dc*w.length)))return false;
+    let x=0;
+    for(let k=0;k<w.length;k++){
+      const rr=r+dr*k,cc=c+dc*k,e=cells.get(key(rr,cc));
+      if(e){if(e.ch!==w[k]||e.d.has(d))return false;x++}
+      else if(cells.has(key(rr+dc,cc+dr))||cells.has(key(rr-dc,cc-dr)))return false;
+    }
+    return x>0;
+  };
+  const put=(w,r,c,d)=>{for(let k=0;k<w.length;k++){const kk=key(r+(d?k:0),c+(d?0:k));let e=cells.get(kk);if(!e){e={ch:w[k],d:new Set()};cells.set(kk,e)}e.d.add(d)}placed.push({w,r,c,d})};
+  const area=(w,r,c,d)=>{let a=r,b=r,x=c,y=c;for(const p of placed){a=Math.min(a,p.r);b=Math.max(b,p.r+(p.d?p.w.length-1:0));x=Math.min(x,p.c);y=Math.max(y,p.c+(p.d?0:p.w.length-1))}
+    b=Math.max(b,r+(d?w.length-1:0));y=Math.max(y,c+(d?0:w.length-1));const h=b-a+1,wd=y-x+1;return h*wd+Math.abs(h-wd)*3};
+  put(order[0],0,0,0);
+  const extra=[];
+  for(const w of order.slice(1)){
+    let best=null,bs=1e9;
+    for(const p of placed)for(let i=0;i<p.w.length;i++)for(let j=0;j<w.length;j++){
+      if(p.w[i]!==w[j])continue;
+      const d=1-p.d,cr=p.r+(p.d?i:0),cc=p.c+(p.d?0:i),r=d?cr-j:cr,c=d?cc:cc-j;
+      if(!ok(w,r,c,d))continue;
+      const s=area(w,r,c,d);if(s<bs){bs=s;best=[r,c,d]}
+    }
+    best?put(w,...best):extra.push(w);
+  }
+  let r0=1e9,c0=1e9,r1=-1e9,c1=-1e9;
+  for(const p of placed){r0=Math.min(r0,p.r);c0=Math.min(c0,p.c);r1=Math.max(r1,p.r+(p.d?p.w.length-1:0));c1=Math.max(c1,p.c+(p.d?0:p.w.length-1))}
+  return{placed:placed.map(p=>({w:p.w,r:p.r-r0,c:p.c-c0,d:p.d})),rows:r1-r0+1,cols:c1-c0+1,extra,score:extra.length*1000+(Math.max(r1-r0+1,c1-c0+1)>9?500:0)+(r1-r0+1)*(c1-c0+1)};
+}
+function layout(words){
+  const base=[...words].sort((a,b)=>b.length-a.length),R=rng(hash(words.join('')));
+  let best=layoutOnce(base);
+  for(let t=0;t<40;t++){
+    const l=layoutOnce([base[0],...shuf(base.slice(1),R)]);if(l.score<best.score)best=l;
+  }
+  return best;
+}
+//#END
+
+const $=s=>document.querySelector(s);
+const tg=window.Telegram&&Telegram.WebApp;
+try{if(tg){tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor('#8fd3ff')}}catch(e){}
+const buzz=x=>{try{tg&&tg.HapticFeedback?tg.HapticFeedback.impactOccurred(x||'light'):navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
+
+const LANGS=['ru','uk','en'],LN={ru:'🇷🇺 RU',uk:'🇺🇦 UA',en:'🇬🇧 EN'};
+const T={
+ru:{tag:'Собирай слова.<br>Прокачивай мозг!',play:'▶ Играть',settings:'⚙️ Настройки',levels:'Выбор уровня',tabN:'Обычный',tabE:'Эрудит',erSoon:'Словарь «Эрудит» скоро',daily:'Ежедневный уровень',dReward:'Награда +50 монет',dNew:'Новый через ',dDone:'Сегодня уже пройден',dTag:'Ежедневный',lvl:'Уровень',noCoins:'Не хватает монет',dup:'Это слово уже найдено',bonus:'Бонусное слово! +2 монеты',shop:'Магазин подсказок',hL:'Показать букву',hW:'Открыть слово',adC:'+50 монет за рекламу',watch:'Смотреть',back:'Назад',close:'Закрыть',reset:'Сбросить прогресс',reset2:'Нажми ещё раз',resetOk:'Прогресс сброшен',winT:'Уровень пройден!',time:'Время',words:'Слова',coins:'монет',dbl:'🎬 x2 за рекламу',next:'Следующий',toLv:'К уровням',hi:'Привет, ',lang:'Язык',adTest:'Тест: реклама просмотрена'},
+uk:{tag:'Збирай слова.<br>Прокачуй мозок!',play:'▶ Грати',settings:'⚙️ Налаштування',levels:'Вибір рівня',tabN:'Звичайний',tabE:'Ерудит',erSoon:'Словник «Ерудит» незабаром',daily:'Щоденний рівень',dReward:'Нагорода +50 монет',dNew:'Новий через ',dDone:'Сьогодні вже пройдено',dTag:'Щоденний',lvl:'Рівень',noCoins:'Не вистачає монет',dup:'Це слово вже знайдено',bonus:'Бонусне слово! +2 монети',shop:'Магазин підказок',hL:'Показати літеру',hW:'Відкрити слово',adC:'+50 монет за рекламу',watch:'Дивитися',back:'Назад',close:'Закрити',reset:'Скинути прогрес',reset2:'Натисни ще раз',resetOk:'Прогрес скинуто',winT:'Рівень пройдено!',time:'Час',words:'Слова',coins:'монет',dbl:'🎬 x2 за рекламу',next:'Далі',toLv:'До рівнів',hi:'Привіт, ',lang:'Мова',adTest:'Тест: рекламу переглянуто'},
+en:{tag:'Find words.<br>Train your brain!',play:'▶ Play',settings:'⚙️ Settings',levels:'Levels',tabN:'Normal',tabE:'Expert',erSoon:'Expert dictionary coming soon',daily:'Daily level',dReward:'Reward +50 coins',dNew:'New in ',dDone:'Already done today',dTag:'Daily',lvl:'Level',noCoins:'Not enough coins',dup:'Already found',bonus:'Bonus word! +2 coins',shop:'Hint shop',hL:'Reveal a letter',hW:'Reveal a word',adC:'+50 coins for an ad',watch:'Watch',back:'Back',close:'Close',reset:'Reset progress',reset2:'Tap again',resetOk:'Progress reset',winT:'Level complete!',time:'Time',words:'Words',coins:'coins',dbl:'🎬 x2 for an ad',next:'Next',toLv:'To levels',hi:'Hi, ',lang:'Language',adTest:'Test: ad watched'}
+};
+let S={};
+try{S=JSON.parse(localStorage.getItem('wg2'))||{}}catch(e){}
+const detect=()=>{let c='';try{c=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||navigator.language||''}catch(e){}c=c.slice(0,2).toLowerCase();return c==='ru'||c==='uk'?c:'en'};
+S=Object.assign({coins:100,lang:detect(),salt:String(Math.floor(Math.random()*1e9)),lv:{ru:1,uk:1,en:1},st:{ru:{},uk:{},en:{}},daily:''},S);
+const save=()=>{try{localStorage.setItem('wg2',JSON.stringify(S))}catch(e){}};
+const t=k=>T[S.lang][k];
+const toast=x=>{const e=$('#toast');e.textContent=x;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
+function applyLang(){document.documentElement.lang=S.lang;document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=t(e.dataset.i))}
+
+// Заглушка рекламного модуля: позже здесь будет вызов рекламной сети.
+// Контракт: Ads.rewarded() -> Promise<boolean> (true = просмотр засчитан).
+const Ads={rewarded:()=>new Promise(r=>{toast(t('adTest'));setTimeout(()=>r(true),700)})};
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
+  if(id==='levels')renderLevels(true);
+  if(id==='home')$('#hi').textContent=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)?t('hi')+tg.initDataUnsafe.user.first_name+'!':'';
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('#b-play').onclick=()=>go('levels');
+$('#t-er').onclick=()=>toast(t('erSoon'));
+$('#b-set').onclick=$('#b-set0').onclick=()=>modal(`<h3>${t('settings').replace('⚙️ ','')}</h3><div class="stat">${t('lang')}</div>
+<div class="langs">${LANGS.map(l=>`<button class="tab${l===S.lang?' on':''}" data-act="lang" data-l="${l}">${LN[l]}</button>`).join('')}</div>
+<button class="btn blue" data-act="reset">${t('reset')}</button><button class="btn" data-act="close">${t('close')}</button>`);
+
+const dayKey=()=>new Date().toLocaleDateString('sv');
+function tickDaily(){
+  const e=$('#dt');if(!e)return;
+  if(S.daily===dayKey()){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.floor((m-n)/1000),p=x=>String(x).padStart(2,'0');e.textContent=t('dNew')+p(Math.floor(s/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60)}
+  else e.textContent=t('dReward');
+}
+setInterval(tickDaily,1000);
+$('#b-daily').onclick=()=>S.daily===dayKey()?toast(t('dDone')):start(1,true);
+
+let pg=0;
+const curL=()=>S.lv[S.lang];
+function renderLevels(reset){
+  if(reset)pg=Math.floor((curL()-1)/20);
+  const g=$('#lv-grid');g.innerHTML='';const base=pg*20;
+  for(let i=1;i<=20;i++){
+    const n=base+i,b=document.createElement('button');
+    if(n<curL()){const s=S.st[S.lang][n]||1;b.className='lv';b.innerHTML=`<span>${n}</span><em>${'★'.repeat(s)+'☆'.repeat(3-s)}</em>`;b.onclick=()=>start(n)}
+    else if(n===curL()){b.className='lv cur';b.innerHTML=`<span>${n}</span><em>▶</em>`;b.onclick=()=>start(n)}
+    else{b.className='lv lock';b.textContent='🔒'}
+    g.append(b);
+  }
+  $('#pgt').textContent=(base+1)+'–'+(base+20);
+  tickDaily();
+}
+$('#pg-prev').onclick=()=>{if(pg>0){pg--;renderLevels()}};
+$('#pg-next').onclick=()=>{if(pg<Math.floor((curL()-1)/20)){pg++;renderLevels()}};
+
+let G=null,wl=[],ctr=[],path=[],drag=false;
+function start(n,daily){
+  // Уровень случайный, но воспроизводимый: зависит от языка, номера и личной «соли» игрока.
+  // Ежедневный уровень одинаков для всех игроков в этот день.
+  const g=daily?genLevel(S.lang,12,'d'+dayKey()):genLevel(S.lang,n,S.salt);
+  G={n,daily:!!daily,letters:g.letters,words:g.words,valid:new Set(g.valid),lay:layout(g.words),found:new Set(),bonus:new Set(),vis:new Set(),hints:0,t0:Date.now(),over:false};
+  wl=[...g.letters];shuffle();
+  go('game');renderTop();renderGrid();renderWheel();setCur('');
+}
+function renderTop(){
+  const s=G.daily?0:(S.st[S.lang][G.n]||0);
+  $('#lvl').innerHTML=(G.daily?'📅 '+t('dTag'):t('lvl')+' '+G.n)+' <span style="color:#ffd21f">'+'★'.repeat(s)+'</span>';
+  $('#coins').innerHTML='<span class="coin">●</span> '+S.coins;
+}
+function renderGrid(fresh){
+  const {rows,cols}=G.lay,w=$('#gridwrap'),cs=Math.max(22,Math.min(50,Math.floor((w.clientWidth-8-(cols-1)*4)/cols),Math.floor((w.clientHeight-8-(rows-1)*4)/rows)));
+  const g=$('#grid');g.style.setProperty('--cs',cs+'px');g.style.gridTemplateColumns=`repeat(${cols},${cs}px)`;
+  const L=new Map();for(const p of G.lay.placed)for(let k=0;k<p.w.length;k++)L.set((p.r+(p.d?k:0))+','+(p.c+(p.d?0:k)),p.w[k]);
+  let h='';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=r+','+c,ch=L.get(k);
+    h+=ch?`<b class="c${G.vis.has(k)?' on':''}${fresh&&fresh.has(k)?' pop':''}">${ch}</b>`:'<i></i>'}
+  g.innerHTML=h;
+}
+function cells(p){const a=[];for(let k=0;k<p.w.length;k++)a.push((p.r+(p.d?k:0))+','+(p.c+(p.d?0:k)));return a}
+function reveal(keys){
+  const fresh=new Set();keys.forEach(k=>{if(!G.vis.has(k)){G.vis.add(k);fresh.add(k)}});
+  for(const p of G.lay.placed)if(!G.found.has(p.w)&&cells(p).every(k=>G.vis.has(k)))G.found.add(p.w);
+  renderGrid(fresh);
+  if(G.lay.placed.every(p=>G.found.has(p.w)))setTimeout(win,450);
+}
+function shuffle(){wl=shuf(wl,Math.random)}
+function renderWheel(){
+  const w=$('#wheel'),n=wl.length,R=92,C=135;ctr=[];
+  w.querySelectorAll('.wl').forEach(e=>e.remove());
+  wl.forEach((ch,k)=>{const a=-Math.PI/2+2*Math.PI*k/n,x=C+R*Math.cos(a),y=C+R*Math.sin(a);ctr.push([x,y]);
+    const e=document.createElement('div');e.className='wl';e.textContent=ch;e.style.left=(x-28)+'px';e.style.top=(y-28)+'px';w.append(e)});
+  $('#trail').innerHTML='';
+}
+$('#b-shuf').onclick=()=>{if(!G||G.over)return;shuffle();renderWheel();buzz()};
+function setCur(x,cls){const e=$('#cur');e.textContent=x;e.className=(x?'v ':'')+(cls||'')}
+function draw(x,y){
+  $('#wheel').querySelectorAll('.wl').forEach((e,k)=>e.classList.toggle('on',path.includes(k)));
+  setCur(path.map(k=>wl[k]).join(''));
+  const pts=path.map(k=>ctr[k].join(','));if(path.length&&x!=null)pts.push(x+','+y);
+  $('#trail').innerHTML=path.length?`<polyline points="${pts.join(' ')}"/>`:'';
+}
+function hit(e){
+  const r=$('#wheel').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  for(let k=0;k<ctr.length;k++)if(Math.hypot(x-ctr[k][0],y-ctr[k][1])<32){
+    if(path[path.length-1]===k)break;
+    if(path.length>1&&path[path.length-2]===k)path.pop();
+    else if(!path.includes(k)){path.push(k);buzz()}
+    break;
+  }
+  draw(x,y);
+}
+const W=$('#wheel');
+W.onpointerdown=e=>{if(!G||G.over)return;e.preventDefault();W.setPointerCapture(e.pointerId);drag=true;path=[];hit(e)};
+W.onpointermove=e=>{if(drag)hit(e)};
+W.onpointerup=W.onpointercancel=()=>{if(!drag)return;drag=false;submit()};
+function submit(){
+  const word=path.map(k=>wl[k]).join('');path=[];
+  $('#trail').innerHTML='';W.querySelectorAll('.wl').forEach(e=>e.classList.remove('on'));
+  if(word.length<2){setCur('');return}
+  const pl=G.lay.placed.find(p=>p.w===word);
+  if(pl&&!G.found.has(word)){G.found.add(word);setCur(word,'ok');buzz('medium');reveal(cells(pl))}
+  else if(G.found.has(word)||G.bonus.has(word)){setCur(word,'shake');toast(t('dup'))}
+  else if(G.valid.has(word)){G.bonus.add(word);S.coins+=2;save();renderTop();setCur(word,'ok');toast(t('bonus'))}
+  else{setCur(word,'shake');buzz('heavy')}
+  setTimeout(()=>{if(!drag)setCur('')},700);
+}
+
+function hint(kind){
+  if(!G||G.over)return;
+  const cost=kind==='w'?80:30;
+  if(S.coins<cost){toast(t('noCoins'));return}
+  const hidden=G.lay.placed.filter(p=>!G.found.has(p.w));
+  if(!hidden.length)return;
+  let keys;
+  if(kind==='w')keys=cells(hidden[Math.floor(Math.random()*hidden.length)]);
+  else{const all=[];hidden.forEach(p=>cells(p).forEach(k=>{if(!G.vis.has(k))all.push(k)}));keys=[all[Math.floor(Math.random()*all.length)]]}
+  S.coins-=cost;G.hints++;save();renderTop();closeModal();reveal(keys);
+}
+$('#b-hint').onclick=()=>{if(!G||G.over)return;modal(`<h3>${t('shop')}</h3>
+<div class="row"><span>💡</span><b>${t('hL')}</b><button data-act="hl">30 ●</button></div>
+<div class="row"><span>🪄</span><b>${t('hW')}</b><button data-act="hw">80 ●</button></div>
+<div class="row"><span>🎬</span><b>${t('adC')}</b><button data-act="ad">${t('watch')}</button></div>
+<button class="btn blue" data-act="close">${t('back')}</button>`)};
+
+function win(){
+  if(G.over)return;G.over=true;
+  const sec=Math.round((Date.now()-G.t0)/1000),stars=G.hints===0&&sec<=120?3:G.hints<=1?2:1;
+  const reward=20+Math.floor(G.n/5)+G.bonus.size*2+(stars===3?10:0)+(G.daily?50:0);
+  S.coins+=reward;
+  if(G.daily)S.daily=dayKey();
+  else{const st=S.st[S.lang];st[G.n]=Math.max(st[G.n]||0,stars);if(G.n>=S.lv[S.lang])S.lv[S.lang]=G.n+1}
+  save();renderTop();G.reward=reward;
+  const tm=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  modal(`<div class="stars">${'★'.repeat(stars)}<s>${'★'.repeat(3-stars)}</s></div><h3>${t('winT')}</h3>
+<div class="stat">${t('time')}: ${tm}</div><div class="stat">${t('words')}: ${G.lay.placed.length+G.bonus.size}</div>
+<div class="stat coin">+${reward} ${t('coins')}</div>
+<button class="btn gold" data-act="dbl">${t('dbl')}</button>
+<button class="btn" data-act="next">${t('next')}</button>
+<button class="btn blue" data-act="levels">${t('toLv')}</button>`);
+  buzz('heavy');
+}
+
+function modal(h){$('#mc').innerHTML=h;$('#m').classList.add('on')}
+function closeModal(){$('#m').classList.remove('on')}
+$('#mc').onclick=e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='close')closeModal();
+  else if(a==='hl')hint('l');
+  else if(a==='hw')hint('w');
+  else if(a==='ad'){Ads.rewarded().then(ok=>{if(ok){S.coins+=50;save();renderTop();toast('+50')}})}
+  else if(a==='dbl'){b.disabled=true;Ads.rewarded().then(ok=>{if(ok){S.coins+=G.reward;save();renderTop();toast('+'+G.reward)}else b.disabled=false})}
+  else if(a==='next'){closeModal();G.daily?go('levels'):start(G.n+1)}
+  else if(a==='levels'){closeModal();go('levels')}
+  else if(a==='lang'){
+    const on=document.querySelector('.screen.on').id;
+    S.lang=b.dataset.l;save();applyLang();closeModal();
+    if(on==='s-game')go('levels');else if(on==='s-levels')renderLevels(true);else go('home');
+  }
+  else if(a==='reset'){if(b.dataset.s){const l=S.lang,s=S.salt;S={coins:100,lang:l,salt:s,lv:{ru:1,uk:1,en:1},st:{ru:{},uk:{},en:{}},daily:''};save();closeModal();go('home');toast(t('resetOk'))}else{b.dataset.s=1;b.textContent=t('reset2')}}
+};
+window.addEventListener('resize',()=>{if(G&&$('#s-game').classList.contains('on'))renderGrid()});
+applyLang();go('home');
+</script>
+</body>
+</html>
