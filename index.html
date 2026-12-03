@@ -508,6 +508,7 @@ button{cursor:pointer}
 #s-levels .lock-icon{width:28px;height:28px;vertical-align:middle}
 #s-shop .row button .ui-icon{width:17px;height:17px;vertical-align:-3px}
 
+#s-game .top-stars{display:inline-flex;gap:1px;vertical-align:middle}#s-game #lvl .ui-icon{width:18px;height:18px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -780,7 +781,7 @@ function start(n,daily){
 }
 function renderTop(){
   const s=G.daily?0:(S.st[S.lang][G.n]||0);
-  $('#lvl').innerHTML=(G.daily?'📅 '+t('dTag'):t('lvl')+' '+G.n)+' <span style="color:#ffd21f">'+'★'.repeat(s)+'</span>';
+  $('#lvl').innerHTML=(G.daily?'<svg class="ui-icon"><use href="assets/ui-kit.svg#calendar"></use></svg> '+t('dTag'):t('lvl')+' '+G.n)+' <span class="top-stars">'+Array.from({length:3},(_,k)=>'<svg class="ui-icon" style="width:16px;height:16px;opacity:'+(k<s?'1':'.28')+'"><use href="assets/ui-kit.svg#star"></use></svg>').join('')+'</span>';
   $('#coins').innerHTML='<svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#coin"></use></svg><span>'+S.coins+'</span>';
 }
 function renderGrid(fresh){
