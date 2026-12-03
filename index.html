@@ -267,6 +267,116 @@ linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
 #s-settings{background-image:linear-gradient(180deg,#0752b488 0%,#0752b444 55%,#163b8655 100%),url("assets/backgrounds/07-settings.png")!important}
 #s-language{background-image:linear-gradient(180deg,#0752b455 0%,#0752b422 55%,#163b8655 100%),url("assets/backgrounds/08-language.png")!important}
 
+
+/* FOREGROUND ART PASS — drawn UI components, layered above the eight backgrounds */
+.city{display:none!important}
+.screen{isolation:isolate;overflow-y:auto;overscroll-behavior:contain}
+.screen:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#0862ca25 0%,transparent 36%,#153b8a18 100%)}
+.screen>*{position:relative}
+button{cursor:pointer}
+.btn,.ib,.tab,.menu-tile,.lv,.daily,.language-choice{transition:filter .12s,transform .12s}
+.btn:active,.ib:active,.tab:active,.menu-tile:active,.lv:active,.daily:active,.language-choice:active{filter:brightness(1.08);transform:translateY(2px)}
+/* Home foreground */
+#s-home{gap:clamp(5px,1.1vh,12px);justify-content:flex-end;padding-top:clamp(20px,4vh,42px);padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#s-home .grow{flex:0 0 clamp(3px,1vh,12px)}
+#s-home .logo{font-size:clamp(48px,13vw,68px);letter-spacing:-2px;line-height:1.05;color:#ffd02a;-webkit-text-stroke:5px #71300e;text-shadow:0 5px 0 #78330e,0 9px 0 #42245a,0 13px 14px #09285c99}
+#s-home .tag{font-size:clamp(17px,4.8vw,22px);line-height:1.2;margin:0 0 2px;text-shadow:0 3px 0 #173c91,0 0 8px #173c91}
+#s-home .home-letters{position:absolute;top:31%;left:0;right:0;height:70px;pointer-events:none;z-index:2}
+#s-home .home-letters span{position:absolute;display:grid;place-items:center;width:48px;height:52px;border:4px solid #fff;border-radius:13px;font-size:34px;font-weight:1000;color:#fff;text-shadow:0 2px 0 #16458c;box-shadow:0 5px 0 #16458c,0 8px 12px #09265c66}
+#s-home .home-letters span:first-child{left:23%;top:0;background:linear-gradient(#ffb1c6,#e85c8b);transform:rotate(-7deg)}
+#s-home .home-letters span:last-child{right:18%;top:24px;background:linear-gradient(#a9f56e,#18b44c);transform:rotate(9deg)}
+#s-home .mascot{width:min(58vw,245px);height:clamp(190px,31vh,320px);max-height:320px;min-height:0;margin:0 auto;z-index:1}
+#s-home .mascot img{object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 5px #142d5f66)}
+#s-home .hi{font-size:clamp(16px,5vw,22px);line-height:1.2;min-height:22px;margin:0 0 3px;text-shadow:0 2px 0 #16418f}
+#s-home>.btn{min-height:clamp(58px,7.5vh,76px);font-size:clamp(20px,5.8vw,27px);border-radius:28px;margin-top:2px}
+#s-home #b-telegram{font-size:clamp(16px,4.8vw,22px)}
+#s-home .menu-grid{gap:12px;margin-top:2px}
+#s-home .menu-tile{min-height:clamp(100px,13vh,132px);border-radius:24px;border:3px solid #fff;padding:9px 5px;background:linear-gradient(180deg,#76ceff,#398ef0 55%,#1552bd);box-shadow:0 6px 0 #143d91,0 9px 15px #0a2d6a66,inset 0 2px 0 #fff9;font-size:clamp(14px,4.2vw,20px)}
+#s-home .menu-tile b{font-size:clamp(30px,8vw,42px);line-height:1.1}
+/* Reusable glossy blue headers, buttons, cards and tiles */
+.bar{gap:8px;margin-bottom:10px}
+.bar h2{min-height:48px;display:flex;align-items:center;justify-content:center;font-size:clamp(17px,4.8vw,23px);border:2px solid #9cdbff;border-radius:18px;background:linear-gradient(#2389f7,#0750b9);box-shadow:0 4px 0 #063984,inset 0 2px 0 #fff9}
+.ib{width:46px;height:46px;border:2px solid #b7e6ff;background:linear-gradient(#83d4ff,#2781ed 58%,#1049b5);box-shadow:0 4px 0 #0b3788,0 6px 10px #06295b66,inset 0 2px 0 #fff9}
+.pill{border:2px solid #a8ddff;background:linear-gradient(#1678e6,#0646a8);box-shadow:0 4px 0 #073985,inset 0 2px 0 #ffffff55;border-radius:18px;font-size:clamp(14px,4vw,19px)}
+.tab{border:2px solid #8bcaff;background:linear-gradient(#0d6fdc,#08449e);box-shadow:0 4px 0 #09377e;border-radius:17px}
+.tab.on{border-color:#fff;background:linear-gradient(#fff,#ffe8d6);box-shadow:0 4px 0 #c68f58;color:#173d79}
+.lv{border:2px solid #fff;border-radius:15px;background:linear-gradient(#fff,#c7e4ff 65%,#8bbaf0);box-shadow:0 4px 0 #5788c5,0 6px 10px #123b7855;color:#123e7e;font-size:clamp(20px,5.5vw,27px)}
+.lv em{font-size:12px;color:#2e5790;text-shadow:0 1px #fff}
+.lv.cur{background:linear-gradient(#fff28b,#ffc02a 70%,#f18d05);box-shadow:0 4px 0 #a85d00,0 0 15px #ffe86c;color:#754000}
+.lv.lock{background:linear-gradient(#b9d0ed,#7e9fcd);box-shadow:0 4px 0 #4a6898;color:#e9f3ff}
+.daily{border:3px solid #fff;border-radius:19px;background:linear-gradient(#fff5e8,#ffd7ad);box-shadow:0 5px 0 #b97d38,0 8px 14px #0b2d6855;color:#173d79}
+.daily .go{background:linear-gradient(#ffe66d,#ff9b00);border:2px solid #fff;border-radius:12px;box-shadow:0 3px 0 #a75a00;color:white}
+.panel{border:3px solid #fff;border-radius:22px;background:linear-gradient(145deg,#fffaf5,#e7e9ff 70%,#d6eaff);box-shadow:0 6px 0 #536eb0,0 10px 18px #09275c66;color:#173d79;padding:13px}
+.panel h3{font-size:clamp(19px,5vw,23px);color:#17427e}
+.row{min-height:72px;border:2px solid #fff;border-radius:17px;background:linear-gradient(#fff8f0,#ffdfc2);box-shadow:0 4px 0 #c38c55;color:#183d7c;padding:9px 11px}
+.row span{font-size:clamp(29px,8vw,38px)}
+.row b{font-size:clamp(15px,4vw,19px)}
+.row button{border:2px solid #b7ff8d;border-radius:14px;background:linear-gradient(#8bfa56,#28c13c 60%,#078d2b);box-shadow:0 4px 0 #08712b;color:white;text-shadow:0 1px #17621c;padding:8px 10px;font-size:clamp(14px,3.7vw,17px)}
+/* Level selection — 5-column glossy tiles and daily level card */
+#s-levels .tabs{flex-shrink:0}
+#s-levels .pager{flex-shrink:0;background:#0a54b866;border:1px solid #ffffff66;border-radius:13px;padding:3px 7px}
+#s-levels .pager .ib{width:34px;height:34px;font-size:20px}
+#s-levels #lv-grid{flex:1;min-height:0;align-content:start;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:2px 2px 8px}
+#s-levels .daily{margin-top:auto;flex-shrink:0;min-height:76px}
+/* Gameplay — crossword board and circular letter wheel */
+#s-game .bar{margin-bottom:5px}
+#s-game #gridwrap{flex:1;min-height:220px;background:linear-gradient(#d5eaff55,#184d9c33);border:2px solid #ffffffaa;border-radius:18px;box-shadow:inset 0 0 20px #123e8c44;padding:8px}
+#s-game #grid{filter:drop-shadow(0 3px 3px #0c347b55)}
+#s-game .c{border:2px solid #fff;border-radius:8px;background:linear-gradient(#fff,#dcecff);box-shadow:0 3px 0 #8aa9d4,0 3px 7px #143a7455;color:transparent}
+#s-game .c.on{background:linear-gradient(#fff,#f4e6ff);color:#163d7b;border-color:#fff;box-shadow:0 3px 0 #9d9bc5}
+#s-game #cur{color:#fff;background:#104cae;border:2px solid #fff;box-shadow:0 3px 0 #083783}
+#s-game #wheelbox{height:min(36vh,300px);min-height:220px;flex-shrink:0}
+#s-game #wheel{width:min(68vw,275px);height:min(68vw,275px);max-width:275px;max-height:275px;border:5px solid #fff;background:radial-gradient(circle at 34% 25%,#fff,#f9e9fa 72%,#ddc6e7);box-shadow:0 7px 0 #8d77b4,0 12px 20px #10275c77,inset 0 2px 12px #fff}
+#s-game .wl{font-size:clamp(28px,8vw,36px);color:#173d79}
+#s-game .wl.on{background:#1fba59;color:#fff}
+#s-game .sh,#s-game .hint{bottom:0}
+/* Completion screen — three gold stars, orange ribbon and illustrated treasure chest */
+#s-win{justify-content:center;align-items:center;padding:20px 16px;background-color:#0755bd}
+#s-win .win-content{width:100%;max-width:410px;padding:16px 14px 18px;border:3px solid #fff;border-radius:28px;background:linear-gradient(180deg,#2489f5eF,#0c4eb8ed);box-shadow:0 8px 0 #123b8d,0 15px 28px #09275c88;text-align:center}
+#s-win .win-stars{font-size:clamp(55px,16vw,82px);letter-spacing:2px;color:#ffdc38;-webkit-text-stroke:1px #9a4b00;text-shadow:0 4px 0 #a95d00,0 8px 12px #173b79}
+#s-win .win-ribbon{margin:8px -10px 16px;padding:12px 6px;border:3px solid #ffe6a3;border-radius:12px;background:linear-gradient(#ffca4c,#ff7900);box-shadow:0 5px 0 #a84900;color:#fff;font-size:clamp(20px,6vw,29px);text-shadow:0 3px 0 #9b4300}
+#s-win .win-stat{margin:8px 0;color:#49291d;font-size:clamp(18px,5vw,22px);text-shadow:0 1px #fff}
+#s-win .win-reward{margin:10px 0;color:#ffdf3c;font-size:clamp(30px,9vw,40px);text-shadow:0 3px 0 #925000}
+#s-win .win-chest{width:min(60vw,225px);height:min(45vw,175px);margin:0 auto;background:url("assets/treasure-chest.svg") center/contain no-repeat;font-size:0;filter:drop-shadow(0 8px 5px #17265d77)}
+#s-win .btn{max-width:290px;margin:10px auto 0}
+#s-win .win-home{margin:12px auto 0;display:block;width:58px;height:58px;border:2px solid #fff;background:linear-gradient(#c7a0ff,#7139d8);box-shadow:0 5px 0 #43208e;font-size:30px}
+/* Hint shop, chat rating and settings foreground cards */
+#s-shop .panel,#s-ranking .panel,#s-settings .panel{width:100%;background:linear-gradient(145deg,#fffaf4,#e5e9ff 72%,#d5eaff);border:3px solid #fff;border-radius:22px;box-shadow:0 6px 0 #526eae,0 10px 18px #09275c66;color:#173d79}
+#s-shop .panel .row{margin-top:9px}
+#s-shop .panel .row:last-child{display:none}
+#s-shop .screen-foot{margin-top:auto}
+#s-shop .btn.blue{margin-top:auto}
+#s-ranking .rankline{min-height:48px;margin:6px 0;padding:8px 10px;border:1px solid #fff;border-radius:13px;background:linear-gradient(#fff,#d8e9ff);box-shadow:0 3px 0 #8aaad7;color:#153d7a}
+#s-ranking .rankline:first-of-type{background:linear-gradient(#fff07a,#ffbd2d);border:2px solid #ffe7a0;box-shadow:0 4px 0 #b87908}
+#s-ranking .rankline span{font-size:17px}
+#s-ranking .rankline b{font-size:clamp(14px,3.7vw,17px)}
+#s-ranking .rankline strong{font-size:17px}
+#s-ranking .btn{margin-top:auto}
+#s-settings .panel{margin-top:8px}
+#s-settings .setting-line{min-height:53px;padding:7px 4px;font-size:clamp(15px,4vw,18px);border-bottom:1px solid #8199c655;color:#173d79}
+#s-settings .langs{gap:5px}
+#s-settings .langs .tab{min-width:42px;padding:7px 3px;font-size:14px;border-radius:13px}
+#s-settings button[data-act="export"],#s-settings button[data-act="import"],#s-settings #b-language,#s-settings button[data-act="reset"]{display:none!important}
+#s-settings button[data-i="about"],#s-settings button[data-i="support"]{display:inline-flex;width:calc(50% - 5px);justify-content:center;align-items:center;padding:12px 6px;font-size:clamp(14px,3.8vw,17px);min-height:55px}
+#s-settings button[data-i="about"]{margin-right:6px}
+#s-settings button[data-i="support"]{margin-left:6px;margin-top:-64px;transform:translateX(0)}
+/* Language picker */
+#s-language .language-card{width:100%;max-width:360px;margin:auto;padding:22px 18px;border:4px solid #fff;border-radius:27px;background:linear-gradient(#fff,#e8edff);box-shadow:0 8px 0 #344f9e,0 16px 30px #081d5588;color:#173d79}
+#s-language .language-card h2{text-align:center;margin:0 0 18px;font-size:clamp(20px,5.5vw,25px)}
+#s-language .language-choice{display:flex;align-items:center;gap:12px;width:100%;margin:9px 0;padding:12px 16px;border:0;border-radius:16px;background:linear-gradient(#eaf4ff,#cbdfff);box-shadow:0 3px 0 #a3bce4;color:#173d79;text-align:left;font:inherit;font-size:clamp(17px,4.6vw,20px)}
+#s-language .language-choice span{font-size:27px}
+#s-language .language-choice.selected{outline:2px solid #4e8be8;background:linear-gradient(#d9ebff,#a8caff)}
+#s-language .btn{margin-top:18px}
+@media(max-height:760px){
+ #s-home .mascot{height:25vh;max-height:215px}
+ #s-home .logo{font-size:46px}
+ #s-home .tag{font-size:18px}
+ #s-home>.btn{min-height:53px;padding:9px 12px}
+ #s-home .menu-tile{min-height:82px}
+ #s-game #wheelbox{height:215px;min-height:200px}
+ #s-game #wheel{width:205px;height:205px}
+}
+
 </style>
 </head>
 <body>
@@ -290,7 +400,7 @@ linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
   <div class="grow"></div>
   <h1 class="logo">Буквоград</h1>
   <p class="tag" data-i="tag"></p>
-  <div class="mascot"><img src="assets/reference-mascot.svg" alt="Рыжий кот из эталонного изображения"></div>
+  <div class="home-letters" aria-hidden="true"><span>Б</span><span>В</span></div><div class="mascot"><img src="assets/reference-mascot.svg" alt="Рыжий кот из эталонного изображения"></div>
   <p class="hi" id="hi"></p>
   <button class="btn" id="b-play" data-i="play"></button>
   <button class="btn blue" id="b-telegram">✈ Войти через Telegram</button>
@@ -327,7 +437,7 @@ linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
     <div class="row"><span>💡</span><b data-i="hL"></b><button data-buy="l">100 🪙</button></div>
     <div class="row"><span>🪄</span><b data-i="hW"></b><button data-buy="w">200 🪙</button></div>
     <div class="row"><span>🔀</span><b data-i="shuffle"></b><button data-buy="shuffle">150 🪙</button></div>
-    <div class="row"><span>🎬</span><b data-i="adC"></b><button data-buy="ad" data-i="watch"></button></div>
+    
   </div>
   <div class="grow"></div><button class="btn blue" data-go="game" data-i="back"></button>
 </section>
@@ -364,7 +474,7 @@ linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
     <div class="win-stat" id="win-time">Время: 00:42</div>
     <div class="win-stat" id="win-words">Слова: 7</div>
     <div class="win-reward" id="win-reward">🪙 +30</div>
-    <div class="win-chest">🧰</div>
+    <div class="win-chest" aria-label="Сундук с монетами"></div>
     <button class="btn" id="b-win-next">Следующий</button>
     <button class="ib win-home" id="b-win-home">⌂</button>
   </div>
