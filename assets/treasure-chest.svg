@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 190">
+<defs>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff17a"/><stop offset=".35" stop-color="#ffbf25"/><stop offset="1" stop-color="#e87500"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b65b12"/><stop offset=".5" stop-color="#71308c"/><stop offset="1" stop-color="#48206e"/></linearGradient>
+ <linearGradient id="lid" x2="0" y2="1"><stop stop-color="#ffd84c"/><stop offset=".45" stop-color="#ff9b09"/><stop offset="1" stop-color="#b84a00"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g filter="url(#shadow)">
+ <path d="M25 78Q22 31 65 18Q120-3 175 18Q218 32 215 78L198 92H42Z" fill="url(#lid)" stroke="#8b3b00" stroke-width="7"/>
+ <path d="M39 70Q120 92 201 70L199 91Q120 117 41 91Z" fill="#ffcf28" stroke="#9a4a00" stroke-width="5"/>
+ <path d="M29 82H211V154Q211 169 194 171H46Q29 169 29 154Z" fill="url(#wood)" stroke="#6e3200" stroke-width="7"/>
+ <path d="M38 99H202V151H38Z" fill="none" stroke="#ffbd27" stroke-width="8"/>
+ <path d="M53 91V164M187 91V164" stroke="#ffca35" stroke-width="8"/>
+ <path d="M105 84H135V127H105Z" rx="5" fill="url(#gold)" stroke="#9a4a00" stroke-width="6"/>
+ <circle cx="120" cy="113" r="7" fill="#fff5a0"/>
+ <path d="M54 64Q70 49 86 62M154 62Q171 48 188 64" fill="none" stroke="#fff39a" stroke-width="6" stroke-linecap="round"/>
+ <g fill="url(#gold)" stroke="#a85b00" stroke-width="3">
+  <circle cx="60" cy="29" r="15"/><circle cx="89" cy="17" r="17"/><circle cx="119" cy="13" r="18"/><circle cx="150" cy="18" r="17"/><circle cx="180" cy="31" r="15"/>
+  <ellipse cx="34" cy="157" rx="15" ry="8"/><ellipse cx="208" cy="157" rx="15" ry="8"/>
+ </g>
+</g></svg>
