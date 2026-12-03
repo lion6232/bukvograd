@@ -260,10 +260,12 @@ $('#pg-next').onclick=()=>{if(pg<Math.floor((curL()-1)/20)){pg++;renderLevels()}
 
 let G=null,wl=[],ctr=[],path=[],drag=false;
 function start(n,daily){
-  // Уровень случайный, но воспроизводимый: зависит от языка, номера и личной «соли» игрока.
-  // Ежедневный уровень одинаков для всех игроков в этот день.
-  const g=daily?genLevel(S.lang,12,'d'+dayKey()):genLevel(S.lang,n,S.salt);
-  G={n,daily:!!daily,letters:g.letters,words:g.words,valid:new Set(g.valid),lay:layout(g.words),found:new Set(),bonus:new Set(),vis:new Set(),hints:0,t0:Date.now(),over:false};
+  // Один язык + номер уровня = один и тот же уровень на любом запуске.
+  // Генерация выполняется только внутри этого index.html; номер не ограничен.
+  const g=daily?genLevel(S.lang,12,'daily-'+dayKey()):genLevel(S.lang,n,'bukvograd-level-v1');
+  const lay=layout(g.words);
+  const playable=lay.placed.map(p=>p.w);
+  G={n,daily:!!daily,letters:g.letters,words:playable,valid:new Set([...g.valid,...playable]),lay,found:new Set(),bonus:new Set(),vis:new Set(),hints:0,t0:Date.now(),over:false};
   wl=[...g.letters];shuffle();
   go('game');renderTop();renderGrid();renderWheel();setCur('');
 }
