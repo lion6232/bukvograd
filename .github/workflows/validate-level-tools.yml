@@ -3,8 +3,8 @@ name: Validate level tooling
 on:
   push:
     paths:
-      - "scripts/levels/**"
-      - "tests/**"
+      - "scripts/levels/**"\n      - "data/wordlists/**"
+      - "tests/**"\n      - "data/wordlists/**"
       - ".github/workflows/validate-level-tools.yml"
   pull_request:
     paths:
