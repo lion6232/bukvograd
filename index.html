@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Буквоград</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -709,6 +710,37 @@ html,body,#app,button,input,select,textarea{
   #s-home #b-telegram{top:82%!important}
 }
 
+
+
+/* Exact supplied home artwork. Original pixels are loaded from the checked-in ZIP. */
+#s-home{padding:0!important;overflow:hidden!important;background:#72c8f5!important}
+#s-home>#home-reference-art{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  z-index:1!important;overflow:hidden!important;pointer-events:none!important;
+}
+#home-reference-image{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:fill!important;object-position:center!important;
+}
+#s-home>:not(#home-reference-art):not(#b-play):not(#b-telegram){display:none!important}
+#s-home #b-play,#s-home #b-telegram{
+  position:absolute!important;display:block!important;z-index:3!important;
+  margin:0!important;padding:0!important;min-height:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:transparent!important;text-shadow:none!important;
+  font-size:0!important;line-height:0!important;opacity:0!important;
+  overflow:hidden!important;
+}
+#s-home #b-play{
+  left:38.4%!important;top:64.2%!important;width:60.5%!important;height:11.2%!important;
+}
+#s-home #b-telegram{
+  left:13%!important;top:75%!important;width:79%!important;height:10%!important;
+}
+#s-home #b-play:focus-visible,#s-home #b-telegram:focus-visible{
+  opacity:.18!important;outline:3px solid #fff!important;background:#fff!important;
+}
+
 </style>
 </head>
 <body>
@@ -729,6 +761,7 @@ html,body,#app,button,input,select,textarea{
 </svg></div>
 
 <section class="screen" id="s-home">
+  <div id="home-reference-art" aria-hidden="true"><img id="home-reference-image" alt=""></div>
   <div class="grow"></div>
   <h1 class="logo" aria-label="Буквоград"><img src="assets/bukvograd-logo.svg" alt="Буквоград"></h1>
   <p class="tag" data-i="tag"></p>
@@ -1143,6 +1176,27 @@ document.querySelectorAll('#s-settings [data-act]').forEach(b=>b.onclick=()=>{
   }else if(a==='import')$('#save-file').click();
   else if(a==='reset')modal('<h3>'+t('reset')+'</h3><button class="btn" data-act="reset-confirm">'+t('reset2')+'</button><button class="btn blue" data-act="close">'+t('back')+'</button>');
 });
+
+async function loadExactHomeArtwork(){
+  const target=document.getElementById('home-reference-image');
+  if(!target||!window.JSZip)return;
+  try{
+    const response=await fetch('bukvograd_reference_assets.zip',{cache:'no-store'});
+    if(!response.ok)throw new Error('Reference archive HTTP '+response.status);
+    const archive=await JSZip.loadAsync(await response.arrayBuffer());
+    const entry=archive.file('bukvograd-reference-assets/home-reference-full.png');
+    if(!entry)throw new Error('Original home image missing in archive');
+    const blob=await entry.async('blob');
+    const url=URL.createObjectURL(blob);
+    target.onload=()=>URL.revokeObjectURL(url);
+    target.src=url;
+    document.getElementById('s-home').classList.add('reference-art-ready');
+  }catch(error){
+    console.error('Bukvograd reference artwork failed to load:',error);
+  }
+}
+loadExactHomeArtwork();
+
 applyLang();go('home');
 </script>
 </body>
