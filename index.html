@@ -218,7 +218,7 @@ linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
 </section>
 
 <section class="screen" id="s-game">
-  <div class="bar"><button class="ib" data-go="levels">←</button><div class="pill" id="lvl"></div><div class="pill cn" id="coins"></div><button class="ib" id="b-game-shop">🛒</button></div>
+  <div class="bar"><button class="ib" id="b-pause">Ⅱ</button><div class="pill" id="coins"></div><div class="pill cn" id="lvl"></div><button class="ib" id="b-game-shop">💡</button></div>
   <div id="gridwrap"><div id="grid"></div></div>
   <div id="cur"></div>
   <div id="wheelbox">
@@ -374,6 +374,7 @@ function applyLang(){document.documentElement.lang=S.lang;document.querySelector
 const Ads={rewarded:()=>Promise.resolve(false)};
 
 function go(id){
+  if(id==='shop'){const active=document.querySelector('.screen.on');shopReturn=active?active.id.replace('s-',''):'home'}
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
   if(id==='levels')renderLevels(true);
   if(id==='shop')$('#shop-coins').textContent='🪙 '+S.coins;
@@ -412,7 +413,7 @@ function renderLevels(reset){
 $('#pg-prev').onclick=()=>{if(pg>0){pg--;renderLevels()}};
 $('#pg-next').onclick=()=>{if(pg<Math.floor((curL()-1)/20)){pg++;renderLevels()}};
 
-let G=null,wl=[],ctr=[],path=[],drag=false;
+let G=null,wl=[],ctr=[],path=[],drag=false,shopReturn='home';
 function start(n,daily){
   // Один язык + номер уровня = один и тот же уровень на любом запуске.
   // Генерация выполняется только внутри этого index.html; номер не ограничен.
@@ -525,7 +526,7 @@ function modal(h){$('#mc').innerHTML=h;$('#m').classList.add('on')}
 function closeModal(){$('#m').classList.remove('on')}
 $('#mc').onclick=e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='close')closeModal();
+  if(a==='close'||a==='resume')closeModal();
   else if(a==='hl')hint('l');
   else if(a==='hw')hint('w');
   else if(a==='ad'||a==='dbl'){toast(t('adOff'))}
@@ -559,8 +560,10 @@ $('#save-file').addEventListener('change',async e=>{
 window.addEventListener('resize',()=>{if(G&&$('#s-game').classList.contains('on'))renderGrid()});
 
 $('#b-rank').onclick=()=>go('ranking');
-$('#b-shop-home').onclick=()=>{if(!G||G.over)go('levels');else go('shop')};
+$('#b-shop-home').onclick=()=>go('shop');
 $('#b-game-shop').onclick=()=>go('shop');
+document.querySelectorAll('#s-shop [data-go="game"]').forEach(b=>b.onclick=()=>go(shopReturn));
+$('#b-pause').onclick=()=>{if(!G||G.over)return;modal('<h3>Пауза</h3><button class="btn" data-act="resume">▶ Продолжить</button><button class="btn blue" data-act="levels">⌂ К уровням</button>')};
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
   S.lang=b.dataset.lang;save();applyLang();renderTop();go('settings');
 });
