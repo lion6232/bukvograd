@@ -189,6 +189,57 @@ linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
  #s-home .tag{font-size:18px}
 }
 
+
+/* REFERENCE SCREEN PASS — consistent blue storybook UI across all eight views */
+#app{max-width:100%;background:linear-gradient(180deg,#2199f1 0%,#80caff 42%,#3f64c5 100%)}
+.city{height:58%;opacity:.9;filter:saturate(1.18) drop-shadow(0 -5px 8px #fff4)}
+.screen{max-width:520px;width:100%;left:50%;right:auto;transform:translateX(-50%);padding:14px 16px calc(18px + env(safe-area-inset-bottom));}
+.screen .bar{flex-shrink:0}
+.bar h2{font-size:clamp(18px,5vw,23px);border-radius:18px}
+#s-levels .tabs{margin:2px 0 12px}
+#s-levels .pager{background:#ffffff22;border:1px solid #ffffff55;border-radius:15px;padding:5px 9px}
+#s-levels .lvgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;overflow:auto;align-content:start;padding:2px 2px 8px}
+#s-levels .lv{min-width:0;aspect-ratio:1/1;border-radius:15px;font-size:clamp(19px,5.5vw,26px)}
+#s-levels .daily{flex-shrink:0;margin-top:auto;min-height:74px}
+#s-game .bar{gap:7px}
+#s-game .pill{font-size:clamp(14px,4vw,19px);padding:8px 10px}
+#s-game #gridwrap{flex:1;min-height:180px;margin:6px 0;background:linear-gradient(#ffffff2b,#164da333);border:2px solid #ffffff55;border-radius:22px}
+#s-game #wheelbox{height:min(36vh,290px);min-height:220px;flex-shrink:0}
+#s-game #wheel{width:min(68vw,270px);height:min(68vw,270px);max-width:270px;max-height:270px}
+#s-shop .panel,#s-ranking .panel,#s-settings .panel{background:linear-gradient(145deg,#fffaf4,#dceaff);border:3px solid #fff;border-radius:22px;box-shadow:0 5px 0 #294f9e,0 10px 18px #102d6655;color:#183b79}
+#s-shop .row{min-height:72px}
+#s-shop .row span{font-size:32px}
+#s-shop .row button{white-space:nowrap}
+#s-ranking .rankline{min-height:48px;border:1px solid #fff;border-radius:13px}
+#s-ranking .rankline:first-of-type{border:2px solid #ffe27b}
+#s-settings .setting-line{min-height:54px}
+#s-settings .langs .tab{min-width:44px}
+#s-home{justify-content:flex-end;gap:7px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#s-home .grow{flex:0 0 1vh}
+#s-home .logo{font-size:clamp(46px,12vw,66px)}
+#s-home .mascot{height:32vh;min-height:175px;max-height:290px}
+#s-home .hi{min-height:20px}
+#s-home .btn{min-height:66px;border-radius:25px;font-size:clamp(19px,5.5vw,25px)}
+#s-home .menu-grid{gap:10px}
+#s-home .menu-tile{min-height:108px;border-radius:22px;font-size:clamp(14px,4vw,19px)}
+#s-home .menu-tile b{font-size:34px}
+#s-language .language-card{width:100%;max-width:360px;margin:auto;padding:22px 18px;border-radius:26px;background:linear-gradient(#fff,#e5edff);border:4px solid #fff;box-shadow:0 8px 0 #344f9e,0 16px 30px #081d5588;color:#173d79}
+#s-language .language-card h2{text-align:center;margin:0 0 18px;font-size:23px}
+#s-language .language-choice{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:16px;padding:12px 16px;margin:8px 0;background:linear-gradient(#e9f3ff,#c9dcff);color:#173d79;font:inherit;font-size:19px;text-align:left;box-shadow:0 3px 0 #a4bde3}
+#s-language .language-choice:active{transform:translateY(2px)}
+#s-language .language-choice span{font-size:25px}
+#s-language .language-choice b{flex:1}
+#s-language .language-choice.selected{background:linear-gradient(#d9ebff,#a8caff);outline:2px solid #4e8be8}
+#s-language .btn{margin-top:18px}
+@media(max-height:740px){
+ #s-home .mascot{height:27vh;min-height:140px}
+ #s-home .logo{font-size:46px}
+ #s-home .tag{font-size:18px}
+ #s-home .btn{min-height:56px;padding:10px 14px}
+ #s-home .menu-tile{min-height:88px;padding:8px}
+ #s-game #wheelbox{height:230px;min-height:205px}
+}
+
 </style>
 </head>
 <body>
@@ -335,7 +386,17 @@ linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
   <button class="btn blue" data-act="import" data-i="import"></button>
   <button class="btn blue" data-go="home" data-i="about"></button>
   <button class="btn blue" data-go="home" data-i="support"></button>
+  <button class="btn blue" id="b-language">🌐 Выберите язык</button>
   <button class="btn" data-act="reset" data-i="reset"></button>
+</section>
+<section class="screen" id="s-language">
+  <div class="language-card">
+    <h2>Выберите язык</h2>
+    <button class="language-choice" data-set-language="ru"><span>🇷🇺</span><b>Русский</b></button>
+    <button class="language-choice" data-set-language="en"><span>🇬🇧</span><b>English</b></button>
+    <button class="language-choice" data-set-language="uk"><span>🇺🇦</span><b>Українська</b></button>
+    <button class="btn" id="b-language-ok">OK</button>
+  </div>
 </section>
 <div class="modal" id="m"><div class="card" id="mc"></div></div>
 <input id="save-file" type="file" accept="application/json,.json" hidden><div id="toast"></div>
@@ -632,6 +693,10 @@ $('#save-file').addEventListener('change',async e=>{
 });
 window.addEventListener('resize',()=>{if(G&&$('#s-game').classList.contains('on'))renderGrid()});
 
+let languageReturn='home';
+$('#b-language').onclick=()=>{languageReturn='settings';document.querySelectorAll('#s-language [data-set-language]').forEach(b=>b.classList.toggle('selected',b.dataset.setLanguage===S.lang));go('language')};
+document.querySelectorAll('#s-language [data-set-language]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.setLanguage;save();applyLang();document.querySelectorAll('#s-language [data-set-language]').forEach(x=>x.classList.toggle('selected',x===b))});
+$('#b-language-ok').onclick=()=>go(languageReturn);
 $('#b-rank').onclick=()=>go('ranking');
 $('#b-shop-home').onclick=()=>go('shop');
 $('#b-game-shop').onclick=()=>go('shop');
