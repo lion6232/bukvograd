@@ -318,11 +318,7 @@ function go(id){
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('#b-play').onclick=()=>go('levels');
 $('#t-er').onclick=()=>toast(t('erSoon'));
-$('#b-set').onclick=$('#b-set0').onclick=()=>go('settings');<div class="stat">${t('lang')}</div>
-<div class="langs">${LANGS.map(l=>`<button class="tab${l===S.lang?' on':''}" data-act="lang" data-l="${l}">${LN[l]}</button>`).join('')}</div>
-<button class="btn blue" data-act="export">${t("export")}</button>
-<button class="btn blue" data-act="import">${t("import")}</button>
-<button class="btn blue" data-act="reset">${t('reset')}</button><button class="btn" data-act="close">${t('close')}</button>`);
+$('#b-set').onclick=$('#b-set0').onclick=()=>go('settings');
 
 const dayKey=()=>new Date().toLocaleDateString('sv');
 function tickDaily(){
