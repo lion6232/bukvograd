@@ -494,7 +494,7 @@ $('#save-file').addEventListener('change',async e=>{
 window.addEventListener('resize',()=>{if(G&&$('#s-game').classList.contains('on'))renderGrid()});
 
 $('#b-rank').onclick=()=>go('ranking');
-$('#b-shop-home').onclick=()=>go('shop');
+$('#b-shop-home').onclick=()=>{if(!G||G.over)go('levels');else go('shop')};
 $('#b-game-shop').onclick=()=>go('shop');
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
   S.lang=b.dataset.lang;save();applyLang();renderTop();go('settings');
