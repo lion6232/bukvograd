@@ -251,6 +251,10 @@ linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
 #s-win .btn{margin:12px auto 0;max-width:310px}
 #s-win .win-home{margin:12px auto 0;display:block;background:linear-gradient(#ba8bff,#7138d8);box-shadow:0 5px 0 #43208e;width:60px;height:60px;font-size:30px}
 
+
+/* Exact mascot extracted from the user's reference panel */
+#s-home .mascot{width:min(48vw,230px);height:min(62vw,285px);min-height:0;max-height:285px;margin:0 auto}
+#s-home .mascot img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 5px #17386a55)}
 </style>
 </head>
 <body>
@@ -274,66 +278,7 @@ linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
   <div class="grow"></div>
   <h1 class="logo">Буквоград</h1>
   <p class="tag" data-i="tag"></p>
-  <div class="mascot"><svg style="width:100%;height:100%;display:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 680">
-<defs>
- <linearGradient id="fur" x2="0.2" y2="1"><stop stop-color="#ffcf42"/><stop offset=".45" stop-color="#ff9225"/><stop offset="1" stop-color="#e95b16"/></linearGradient>
- <linearGradient id="cream" x2="0" y2="1"><stop stop-color="#fff6df"/><stop offset="1" stop-color="#e8c99a"/></linearGradient>
- <linearGradient id="purple" x2="0" y2="1"><stop stop-color="#bd6bff"/><stop offset="1" stop-color="#5927b7"/></linearGradient>
- <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff17b"/><stop offset="1" stop-color="#e58a09"/></linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".25"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<g filter="url(#shadow)" stroke="#963e17" stroke-width="9" stroke-linejoin="round">
- <!-- tail -->
- <path d="M128 500 C35 485 26 590 92 619 C143 643 183 600 166 563" fill="none" stroke="#e96720" stroke-width="54"/>
- <path d="M128 500 C35 485 26 590 92 619 C143 643 183 600 166 563" fill="none" stroke="#ffbd55" stroke-width="36"/>
- <!-- body -->
- <path d="M125 380 Q82 463 112 573 Q131 651 214 654 L334 654 Q401 644 390 561 L357 396Z" fill="url(#fur)"/>
- <path d="M202 405 Q167 487 194 624 Q247 654 311 624 Q339 510 302 408Z" fill="url(#cream)" stroke="#d18a39" stroke-width="5"/>
- <!-- legs -->
- <path d="M145 565 Q118 626 149 656 Q181 676 222 654 L226 622Z" fill="url(#fur)"/>
- <path d="M300 568 Q282 633 313 657 Q351 678 383 650 Q393 620 360 574Z" fill="url(#fur)"/>
- <path d="M145 641 Q180 627 216 650 M313 648 Q349 629 383 648" fill="none" stroke="#fff0d4" stroke-width="11"/>
- <!-- backpack -->
- <path d="M103 330 Q58 341 55 421 L72 526 Q92 565 147 533 L192 466 L171 352Z" fill="url(#purple)" stroke="#47228f" stroke-width="10"/>
- <path d="M72 414 Q28 426 48 472 Q71 496 107 463 L119 421Z" fill="#8d4be1" stroke="#47228f" stroke-width="7"/>
- <path d="M79 490 Q42 505 62 540 Q91 559 122 522 L128 490Z" fill="#8d4be1" stroke="#47228f" stroke-width="7"/>
- <!-- arms -->
- <path d="M138 382 Q72 403 88 463 Q100 503 155 492 L210 439Z" fill="url(#fur)"/>
- <path d="M326 385 Q367 356 389 311 Q405 275 431 251 Q454 234 465 253 Q475 274 450 312 L411 395 Q386 435 343 438Z" fill="url(#fur)"/>
- <!-- belt -->
- <path d="M130 520 Q248 547 375 511 L385 556 Q255 594 126 565Z" fill="#8b4b28" stroke="#5d2c17" stroke-width="7"/>
- <rect x="239" y="526" width="64" height="50" rx="10" fill="url(#gold)" stroke="#9c570d" stroke-width="7"/>
- <!-- head ears -->
- <path d="M95 196 L75 65 Q72 35 100 54 L191 123Z" fill="url(#fur)"/>
- <path d="M305 122 L385 44 Q415 23 416 62 L399 197Z" fill="url(#fur)"/>
- <path d="M103 137 L96 91 L151 139Z" fill="#f48b9b" stroke="#d85a53" stroke-width="5"/>
- <path d="M345 127 L394 78 L386 151Z" fill="#f48b9b" stroke="#d85a53" stroke-width="5"/>
- <!-- head -->
- <path d="M83 177 Q86 96 174 91 Q240 45 311 95 Q408 114 407 216 Q415 316 328 372 Q244 423 151 368 Q66 319 83 177Z" fill="url(#fur)"/>
- <!-- forehead stripes -->
- <path d="M198 102 Q171 136 182 162 M245 85 Q224 124 239 145 M292 99 Q273 130 292 151" fill="none" stroke="#d85b16" stroke-width="15"/>
- <!-- cheeks -->
- <path d="M102 255 Q113 326 183 344 Q220 348 238 310 Q260 352 311 341 Q382 326 393 253 Q409 330 328 376 Q238 429 151 369 Q95 329 102 255Z" fill="url(#cream)" stroke="#d18a39" stroke-width="5"/>
- <!-- eyes -->
- <ellipse cx="174" cy="229" rx="43" ry="58" fill="#fff"/>
- <ellipse cx="304" cy="220" rx="43" ry="58" fill="#fff"/>
- <ellipse cx="184" cy="235" rx="25" ry="39" fill="#28b94d" stroke="#126f36" stroke-width="5"/>
- <ellipse cx="297" cy="226" rx="25" ry="39" fill="#28b94d" stroke="#126f36" stroke-width="5"/>
- <ellipse cx="188" cy="238" rx="12" ry="26" fill="#111b2a" stroke="none"/>
- <ellipse cx="301" cy="229" rx="12" ry="26" fill="#111b2a" stroke="none"/>
- <circle cx="177" cy="216" r="10" fill="#fff" stroke="none"/><circle cx="290" cy="207" r="10" fill="#fff" stroke="none"/>
- <path d="M133 169 Q171 143 207 173 M266 163 Q303 138 337 169" fill="none" stroke="#713018" stroke-width="12"/>
- <!-- muzzle and smile -->
- <ellipse cx="240" cy="286" rx="63" ry="47" fill="#fff0d7" stroke="#d18a39" stroke-width="4"/>
- <path d="M224 275 Q240 258 257 276 Q252 294 240 295 Q228 293 224 275Z" fill="#f07883" stroke="#a84347" stroke-width="4"/>
- <path d="M239 294 Q246 324 272 313" fill="none" stroke="#8f2c34" stroke-width="7"/>
- <path d="M239 294 Q231 322 208 312" fill="none" stroke="#8f2c34" stroke-width="7"/>
- <!-- whiskers -->
- <path d="M129 292 L65 278 M130 310 L60 322 M350 287 L417 271 M350 309 L423 322" fill="none" stroke="#fff8e8" stroke-width="6"/>
- <!-- pointing paw -->
- <path d="M397 283 Q392 247 408 214 Q420 183 437 190 Q452 198 441 229 L429 270 Q453 244 468 260 Q482 277 459 298 L429 328 Q405 338 390 316Z" fill="url(#fur)" stroke="#963e17" stroke-width="8"/>
-</g>
-</svg></div>
+  <div class="mascot"><img src="assets/reference-mascot.svg" alt="Рыжий кот из эталонного изображения"></div>
   <p class="hi" id="hi"></p>
   <button class="btn" id="b-play" data-i="play"></button>
   <button class="btn blue" id="b-telegram">✈ Войти через Telegram</button>
