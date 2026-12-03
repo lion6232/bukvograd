@@ -520,6 +520,71 @@ button{cursor:pointer}
   transform:none!important;
 }
 
+
+
+/* FINAL PIXEL-ALIGNMENT PASS — based only on the supplied 4×2 reference */
+#app{max-width:100%;background:#58b9f5}
+.screen{
+  max-width:520px;width:100%;
+  background-size:100% 100%!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+}
+.screen:before{background:none!important}
+#app:before{opacity:0!important}
+.city{display:none!important}
+
+/* Home: title, subtitle, letter tiles, mascot and two actions */
+#s-home{overflow:hidden!important}
+#s-home .logo{top:16.5%!important;left:3%!important;width:94%!important}
+#s-home .tag{top:30.5%!important;left:5%!important;width:90%!important}
+#s-home .home-letters{top:40%!important}
+#s-home .mascot{top:42%!important;width:min(66vw,260px)!important;height:38%!important}
+#s-home #b-play{left:21%!important;top:70.5%!important;width:58%!important;height:10%!important}
+#s-home #b-telegram{left:9%!important;top:84%!important;width:82%!important;height:9%!important}
+
+/* Level picker: compact top controls, five columns and daily card */
+#s-levels{gap:clamp(7px,1.35vh,12px)!important}
+#s-levels .bar{min-height:8%!important}
+#s-levels .tabs{min-height:8%!important}
+#s-levels #lv-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;overflow:hidden!important}
+#s-levels .daily{min-height:12%!important}
+
+/* Gameplay: board above a large circular letter wheel */
+#s-game{gap:7px!important}
+#s-game .bar{min-height:9%!important}
+#s-game #gridwrap{flex:1 1 0!important;min-height:0!important}
+#s-game #wheelbox{height:34%!important;min-height:180px!important;max-height:290px!important}
+#s-game #wheel{width:min(58vw,245px)!important;height:min(58vw,245px)!important}
+
+/* Win screen: stars, orange ribbon, stats, reward chest and actions */
+#s-win{justify-content:center!important}
+#s-win .win-content{max-width:100%!important;width:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0 8px!important}
+#s-win .win-stars{margin:0 0 3px!important}
+#s-win .win-ribbon{margin:5px -8px 10px!important}
+#s-win .win-chest{width:min(60vw,220px)!important;height:min(36vw,150px)!important}
+
+/* Shop, ranking and settings: same compact pale cards as the reference */
+#s-shop,#s-ranking,#s-settings{gap:10px!important}
+#s-shop .panel,#s-ranking .panel,#s-settings .panel{margin:0!important;padding:10px!important}
+#s-shop .panel .row{min-height:clamp(64px,12vh,82px)!important}
+#s-ranking .rankline{min-height:clamp(38px,6.8vh,50px)!important}
+#s-settings .setting-line{min-height:clamp(45px,8vh,58px)!important}
+#s-settings .settings-actions{margin-top:auto!important}
+
+/* Language chooser stays centered over its own illustrated scene */
+#s-language{justify-content:center!important;padding:4%!important}
+#s-language .language-card{width:86%!important;max-width:330px!important}
+
+@media(max-height:700px){
+  #s-home .logo{top:13%!important}
+  #s-home .tag{top:25%!important}
+  #s-home .mascot{top:37%!important;height:35%!important}
+  #s-home #b-play{top:69%!important}
+  #s-home #b-telegram{top:82%!important}
+  #s-game #wheelbox{height:30%!important;min-height:165px!important}
+}
+
 </style>
 </head>
 <body>
