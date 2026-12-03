@@ -509,6 +509,17 @@ button{cursor:pointer}
 #s-shop .row button .ui-icon{width:17px;height:17px;vertical-align:-3px}
 
 #s-game .top-stars{display:inline-flex;gap:1px;vertical-align:middle}#s-game #lvl .ui-icon{width:18px;height:18px;vertical-align:middle}
+
+/* HOTFIX: the home screen has its own inset positioning; cancel the shared
+   centered-screen translate so it fills the complete Telegram viewport. */
+#s-home{
+  left:0!important;
+  right:0!important;
+  width:auto!important;
+  max-width:none!important;
+  transform:none!important;
+}
+
 </style>
 </head>
 <body>
