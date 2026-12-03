@@ -240,6 +240,17 @@ linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
  #s-game #wheelbox{height:230px;min-height:205px}
 }
 
+
+#s-win{justify-content:center;align-items:center;background:radial-gradient(circle at 50% 42%,#4aabff66,transparent 52%)}
+#s-win .win-content{width:100%;max-width:430px;text-align:center;padding:18px 14px;border-radius:28px;background:linear-gradient(180deg,#2389f2aa,#124bb8aa);border:3px solid #ffffff99;box-shadow:0 8px 0 #143b91,0 15px 28px #09275c88}
+#s-win .win-stars{font-size:clamp(52px,15vw,78px);letter-spacing:3px;color:#ffd42a;text-shadow:0 4px 0 #b56a08,0 8px 12px #173b79}
+#s-win .win-ribbon{margin:8px -10px 18px;padding:12px 8px;background:linear-gradient(#ffbd36,#f47b08);border:3px solid #ffe49b;border-radius:14px;color:#fff;font-size:clamp(21px,6vw,30px);text-shadow:0 3px 0 #9a4200;box-shadow:0 5px 0 #a64b09}
+#s-win .win-stat{font-size:21px;color:#44251b;margin:9px 0;text-shadow:0 1px #fff8}
+#s-win .win-reward{font-size:36px;color:#ffdc39;text-shadow:0 3px 0 #8b4c00;margin:12px 0}
+#s-win .win-chest{font-size:clamp(100px,28vw,150px);line-height:1.05;filter:drop-shadow(0 8px 5px #1a245766)}
+#s-win .btn{margin:12px auto 0;max-width:310px}
+#s-win .win-home{margin:12px auto 0;display:block;background:linear-gradient(#ba8bff,#7138d8);box-shadow:0 5px 0 #43208e;width:60px;height:60px;font-size:30px}
+
 </style>
 </head>
 <body>
@@ -388,6 +399,18 @@ linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
   <button class="btn blue" data-go="home" data-i="support"></button>
   <button class="btn blue" id="b-language">🌐 Выберите язык</button>
   <button class="btn" data-act="reset" data-i="reset"></button>
+</section>
+<section class="screen" id="s-win">
+  <div class="win-content">
+    <div class="win-stars" id="win-stars">★★★</div>
+    <div class="win-ribbon" id="win-title">Уровень пройден!</div>
+    <div class="win-stat" id="win-time">Время: 00:42</div>
+    <div class="win-stat" id="win-words">Слова: 7</div>
+    <div class="win-reward" id="win-reward">🪙 +30</div>
+    <div class="win-chest">🧰</div>
+    <button class="btn" id="b-win-next">Следующий</button>
+    <button class="ib win-home" id="b-win-home">⌂</button>
+  </div>
 </section>
 <section class="screen" id="s-language">
   <div class="language-card">
@@ -647,12 +670,12 @@ function win(){
   else{const st=S.st[S.lang];st[G.n]=Math.max(st[G.n]||0,stars);if(G.n>=S.lv[S.lang])S.lv[S.lang]=G.n+1}
   save();renderTop();G.reward=reward;
   const tm=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
-  modal(`<div class="stars">${'★'.repeat(stars)}<s>${'★'.repeat(3-stars)}</s></div><h3>${t('winT')}</h3>
-<div class="stat">${t('time')}: ${tm}</div><div class="stat">${t('words')}: ${G.lay.placed.length+G.bonus.size}</div>
-<div class="stat coin">+${reward} ${t('coins')}</div>
-<button class="btn gold" data-act="dbl">${t('dbl')}</button>
-<button class="btn" data-act="next">${t('next')}</button>
-<button class="btn blue" data-act="levels">${t('toLv')}</button>`);
+  $('#win-stars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+  $('#win-title').textContent=t('winT');
+  $('#win-time').textContent=t('time')+': '+tm;
+  $('#win-words').textContent=t('words')+': '+(G.lay.placed.length+G.bonus.size);
+  $('#win-reward').textContent='🪙 +'+reward+' '+t('coins');
+  go('win');
   buzz('heavy');
 }
 
@@ -697,6 +720,8 @@ let languageReturn='home';
 $('#b-language').onclick=()=>{languageReturn='settings';document.querySelectorAll('#s-language [data-set-language]').forEach(b=>b.classList.toggle('selected',b.dataset.setLanguage===S.lang));go('language')};
 document.querySelectorAll('#s-language [data-set-language]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.setLanguage;save();applyLang();document.querySelectorAll('#s-language [data-set-language]').forEach(x=>x.classList.toggle('selected',x===b))});
 $('#b-language-ok').onclick=()=>go(languageReturn);
+$('#b-win-next').onclick=()=>{G.daily?go('levels'):start(G.n+1)};
+$('#b-win-home').onclick=()=>go('home');
 $('#b-rank').onclick=()=>go('ranking');
 $('#b-shop-home').onclick=()=>go('shop');
 $('#b-game-shop').onclick=()=>go('shop');
