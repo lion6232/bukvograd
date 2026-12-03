@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Буквоград</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap">
+
 <style>
 :root{--deep:#1d3fa8;--gold:#ffc928;--gold2:#ff9d00;--green:#43d25a;--green2:#1fa23a;--tile:#fff4e0;--ink:#2b2f6b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;background:#2f5fe0;font-family:'Nunito',system-ui,sans-serif;font-weight:900;color:#fff}
+html,body{margin:0;height:100%;overflow:hidden;background:#2f5fe0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:900;color:#fff}
 #app{position:fixed;inset:0;max-width:480px;margin:0 auto;overflow:hidden;background:linear-gradient(#8fd3ff,#4a8cff 55%,#2f5fe0);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .city{position:absolute;left:0;right:0;bottom:0;height:40%;opacity:.5;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='xMidYMax slice'%3E%3Cg%3E%3Crect x='6' y='96' width='54' height='104' rx='6' fill='%237a5cd6'/%3E%3Crect x='66' y='56' width='46' height='144' rx='6' fill='%235b8be8'/%3E%3Crect x='118' y='110' width='60' height='90' rx='6' fill='%23e86aa6'/%3E%3Crect x='184' y='70' width='48' height='130' rx='6' fill='%23f2a43a'/%3E%3Crect x='238' y='104' width='56' height='96' rx='6' fill='%2346b87a'/%3E%3Crect x='300' y='60' width='44' height='140' rx='6' fill='%237a5cd6'/%3E%3Crect x='350' y='100' width='50' height='100' rx='6' fill='%235b8be8'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 100% no-repeat}
 .screen{position:absolute;inset:0;display:none;flex-direction:column;padding:14px;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
@@ -109,7 +109,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2f5fe0;font-family:'N
 </section>
 
 <div class="modal" id="m"><div class="card" id="mc"></div></div>
-<div id="toast"></div>
+<input id="save-file" type="file" accept="application/json,.json" hidden><div id="toast"></div>
 </div>
 
 <script>
@@ -127,6 +127,7 @@ function fits(w,root){const p=[...root];for(const ch of w){const k=p.indexOf(ch)
 // Бесконечные уровни: сложность растёт с номером n (размер колеса и число слов).
 function genLevel(lang,n,salt){
   const D=DICT[lang],R=rng(hash(lang+'|'+n+'|'+salt));
+  if(!D||D.length<10)throw new Error('Словарь языка пока недостаточен для генерации уровней.');
   let size=Math.min(7,3+Math.ceil(n/8));
   if(n>8&&R()<0.35)size--;
   const want=Math.min(10,3+Math.floor(n/3));
@@ -196,17 +197,25 @@ uk:{tag:'Збирай слова.<br>Прокачуй мозок!',play:'▶ Г�
 en:{tag:'Find words.<br>Train your brain!',play:'▶ Play',settings:'⚙️ Settings',levels:'Levels',tabN:'Normal',tabE:'Expert',erSoon:'Expert dictionary coming soon',daily:'Daily level',dReward:'Reward +50 coins',dNew:'New in ',dDone:'Already done today',dTag:'Daily',lvl:'Level',noCoins:'Not enough coins',dup:'Already found',bonus:'Bonus word! +2 coins',shop:'Hint shop',hL:'Reveal a letter',hW:'Reveal a word',adC:'+50 coins for an ad',watch:'Watch',back:'Back',close:'Close',reset:'Reset progress',reset2:'Tap again',resetOk:'Progress reset',winT:'Level complete!',time:'Time',words:'Words',coins:'coins',dbl:'🎬 x2 for an ad',next:'Next',toLv:'To levels',hi:'Hi, ',lang:'Language',adTest:'Test: ad watched'}
 };
 let S={};
-try{S=JSON.parse(localStorage.getItem('wg2'))||{}}catch(e){}
+const SAVE_KEY='bukvograd.save.v3';
+try{S=JSON.parse(localStorage.getItem(SAVE_KEY)||localStorage.getItem('wg2'))||{}}catch(e){}
+
 const detect=()=>{let c='';try{c=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||navigator.language||''}catch(e){}c=c.slice(0,2).toLowerCase();return c==='ru'||c==='uk'?c:'en'};
-S=Object.assign({coins:100,lang:detect(),salt:String(Math.floor(Math.random()*1e9)),lv:{ru:1,uk:1,en:1},st:{ru:{},uk:{},en:{}},daily:''},S);
-const save=()=>{try{localStorage.setItem('wg2',JSON.stringify(S))}catch(e){}};
+const defaults=()=>({saveVersion:3,coins:100,lang:detect(),salt:String(Math.floor(Math.random()*1e9)),lv:{ru:1,uk:1,en:1},st:{ru:{},uk:{},en:{}},daily:''});
+S=Object.assign(defaults(),S);
+S.lv=Object.assign({ru:1,uk:1,en:1},S.lv||{});
+S.st=Object.assign({ru:{},uk:{},en:{}},S.st||{});
+for(const l of LANGS){S.st[l]=S.st[l]||{};S.lv[l]=Math.max(1,Math.floor(Number(S.lv[l])||1))}
+S.coins=Math.max(0,Math.floor(Number(S.coins)||0));
+if(!LANGS.includes(S.lang))S.lang=detect();
+S.saveVersion=3;
+const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){toast('Не удалось сохранить прогресс. Освободи место в браузере.')}};
 const t=k=>T[S.lang][k];
 const toast=x=>{const e=$('#toast');e.textContent=x;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
 function applyLang(){document.documentElement.lang=S.lang;document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=t(e.dataset.i))}
 
-// Заглушка рекламного модуля: позже здесь будет вызов рекламной сети.
-// Контракт: Ads.rewarded() -> Promise<boolean> (true = просмотр засчитан).
-const Ads={rewarded:()=>new Promise(r=>{toast(t('adTest'));setTimeout(()=>r(true),700)})};
+// Реклама не подключена. Никакие монеты не начисляются за фиктивный просмотр.
+const Ads={rewarded:()=>Promise.resolve(false)};
 
 function go(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
@@ -218,6 +227,8 @@ $('#b-play').onclick=()=>go('levels');
 $('#t-er').onclick=()=>toast(t('erSoon'));
 $('#b-set').onclick=$('#b-set0').onclick=()=>modal(`<h3>${t('settings').replace('⚙️ ','')}</h3><div class="stat">${t('lang')}</div>
 <div class="langs">${LANGS.map(l=>`<button class="tab${l===S.lang?' on':''}" data-act="lang" data-l="${l}">${LN[l]}</button>`).join('')}</div>
+<button class="btn blue" data-act="export">⬇ Экспорт сохранения</button>
+<button class="btn blue" data-act="import">⬆ Импорт сохранения</button>
 <button class="btn blue" data-act="reset">${t('reset')}</button><button class="btn" data-act="close">${t('close')}</button>`);
 
 const dayKey=()=>new Date().toLocaleDateString('sv');
@@ -361,8 +372,12 @@ $('#mc').onclick=e=>{
   if(a==='close')closeModal();
   else if(a==='hl')hint('l');
   else if(a==='hw')hint('w');
-  else if(a==='ad'){Ads.rewarded().then(ok=>{if(ok){S.coins+=50;save();renderTop();toast('+50')}})}
-  else if(a==='dbl'){b.disabled=true;Ads.rewarded().then(ok=>{if(ok){S.coins+=G.reward;save();renderTop();toast('+'+G.reward)}else b.disabled=false})}
+  else if(a==='ad'||a==='dbl'){toast('Реклама пока не подключена. Награда не начислена.')}
+  else if(a==='export'){
+    const blob=new Blob([JSON.stringify({app:'bukvograd',version:3,exportedAt:new Date().toISOString(),save:S},null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bukvograd-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  else if(a==='import'){$('#save-file').click()}
   else if(a==='next'){closeModal();G.daily?go('levels'):start(G.n+1)}
   else if(a==='levels'){closeModal();go('levels')}
   else if(a==='lang'){
@@ -372,6 +387,19 @@ $('#mc').onclick=e=>{
   }
   else if(a==='reset'){if(b.dataset.s){const l=S.lang,s=S.salt;S={coins:100,lang:l,salt:s,lv:{ru:1,uk:1,en:1},st:{ru:{},uk:{},en:{}},daily:''};save();closeModal();go('home');toast(t('resetOk'))}else{b.dataset.s=1;b.textContent=t('reset2')}}
 };
+$('#save-file').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  try{
+    const data=JSON.parse(await file.text()),v=data.save||data;
+    if(data.app&&data.app!=='bukvograd')throw new Error('wrong app');
+    if(!v||typeof v!=='object'||!v.lv||!v.st)throw new Error('bad save');
+    S=Object.assign(defaults(),v);S.lv=Object.assign({ru:1,uk:1,en:1},S.lv);S.st=Object.assign({ru:{},uk:{},en:{}},S.st);
+    for(const l of LANGS){S.st[l]=S.st[l]||{};S.lv[l]=Math.max(1,Math.floor(Number(S.lv[l])||1))}
+    S.coins=Math.max(0,Math.floor(Number(S.coins)||0));if(!LANGS.includes(S.lang))S.lang='ru';
+    save();applyLang();closeModal();go('home');toast('Сохранение импортировано');
+  }catch(err){toast('Файл сохранения не подходит или повреждён')}
+  e.target.value='';
+});
 window.addEventListener('resize',()=>{if(G&&$('#s-game').classList.contains('on'))renderGrid()});
 applyLang();go('home');
 </script>
