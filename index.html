@@ -73,6 +73,58 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2f5fe0;font-family:sy
 .coin{color:var(--gold)}
 #toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#000c;border-radius:14px;padding:10px 16px;font-size:17px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;white-space:nowrap}
 #toast.on{opacity:1}
+
+/* VISUAL REDESIGN */
+:root{--deep:#0755c8;--gold:#ffd52e;--gold2:#ff9b08;--green:#55e34c;--green2:#19a936;--tile:#fff7e9;--ink:#183b79;--sky:#55baf7}
+html,body{background:#2687e8}
+#app{max-width:520px;background:linear-gradient(180deg,#39a8f5 0%,#75c8ff 34%,#527bdc 72%,#3152b6 100%);isolation:isolate}
+#app:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.38;background:
+radial-gradient(ellipse at 14% 13%,#fff 0 3%,transparent 3.5%),
+radial-gradient(ellipse at 24% 18%,#fff 0 2%,transparent 2.5%),
+radial-gradient(ellipse at 78% 12%,#fff 0 4%,transparent 4.5%),
+linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
+.city{height:52%;opacity:.72;filter:drop-shadow(0 -4px 4px #ffffff44)}
+.screen{padding:14px 16px calc(16px + env(safe-area-inset-bottom));gap:8px}
+.logo{font-size:clamp(48px,13vw,68px);letter-spacing:-2px;color:#ffcf22;-webkit-text-stroke:5px #873b12;text-shadow:0 5px 0 #77320d,0 9px 0 #4c2b4e,0 12px 18px #12265b99;filter:drop-shadow(0 3px 0 #fff5)}
+.tag{font-size:21px;line-height:1.25;color:#fff;text-shadow:0 3px 0 #153f9b,0 0 8px #153f9b}
+.mascot{font-size:clamp(112px,30vw,160px);line-height:1.15;margin:0 auto;filter:drop-shadow(0 9px 0 #5d3a2c66);text-shadow:0 4px 0 #fff3}
+.btn{border:3px solid #ffffffaa;border-radius:23px;padding:14px 18px;font-size:22px;background:linear-gradient(#75f45a,#20bd38 58%,#07932a);box-shadow:0 5px 0 #08742b,0 9px 16px #092c6a77,inset 0 2px 0 #ffffff99;text-shadow:0 2px 1px #17621c}
+.btn.blue{background:linear-gradient(#70c6ff,#3286f4 55%,#1551c7);box-shadow:0 5px 0 #123c91,0 9px 16px #092c6a77,inset 0 2px 0 #ffffff99}
+.btn.gold{background:linear-gradient(#ffe66c,#ffb51c 60%,#f18a00);color:#754000;box-shadow:0 5px 0 #a95a00,0 9px 16px #092c6a77}
+.bar{gap:9px}.bar h2{background:linear-gradient(#1475e8,#0648b7);border:2px solid #ffffff88;box-shadow:0 4px 0 #093a91,inset 0 2px 0 #ffffff55;text-shadow:0 2px 2px #123b83;font-size:22px}
+.ib{border:2px solid #ffffff99;background:linear-gradient(#79caff,#2376e9 60%,#104ab6);box-shadow:0 4px 0 #103b91,0 6px 10px #0004,inset 0 2px 0 #fff8}
+.pill{border:2px solid #ffffff88;background:linear-gradient(#1268d8,#0644a9);box-shadow:0 3px 0 #103783,inset 0 2px 0 #ffffff44}
+.tabs{gap:8px}.tab{border:2px solid #ffffff66;background:linear-gradient(#0d67d5,#0645a6);box-shadow:0 4px 0 #10377e;text-shadow:0 2px 2px #092b68}
+.tab.on{background:linear-gradient(#fff,#ffe8ca);color:#173d7c;box-shadow:0 4px 0 #c79b58;text-shadow:none}
+.lvgrid{gap:8px}.lv{border:2px solid #ffffffa8;border-radius:16px;background:linear-gradient(#f4fbff,#a9d1ff 68%,#7eb3f4);box-shadow:0 4px 0 #4c83c9,0 5px 9px #123a7c55;color:#17417f;text-shadow:0 1px #fff}
+.lv.cur{background:linear-gradient(#fff18a,#ffc22a 65%,#f29b08);box-shadow:0 4px 0 #a96500,0 0 15px #ffed69;color:#814000}
+.lv.lock{background:linear-gradient(#9eb7d9,#6388c4);box-shadow:0 4px 0 #3d5f99;color:#eaf4ff}
+.daily{border:3px solid #fff9;border-radius:20px;background:linear-gradient(#fff5e7,#ffd4a3);box-shadow:0 5px 0 #bd8038,0 8px 14px #0004}
+#gridwrap{background:#ffffff16;border:2px solid #ffffff33;border-radius:22px;padding:8px;box-shadow:inset 0 0 22px #1748a533}
+.c{border:2px solid #ffffff;background:linear-gradient(#fff,#d9edff);box-shadow:0 3px 0 #82a9d5,0 3px 7px #143a7455}
+.c.on{background:linear-gradient(#fffdf4,#ffe9c4);border-color:#fff;box-shadow:0 3px 0 #b9a17b,0 3px 7px #143a7455}
+#wheel{border:5px solid #ffffffaa;background:radial-gradient(circle at 35% 28%,#fff,#f5e8ff 65%,#d8c8f1);box-shadow:0 7px 0 #8e79b5,0 12px 20px #10275c66,inset 0 2px 12px #fff}
+.wl{font-weight:1000;text-shadow:0 1px #fff}
+.modal{backdrop-filter:blur(5px);background:#09265c99}
+.card{border:3px solid #ffffffaa;background:linear-gradient(155deg,#368eff,#1051c5 68%,#173d9c);box-shadow:0 0 0 3px #ffd56e66,0 14px 30px #0009}
+.row{border:2px solid #fff;background:linear-gradient(#fff9f1,#ffdfbd);box-shadow:0 3px 0 #c48b4b}
+#toast{border:2px solid #fff8;box-shadow:0 5px 15px #09265c88}
+.panel{border:2px solid #ffffffa8;border-radius:22px;padding:13px;background:linear-gradient(155deg,#fff8f0,#d8e8ff);color:#173d79;box-shadow:0 5px 0 #3e65aa,0 8px 15px #09265c55}
+.panel h3{margin:0 0 10px;text-align:center;font-size:22px;color:#174c9a}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.menu-tile{border:2px solid #ffffffa8;border-radius:17px;padding:12px 8px;background:linear-gradient(#77c5ff,#2779e8);color:#fff;font:inherit;font-size:17px;box-shadow:0 4px 0 #174b9b;text-shadow:0 2px 2px #123b83}
+.menu-tile b{display:block;font-size:30px;margin-bottom:3px}
+.setting-line{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid #789bd455;font-size:17px}
+.switch{width:48px;height:27px;border:0;border-radius:20px;background:#9aa9c3;padding:3px}
+.switch:after{content:"";display:block;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch.on{background:#19bb68}.switch.on:after{transform:translateX(21px)}
+.rankline{display:flex;align-items:center;gap:9px;padding:9px 10px;margin:6px 0;border-radius:14px;background:linear-gradient(#fff,#d9e9ff);color:#173d79;font-size:16px;box-shadow:0 2px 0 #91b4df}
+.rankline:first-of-type{background:linear-gradient(#ffe77b,#ffbd31);box-shadow:0 3px 0 #b87908}
+.rankline strong{margin-left:auto}
+.screen-foot{margin-top:auto;display:flex;gap:9px}
+.screen-foot .btn{flex:1;font-size:18px;padding:11px 8px}
+@media(max-height:720px){.mascot{font-size:100px}.logo{font-size:48px}.tag{margin:5px 0}.screen{gap:4px}.btn{padding:11px 14px}}
+
 </style>
 </head>
 <body>
@@ -87,6 +139,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2f5fe0;font-family:sy
   <p class="hi" id="hi"></p>
   <button class="btn" id="b-play" data-i="play"></button>
   <button class="btn blue" id="b-set0" data-i="settings"></button>
+  <div class="menu-grid">
+    <button class="menu-tile" id="b-rank"><b>🏆</b><span data-i="rating"></span></button>
+    <button class="menu-tile" id="b-shop-home"><b>💡</b><span data-i="shop"></span></button>
+  </div>
 </section>
 
 <section class="screen" id="s-levels">
@@ -98,7 +154,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2f5fe0;font-family:sy
 </section>
 
 <section class="screen" id="s-game">
-  <div class="bar"><button class="ib" data-go="levels">←</button><div class="pill" id="lvl"></div><div class="pill cn" id="coins"></div></div>
+  <div class="bar"><button class="ib" data-go="levels">←</button><div class="pill" id="lvl"></div><div class="pill cn" id="coins"></div><button class="ib" id="b-game-shop">🛒</button></div>
   <div id="gridwrap"><div id="grid"></div></div>
   <div id="cur"></div>
   <div id="wheelbox">
@@ -108,6 +164,42 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2f5fe0;font-family:sy
   </div>
 </section>
 
+
+<section class="screen" id="s-shop">
+  <div class="bar"><button class="ib" data-go="game">←</button><h2 data-i="shop"></h2><div class="pill" id="shop-coins"></div></div>
+  <div class="panel"><h3 data-i="shop"></h3>
+    <div class="row"><span>💡</span><b data-i="hL"></b><button data-buy="l">30 ●</button></div>
+    <div class="row"><span>🪄</span><b data-i="hW"></b><button data-buy="w">80 ●</button></div>
+    <div class="row"><span>🔀</span><b data-i="shuffle"></b><button data-buy="shuffle">Бесплатно</button></div>
+    <div class="row"><span>🎬</span><b data-i="adC"></b><button data-buy="ad" data-i="watch"></button></div>
+  </div>
+  <div class="grow"></div><button class="btn blue" data-go="game" data-i="back"></button>
+</section>
+<section class="screen" id="s-ranking">
+  <div class="bar"><button class="ib" data-go="home">🏠</button><h2 data-i="rating"></h2><button class="ib" data-go="settings">⚙️</button></div>
+  <div class="panel"><h3 data-i="rankTitle"></h3><div class="rankline"><span>1</span><span>🧑🏻</span><b>Chat Warriors</b><strong>2450</strong></div>
+    <div class="rankline"><span>2</span><span>🧔🏻</span><b>Буквоманы</b><strong>2310</strong></div>
+    <div class="rankline"><span>3</span><span>👨🏼</span><b>Умники</b><strong>2200</strong></div>
+    <div class="rankline"><span>4</span><span>👩🏻</span><b>Книжные</b><strong>2100</strong></div>
+    <div class="rankline"><span>5</span><span>🧑🏽</span><b>Эрудиты</b><strong>1980</strong></div>
+    <p style="text-align:center;margin:12px 0 0;font-size:13px;color:#5574a7" data-i="rankDemo"></p>
+  </div>
+  <div class="grow"></div><button class="btn blue" data-go="home" data-i="back"></button>
+</section>
+<section class="screen" id="s-settings">
+  <div class="bar"><button class="ib" data-go="home">🏠</button><h2 data-i="settings"></h2><button class="ib" data-go="home">✕</button></div>
+  <div class="panel"><h3 data-i="settings"></h3>
+    <div class="setting-line"><b data-i="lang"></b><div class="langs" style="margin:0"><button class="tab" data-lang="ru">🇷🇺 RU</button><button class="tab" data-lang="en">🇬🇧 EN</button><button class="tab" data-lang="uk">🇺🇦 UA</button></div></div>
+    <div class="setting-line"><span data-i="sound"></span><button class="switch on" data-switch="sound"></button></div>
+    <div class="setting-line"><span data-i="music"></span><button class="switch on" data-switch="music"></button></div>
+    <div class="setting-line"><span data-i="notify"></span><button class="switch on" data-switch="notify"></button></div>
+  </div>
+  <button class="btn blue" data-act="export" data-i="export"></button>
+  <button class="btn blue" data-act="import" data-i="import"></button>
+  <button class="btn blue" data-go="home" data-i="about"></button>
+  <button class="btn blue" data-go="home" data-i="support"></button>
+  <button class="btn" data-act="reset" data-i="reset"></button>
+</section>
 <div class="modal" id="m"><div class="card" id="mc"></div></div>
 <input id="save-file" type="file" accept="application/json,.json" hidden><div id="toast"></div>
 </div>
@@ -192,9 +284,9 @@ const buzz=x=>{try{tg&&tg.HapticFeedback?tg.HapticFeedback.impactOccurred(x||'li
 
 const LANGS=['ru','uk','en'],LN={ru:'🇷🇺 RU',uk:'🇺🇦 UA',en:'🇬🇧 EN'};
 const T={
-ru:{tag:'Собирай слова.<br>Прокачивай мозг!',play:'▶ Играть',settings:'⚙️ Настройки',levels:'Выбор уровня',tabN:'Обычный',tabE:'Эрудит',erSoon:'Словарь «Эрудит» скоро',daily:'Ежедневный уровень',dReward:'Награда +50 монет',dNew:'Новый через ',dDone:'Сегодня уже пройден',dTag:'Ежедневный',lvl:'Уровень',noCoins:'Не хватает монет',dup:'Это слово уже найдено',bonus:'Бонусное слово! +2 монеты',shop:'Магазин подсказок',hL:'Показать букву',hW:'Открыть слово',adC:'+50 монет за рекламу',watch:'Смотреть',back:'Назад',close:'Закрыть',reset:'Сбросить прогресс',reset2:'Нажми ещё раз',resetOk:'Прогресс сброшен',winT:'Уровень пройден!',time:'Время',words:'Слова',coins:'монет',dbl:'🎬 x2 за рекламу',next:'Следующий',toLv:'К уровням',hi:'Привет, ',lang:'Язык',adTest:'Тест: реклама просмотрена',export:'⬇ Экспорт сохранения',import:'⬆ Импорт сохранения',adOff:'Реклама пока не подключена. Награда не начислена.',saveOk:'Сохранение импортировано',saveErr:'Файл сохранения не подходит или повреждён',saveFail:'Не удалось сохранить прогресс. Освободи место в браузере.'},
-uk:{tag:'Збирай слова.<br>Прокачуй мозок!',play:'▶ Грати',settings:'⚙️ Налаштування',levels:'Вибір рівня',tabN:'Звичайний',tabE:'Ерудит',erSoon:'Словник «Ерудит» незабаром',daily:'Щоденний рівень',dReward:'Нагорода +50 монет',dNew:'Новий через ',dDone:'Сьогодні вже пройдено',dTag:'Щоденний',lvl:'Рівень',noCoins:'Не вистачає монет',dup:'Це слово вже знайдено',bonus:'Бонусне слово! +2 монети',shop:'Магазин підказок',hL:'Показати літеру',hW:'Відкрити слово',adC:'+50 монет за рекламу',watch:'Дивитися',back:'Назад',close:'Закрити',reset:'Скинути прогрес',reset2:'Натисни ще раз',resetOk:'Прогрес скинуто',winT:'Рівень пройдено!',time:'Час',words:'Слова',coins:'монет',dbl:'🎬 x2 за рекламу',next:'Далі',toLv:'До рівнів',hi:'Привіт, ',lang:'Мова',adTest:'Тест: рекламу переглянуто',export:'⬇ Експорт збереження',import:'⬆ Імпорт збереження',adOff:'Рекламу ще не підключено. Нагороду не нараховано.',saveOk:'Збереження імпортовано',saveErr:'Файл збереження не підходить або пошкоджений',saveFail:'Не вдалося зберегти прогрес. Звільни місце в браузері.'},
-en:{tag:'Find words.<br>Train your brain!',play:'▶ Play',settings:'⚙️ Settings',levels:'Levels',tabN:'Normal',tabE:'Expert',erSoon:'Expert dictionary coming soon',daily:'Daily level',dReward:'Reward +50 coins',dNew:'New in ',dDone:'Already done today',dTag:'Daily',lvl:'Level',noCoins:'Not enough coins',dup:'Already found',bonus:'Bonus word! +2 coins',shop:'Hint shop',hL:'Reveal a letter',hW:'Reveal a word',adC:'+50 coins for an ad',watch:'Watch',back:'Back',close:'Close',reset:'Reset progress',reset2:'Tap again',resetOk:'Progress reset',winT:'Level complete!',time:'Time',words:'Words',coins:'coins',dbl:'🎬 x2 for an ad',next:'Next',toLv:'To levels',hi:'Hi, ',lang:'Language',adTest:'Test: ad watched',export:'⬇ Export save',import:'⬆ Import save',adOff:'Ads are not connected yet. No reward was granted.',saveOk:'Save imported',saveErr:'Save file is invalid or damaged',saveFail:'Could not save progress. Free up browser storage.'}
+ru:{rating:"Рейтинг чатов",rankTitle:"Таблица лидеров",rankDemo:"Демонстрационный рейтинг. Онлайн-рейтинг чатов подключим отдельно.",shuffle:"Перемешать буквы",sound:"Звуковые эффекты",music:"Музыка",notify:"Уведомления",about:"О игре",support:"Поддержка",watch:"Смотреть",back:"Назад",tag:'Собирай слова.<br>Прокачивай мозг!',play:'▶ Играть',settings:'⚙️ Настройки',levels:'Выбор уровня',tabN:'Обычный',tabE:'Эрудит',erSoon:'Словарь «Эрудит» скоро',daily:'Ежедневный уровень',dReward:'Награда +50 монет',dNew:'Новый через ',dDone:'Сегодня уже пройден',dTag:'Ежедневный',lvl:'Уровень',noCoins:'Не хватает монет',dup:'Это слово уже найдено',bonus:'Бонусное слово! +2 монеты',shop:'Магазин подсказок',hL:'Показать букву',hW:'Открыть слово',adC:'+50 монет за рекламу',watch:'Смотреть',back:'Назад',close:'Закрыть',reset:'Сбросить прогресс',reset2:'Нажми ещё раз',resetOk:'Прогресс сброшен',winT:'Уровень пройден!',time:'Время',words:'Слова',coins:'монет',dbl:'🎬 x2 за рекламу',next:'Следующий',toLv:'К уровням',hi:'Привет, ',lang:'Язык',adTest:'Тест: реклама просмотрена',export:'⬇ Экспорт сохранения',import:'⬆ Импорт сохранения',adOff:'Реклама пока не подключена. Награда не начислена.',saveOk:'Сохранение импортировано',saveErr:'Файл сохранения не подходит или повреждён',saveFail:'Не удалось сохранить прогресс. Освободи место в браузере.'},
+uk:{rating:"Рейтинг чатів",rankTitle:"Таблиця лідерів",rankDemo:"Демонстраційний рейтинг. Онлайн-рейтинг чатів підключимо окремо.",shuffle:"Перемішати літери",sound:"Звукові ефекти",music:"Музика",notify:"Сповіщення",about:"Про гру",support:"Підтримка",watch:"Дивитися",back:"Назад",tag:'Збирай слова.<br>Прокачуй мозок!',play:'▶ Грати',settings:'⚙️ Налаштування',levels:'Вибір рівня',tabN:'Звичайний',tabE:'Ерудит',erSoon:'Словник «Ерудит» незабаром',daily:'Щоденний рівень',dReward:'Нагорода +50 монет',dNew:'Новий через ',dDone:'Сьогодні вже пройдено',dTag:'Щоденний',lvl:'Рівень',noCoins:'Не вистачає монет',dup:'Це слово вже знайдено',bonus:'Бонусне слово! +2 монети',shop:'Магазин підказок',hL:'Показати літеру',hW:'Відкрити слово',adC:'+50 монет за рекламу',watch:'Дивитися',back:'Назад',close:'Закрити',reset:'Скинути прогрес',reset2:'Натисни ще раз',resetOk:'Прогрес скинуто',winT:'Рівень пройдено!',time:'Час',words:'Слова',coins:'монет',dbl:'🎬 x2 за рекламу',next:'Далі',toLv:'До рівнів',hi:'Привіт, ',lang:'Мова',adTest:'Тест: рекламу переглянуто',export:'⬇ Експорт збереження',import:'⬆ Імпорт збереження',adOff:'Рекламу ще не підключено. Нагороду не нараховано.',saveOk:'Збереження імпортовано',saveErr:'Файл збереження не підходить або пошкоджений',saveFail:'Не вдалося зберегти прогрес. Звільни місце в браузері.'},
+en:{rating:"Chat ranking",rankTitle:"Leaderboard",rankDemo:"Demo leaderboard. Live chat rankings will be connected separately.",shuffle:"Shuffle letters",sound:"Sound effects",music:"Music",notify:"Notifications",about:"About the game",support:"Support",watch:"Watch",back:"Back",tag:'Find words.<br>Train your brain!',play:'▶ Play',settings:'⚙️ Settings',levels:'Levels',tabN:'Normal',tabE:'Expert',erSoon:'Expert dictionary coming soon',daily:'Daily level',dReward:'Reward +50 coins',dNew:'New in ',dDone:'Already done today',dTag:'Daily',lvl:'Level',noCoins:'Not enough coins',dup:'Already found',bonus:'Bonus word! +2 coins',shop:'Hint shop',hL:'Reveal a letter',hW:'Reveal a word',adC:'+50 coins for an ad',watch:'Watch',back:'Back',close:'Close',reset:'Reset progress',reset2:'Tap again',resetOk:'Progress reset',winT:'Level complete!',time:'Time',words:'Words',coins:'coins',dbl:'🎬 x2 for an ad',next:'Next',toLv:'To levels',hi:'Hi, ',lang:'Language',adTest:'Test: ad watched',export:'⬇ Export save',import:'⬆ Import save',adOff:'Ads are not connected yet. No reward was granted.',saveOk:'Save imported',saveErr:'Save file is invalid or damaged',saveFail:'Could not save progress. Free up browser storage.'}
 };
 let S={};
 const SAVE_KEY='bukvograd.save.v3';
@@ -220,12 +312,13 @@ const Ads={rewarded:()=>Promise.resolve(false)};
 function go(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
   if(id==='levels')renderLevels(true);
+  if(id==='shop')$('#shop-coins').textContent='🪙 '+S.coins;
   if(id==='home')$('#hi').textContent=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)?t('hi')+tg.initDataUnsafe.user.first_name+'!':'';
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('#b-play').onclick=()=>go('levels');
 $('#t-er').onclick=()=>toast(t('erSoon'));
-$('#b-set').onclick=$('#b-set0').onclick=()=>modal(`<h3>${t('settings').replace('⚙️ ','')}</h3><div class="stat">${t('lang')}</div>
+$('#b-set').onclick=$('#b-set0').onclick=()=>go('settings');<div class="stat">${t('lang')}</div>
 <div class="langs">${LANGS.map(l=>`<button class="tab${l===S.lang?' on':''}" data-act="lang" data-l="${l}">${LN[l]}</button>`).join('')}</div>
 <button class="btn blue" data-act="export">${t("export")}</button>
 <button class="btn blue" data-act="import">${t("import")}</button>
@@ -387,7 +480,7 @@ $('#mc').onclick=e=>{
     S.lang=b.dataset.l;save();applyLang();closeModal();
     if(on==='s-game')go('levels');else if(on==='s-levels')renderLevels(true);else go('home');
   }
-  else if(a==='reset'){if(b.dataset.s){const l=S.lang,s=S.salt;S={coins:100,lang:l,salt:s,lv:{ru:1,uk:1,en:1},st:{ru:{},uk:{},en:{}},daily:''};save();closeModal();go('home');toast(t('resetOk'))}else{b.dataset.s=1;b.textContent=t('reset2')}}
+  else if(a==='reset-confirm'||a==='reset'){if(b.dataset.s||a==='reset-confirm'){const l=S.lang,s=S.salt;S={coins:100,lang:l,salt:s,lv:{ru:1,uk:1,en:1},st:{ru:{},uk:{},en:{}},daily:''};save();closeModal();go('home');toast(t('resetOk'))}else{b.dataset.s=1;b.textContent=t('reset2')}}
 };
 $('#save-file').addEventListener('change',async e=>{
   const file=e.target.files&&e.target.files[0];if(!file)return;
@@ -403,6 +496,28 @@ $('#save-file').addEventListener('change',async e=>{
   e.target.value='';
 });
 window.addEventListener('resize',()=>{if(G&&$('#s-game').classList.contains('on'))renderGrid()});
+
+$('#b-rank').onclick=()=>go('ranking');
+$('#b-shop-home').onclick=()=>go('shop');
+$('#b-game-shop').onclick=()=>go('shop');
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
+  S.lang=b.dataset.lang;save();applyLang();renderTop();go('settings');
+});
+document.querySelectorAll('[data-switch]').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
+  const a=b.dataset.buy;
+  if(a==='ad'){toast(t('adOff'));return}
+  if(a==='shuffle'){if(G&&!G.over){shuffle();renderWheel();toast(t('shuffle'))}return}
+  if(G&&!G.over)hint(a);
+});
+document.querySelectorAll('#s-settings [data-act]').forEach(b=>b.onclick=()=>{
+  const a=b.dataset.act;
+  if(a==='export'){
+    const blob=new Blob([JSON.stringify({app:'bukvograd',version:3,exportedAt:new Date().toISOString(),save:S},null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='bukvograd-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }else if(a==='import')$('#save-file').click();
+  else if(a==='reset')modal('<h3>'+t('reset')+'</h3><button class="btn" data-act="reset-confirm">'+t('reset2')+'</button><button class="btn blue" data-act="close">'+t('back')+'</button>');
+});
 applyLang();go('home');
 </script>
 </body>
