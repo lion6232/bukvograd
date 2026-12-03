@@ -159,6 +159,7 @@ linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
 /* FINAL REFERENCE ALIGNMENT */
 .city{
   height:64%;
+  background:none!important;
   opacity:1;
   background:url("assets/city.svg") center bottom / 100% 100% no-repeat;
   filter:saturate(1.12) drop-shadow(0 -5px 8px #fff5);
@@ -172,7 +173,7 @@ linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
   width:auto;height:34vh;max-height:310px;min-height:190px;
   max-width:66vw;margin:0 auto;
 }
-#s-home .mascot img{
+#s-home .mascot svg{
   display:block;width:100%;height:100%;max-width:100%;
   object-fit:contain;object-position:center bottom;
 }
@@ -192,13 +193,85 @@ linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
 </head>
 <body>
 <div id="app">
-<div class="city"></div>
+<div class="city"><svg style="width:100%;height:100%;display:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8bd8ff"/><stop offset="1" stop-color="#f2d6ff"/></linearGradient><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#ffc6a5"/><stop offset="1" stop-color="#d47bb7"/></linearGradient><linearGradient id="blue" x2="0" y2="1"><stop stop-color="#a8dfff"/><stop offset="1" stop-color="#6585d9"/></linearGradient></defs>
+<rect width="900" height="520" fill="url(#sky)"/>
+<g fill="#fff" opacity=".75"><ellipse cx="110" cy="82" rx="80" ry="25"/><ellipse cx="150" cy="67" rx="44" ry="32"/><ellipse cx="745" cy="93" rx="95" ry="28"/><ellipse cx="790" cy="72" rx="52" ry="35"/></g>
+<path d="M0 390 Q180 310 330 380 T650 365 T900 350 V520 H0Z" fill="#73b96e"/>
+<g stroke="#7751a0" stroke-width="7">
+<path d="M15 520V245L90 170L165 245V520Z" fill="url(#wall)"/><path d="M48 245V105L90 48L132 105V245Z" fill="#f2ad63"/><path d="M40 105H140L90 48Z" fill="#e96b83"/>
+<path d="M185 520V295L255 225L325 295V520Z" fill="#9d9ce8"/><path d="M224 295V145L255 95L286 145V295Z" fill="#ffce72"/><path d="M215 145H295L255 95Z" fill="#ed7d98"/>
+<path d="M570 520V280L650 205L730 280V520Z" fill="#f3b1a3"/><path d="M613 280V125L650 73L687 125V280Z" fill="#79c5e9"/><path d="M600 125H700L650 73Z" fill="#ed7d98"/>
+<path d="M735 520V245L815 170L895 245V520Z" fill="#8bb8ed"/><path d="M775 245V100L815 48L855 100V245Z" fill="#f5c16d"/><path d="M765 100H865L815 48Z" fill="#e86c91"/>
+</g>
+<g fill="#fff4bd" stroke="#805b9b" stroke-width="5"><path d="M45 315h35v65H45zM105 315h35v65h-35zM45 410h35v65H45zM105 410h35v65h-35z"/><path d="M215 350h35v65h-35zM270 350h35v65h-35zM215 445h35v65h-35zM270 445h35v65h-35z"/><path d="M610 320h35v65h-35zM665 320h35v65h-35zM610 415h35v65h-35zM665 415h35v65h-35z"/><path d="M775 315h35v65h-35zM835 315h35v65h-35zM775 410h35v65h-35zM835 410h35v65h-35z"/></g>
+<path d="M0 500 Q220 455 440 495 T900 480 V520 H0Z" fill="#6d9fd9" opacity=".75"/>
+</svg></div>
 
 <section class="screen" id="s-home">
   <div class="grow"></div>
   <h1 class="logo">Буквоград</h1>
   <p class="tag" data-i="tag"></p>
-  <div class="mascot"><img alt="Маскот Буквограда — рыжий кот с зелёными глазами и фиолетовым рюкзаком" src="assets/mascot.svg"></div>
+  <div class="mascot"><svg style="width:100%;height:100%;display:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 680">
+<defs>
+ <linearGradient id="fur" x2="0.2" y2="1"><stop stop-color="#ffcf42"/><stop offset=".45" stop-color="#ff9225"/><stop offset="1" stop-color="#e95b16"/></linearGradient>
+ <linearGradient id="cream" x2="0" y2="1"><stop stop-color="#fff6df"/><stop offset="1" stop-color="#e8c99a"/></linearGradient>
+ <linearGradient id="purple" x2="0" y2="1"><stop stop-color="#bd6bff"/><stop offset="1" stop-color="#5927b7"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff17b"/><stop offset="1" stop-color="#e58a09"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".25"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g filter="url(#shadow)" stroke="#963e17" stroke-width="9" stroke-linejoin="round">
+ <!-- tail -->
+ <path d="M128 500 C35 485 26 590 92 619 C143 643 183 600 166 563" fill="none" stroke="#e96720" stroke-width="54"/>
+ <path d="M128 500 C35 485 26 590 92 619 C143 643 183 600 166 563" fill="none" stroke="#ffbd55" stroke-width="36"/>
+ <!-- body -->
+ <path d="M125 380 Q82 463 112 573 Q131 651 214 654 L334 654 Q401 644 390 561 L357 396Z" fill="url(#fur)"/>
+ <path d="M202 405 Q167 487 194 624 Q247 654 311 624 Q339 510 302 408Z" fill="url(#cream)" stroke="#d18a39" stroke-width="5"/>
+ <!-- legs -->
+ <path d="M145 565 Q118 626 149 656 Q181 676 222 654 L226 622Z" fill="url(#fur)"/>
+ <path d="M300 568 Q282 633 313 657 Q351 678 383 650 Q393 620 360 574Z" fill="url(#fur)"/>
+ <path d="M145 641 Q180 627 216 650 M313 648 Q349 629 383 648" fill="none" stroke="#fff0d4" stroke-width="11"/>
+ <!-- backpack -->
+ <path d="M103 330 Q58 341 55 421 L72 526 Q92 565 147 533 L192 466 L171 352Z" fill="url(#purple)" stroke="#47228f" stroke-width="10"/>
+ <path d="M72 414 Q28 426 48 472 Q71 496 107 463 L119 421Z" fill="#8d4be1" stroke="#47228f" stroke-width="7"/>
+ <path d="M79 490 Q42 505 62 540 Q91 559 122 522 L128 490Z" fill="#8d4be1" stroke="#47228f" stroke-width="7"/>
+ <!-- arms -->
+ <path d="M138 382 Q72 403 88 463 Q100 503 155 492 L210 439Z" fill="url(#fur)"/>
+ <path d="M326 385 Q367 356 389 311 Q405 275 431 251 Q454 234 465 253 Q475 274 450 312 L411 395 Q386 435 343 438Z" fill="url(#fur)"/>
+ <!-- belt -->
+ <path d="M130 520 Q248 547 375 511 L385 556 Q255 594 126 565Z" fill="#8b4b28" stroke="#5d2c17" stroke-width="7"/>
+ <rect x="239" y="526" width="64" height="50" rx="10" fill="url(#gold)" stroke="#9c570d" stroke-width="7"/>
+ <!-- head ears -->
+ <path d="M95 196 L75 65 Q72 35 100 54 L191 123Z" fill="url(#fur)"/>
+ <path d="M305 122 L385 44 Q415 23 416 62 L399 197Z" fill="url(#fur)"/>
+ <path d="M103 137 L96 91 L151 139Z" fill="#f48b9b" stroke="#d85a53" stroke-width="5"/>
+ <path d="M345 127 L394 78 L386 151Z" fill="#f48b9b" stroke="#d85a53" stroke-width="5"/>
+ <!-- head -->
+ <path d="M83 177 Q86 96 174 91 Q240 45 311 95 Q408 114 407 216 Q415 316 328 372 Q244 423 151 368 Q66 319 83 177Z" fill="url(#fur)"/>
+ <!-- forehead stripes -->
+ <path d="M198 102 Q171 136 182 162 M245 85 Q224 124 239 145 M292 99 Q273 130 292 151" fill="none" stroke="#d85b16" stroke-width="15"/>
+ <!-- cheeks -->
+ <path d="M102 255 Q113 326 183 344 Q220 348 238 310 Q260 352 311 341 Q382 326 393 253 Q409 330 328 376 Q238 429 151 369 Q95 329 102 255Z" fill="url(#cream)" stroke="#d18a39" stroke-width="5"/>
+ <!-- eyes -->
+ <ellipse cx="174" cy="229" rx="43" ry="58" fill="#fff"/>
+ <ellipse cx="304" cy="220" rx="43" ry="58" fill="#fff"/>
+ <ellipse cx="184" cy="235" rx="25" ry="39" fill="#28b94d" stroke="#126f36" stroke-width="5"/>
+ <ellipse cx="297" cy="226" rx="25" ry="39" fill="#28b94d" stroke="#126f36" stroke-width="5"/>
+ <ellipse cx="188" cy="238" rx="12" ry="26" fill="#111b2a" stroke="none"/>
+ <ellipse cx="301" cy="229" rx="12" ry="26" fill="#111b2a" stroke="none"/>
+ <circle cx="177" cy="216" r="10" fill="#fff" stroke="none"/><circle cx="290" cy="207" r="10" fill="#fff" stroke="none"/>
+ <path d="M133 169 Q171 143 207 173 M266 163 Q303 138 337 169" fill="none" stroke="#713018" stroke-width="12"/>
+ <!-- muzzle and smile -->
+ <ellipse cx="240" cy="286" rx="63" ry="47" fill="#fff0d7" stroke="#d18a39" stroke-width="4"/>
+ <path d="M224 275 Q240 258 257 276 Q252 294 240 295 Q228 293 224 275Z" fill="#f07883" stroke="#a84347" stroke-width="4"/>
+ <path d="M239 294 Q246 324 272 313" fill="none" stroke="#8f2c34" stroke-width="7"/>
+ <path d="M239 294 Q231 322 208 312" fill="none" stroke="#8f2c34" stroke-width="7"/>
+ <!-- whiskers -->
+ <path d="M129 292 L65 278 M130 310 L60 322 M350 287 L417 271 M350 309 L423 322" fill="none" stroke="#fff8e8" stroke-width="6"/>
+ <!-- pointing paw -->
+ <path d="M397 283 Q392 247 408 214 Q420 183 437 190 Q452 198 441 229 L429 270 Q453 244 468 260 Q482 277 459 298 L429 328 Q405 338 390 316Z" fill="url(#fur)" stroke="#963e17" stroke-width="8"/>
+</g>
+</svg></div>
   <p class="hi" id="hi"></p>
   <button class="btn" id="b-play" data-i="play"></button>
   <button class="btn blue" id="b-telegram">✈ Войти через Telegram</button>
