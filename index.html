@@ -753,6 +753,28 @@ html,body,#app,button,input,select,textarea{
 #s-home #b-telegram{left:10.5%!important;top:79.0%!important;width:79%!important;height:9.0%!important}
 #s-home #b-play:focus-visible,#s-home #b-telegram:focus-visible{opacity:.15!important;outline:3px solid #fff!important;background:#fff!important}
 
+
+/* RESTORE: exact original home artwork from the repository ZIP + supplied screen backgrounds */
+#app{background:#178fe9!important}
+.screen{background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}
+#s-home{padding:0!important;gap:0!important;overflow:hidden!important;background:#178fe9!important}
+#s-home>#home-reference-art{position:absolute!important;inset:0!important;z-index:1!important;display:block!important;pointer-events:none!important;overflow:hidden!important}
+#home-reference-image{display:block!important;width:100%!important;height:100%!important;object-fit:fill!important}
+#s-home>:not(#home-reference-art):not(#b-play):not(#b-telegram){display:none!important}
+#s-home #b-play,#s-home #b-telegram{position:absolute!important;display:block!important;z-index:3!important;margin:0!important;padding:0!important;min-height:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:transparent!important;text-shadow:none!important;font-size:0!important;line-height:0!important;opacity:0!important;overflow:hidden!important}
+#s-home #b-play{left:38.05%!important;top:63.63%!important;width:58.86%!important;height:10.70%!important}
+#s-home #b-telegram{left:13.08%!important;top:74.33%!important;width:77.29%!important;height:9.09%!important}
+#s-home #b-play:focus-visible,#s-home #b-telegram:focus-visible{opacity:.18!important;outline:3px solid white!important;background:white!important}
+#s-home.home-art-fallback{background-image:url('assets/backgrounds/01-home.png')!important}
+#s-levels{background-image:url('assets/backgrounds/02-level-select.png')!important}
+#s-game{background-image:url('assets/backgrounds/03-gameplay.png')!important}
+#s-win{background-image:url('assets/backgrounds/04-level-complete.png')!important}
+#s-shop{background-image:url('assets/backgrounds/05-hint-shop.png')!important}
+#s-ranking{background-image:url('assets/backgrounds/06-chat-ranking.png')!important}
+#s-settings{background-image:url('assets/backgrounds/07-settings.png')!important}
+#s-language{background-image:url('assets/backgrounds/08-language.png')!important}
+#s-home .city,#s-levels .city,#s-game .city,#s-win .city,#s-shop .city,#s-ranking .city,#s-settings .city,#s-language .city{display:none!important}
+
 </style>
 </head>
 <body>
@@ -773,7 +795,7 @@ html,body,#app,button,input,select,textarea{
 </svg></div>
 
 <section class="screen" id="s-home">
-  <div id="home-reference-art" aria-hidden="true"><img id="home-reference-image" alt=""></div>
+  <div id="home-reference-art" aria-hidden="true"><img id="home-reference-image" alt="Оригинальный экран Буквограда"></div>
   <div class="grow"></div>
   <h1 class="logo" aria-label="Буквоград"><img src="assets/bukvograd-logo.svg" alt="Буквоград"></h1>
   <p class="tag" data-i="tag"></p>
@@ -1189,12 +1211,24 @@ document.querySelectorAll('#s-settings [data-act]').forEach(b=>b.onclick=()=>{
   else if(a==='reset')modal('<h3>'+t('reset')+'</h3><button class="btn" data-act="reset-confirm">'+t('reset2')+'</button><button class="btn blue" data-act="close">'+t('back')+'</button>');
 });
 
-function loadExactHomeArtwork(){
+async function loadExactHomeArtwork(){
   const target=document.getElementById('home-reference-image');
-  if(!target)return;
-  target.alt='Буквоград — новый главный экран с котом-маскотом';
-  target.src='assets/reference/home-screen.svg?v=2';
-  target.onerror=()=>console.error('Не удалось загрузить assets/reference/home-screen.svg');
+  if(!target) return;
+  try{
+    const response=await fetch('bukvograd_reference_assets.zip',{cache:'no-store'});
+    if(!response.ok) throw new Error('Archive HTTP '+response.status);
+    const archive=await JSZip.loadAsync(await response.arrayBuffer());
+    const file=archive.file('bukvograd-reference-assets/home-reference-full.png');
+    if(!file) throw new Error('Original home image is missing inside archive');
+    const blob=await file.async('blob');
+    const url=URL.createObjectURL(blob);
+    target.onload=()=>URL.revokeObjectURL(url);
+    target.src=url;
+  }catch(error){
+    console.error('Bukvograd original home artwork failed to load:',error);
+    target.style.display='none';
+    document.getElementById('s-home').classList.add('home-art-fallback');
+  }
 }
 loadExactHomeArtwork();
 
