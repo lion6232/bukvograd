@@ -641,6 +641,73 @@ button{cursor:pointer}
   #s-home #b-telegram{top:83%!important}
 }
 
+
+
+/* REFERENCE ART + TYPOGRAPHY PASS */
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;600;700;800;900&display=swap');
+html,body,#app,button,input,select,textarea{
+  font-family:"Roboto Condensed","Arial Narrow",Roboto,system-ui,sans-serif!important;
+  font-weight:800;
+}
+.logo img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+}
+#s-home .logo{
+  position:absolute!important;top:16.5%!important;left:3%!important;width:94%!important;
+  margin:0!important;line-height:1!important;z-index:6!important;
+}
+#s-home .tag{
+  position:absolute!important;top:30.5%!important;left:5%!important;width:90%!important;
+  margin:0!important;font-family:"Roboto Condensed","Arial Narrow",Roboto,sans-serif!important;
+  font-weight:900!important;font-size:clamp(18px,5vw,23px)!important;
+  line-height:1.16!important;text-align:center!important;color:#fff!important;
+  text-shadow:0 3px 0 #173c91,0 0 7px #173c91!important;z-index:6!important;
+}
+#s-home .home-letters{
+  position:absolute!important;top:40%!important;left:0!important;right:0!important;
+  height:75px!important;z-index:4!important;
+}
+#s-home .home-letters span:first-child{left:29%!important;top:0!important}
+#s-home .home-letters span:last-child{right:18%!important;top:24px!important}
+#s-home .mascot{
+  display:block!important;position:absolute!important;left:0!important;right:auto!important;
+  top:42%!important;transform:none!important;width:min(62vw,285px)!important;height:42%!important;
+  max-width:none!important;max-height:none!important;min-height:0!important;
+  margin:0!important;z-index:3!important;filter:drop-shadow(0 8px 5px #142d5f66)!important;
+}
+#s-home .mascot img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:left bottom!important;
+}
+#s-home #b-play{
+  display:block!important;position:absolute!important;left:39%!important;top:70.5%!important;
+  width:57%!important;height:10.5%!important;min-height:54px!important;
+  margin:0!important;padding:8px!important;z-index:5!important;
+  font-family:"Roboto Condensed","Arial Narrow",Roboto,sans-serif!important;
+  font-size:clamp(19px,5.5vw,27px)!important;font-weight:900!important;
+}
+#s-home #b-telegram{
+  display:block!important;position:absolute!important;left:9%!important;top:84%!important;
+  width:82%!important;height:9%!important;min-height:48px!important;
+  margin:0!important;padding:8px!important;z-index:6!important;
+  font-family:"Roboto Condensed","Arial Narrow",Roboto,sans-serif!important;
+  font-size:clamp(16px,4.8vw,22px)!important;font-weight:900!important;
+}
+#s-home .btn{border-radius:26px!important;border:3px solid #fff!important}
+#s-home #b-play{background:linear-gradient(#8aff62 0%,#31d442 52%,#0a9c2c 100%)!important;box-shadow:0 6px 0 #08712b,0 9px 16px #092c6a66,inset 0 2px 0 #fff!important}
+#s-home #b-telegram{background:linear-gradient(#7dd3ff,#318cf5 55%,#1552c4)!important;box-shadow:0 6px 0 #123b91,0 9px 16px #092c6a66,inset 0 2px 0 #fff!important}
+@media(max-height:700px){
+  #s-home .logo{top:14%!important}
+  #s-home .tag{top:27.5%!important}
+  #s-home .mascot{top:39%!important;height:41%!important}
+  #s-home #b-play{top:69%!important}
+  #s-home #b-telegram{top:82%!important}
+}
+
 </style>
 </head>
 <body>
@@ -664,7 +731,7 @@ button{cursor:pointer}
   <div class="grow"></div>
   <h1 class="logo" aria-label="Буквоград"><img src="assets/bukvograd-logo.svg" alt="Буквоград"></h1>
   <p class="tag" data-i="tag"></p>
-  <div class="home-letters" aria-hidden="true"><span>Б</span><span>В</span></div><div class="mascot"><img src="assets/mascot.svg" alt="Рыжий кот из эталонного изображения"></div>
+  <div class="home-letters" aria-hidden="true"><span>Б</span><span>В</span></div><div class="mascot"><img src="assets/reference-mascot.svg" alt="Кот Буквограда"></div>
   <p class="hi" id="hi"></p>
   <button class="btn" id="b-play" data-i="play"></button>
   <button class="btn blue" id="b-telegram"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#telegram"></use></svg> Войти через Telegram</button>
