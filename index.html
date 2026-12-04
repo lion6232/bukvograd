@@ -1465,7 +1465,29 @@ let S;try{S=JSON.parse(localStorage.getItem('bukvograd1'))}catch(e){}
 S=Object.assign({lang:null,langSet:false,coins:125,open:0,stars:{},sfx:true,music:true,notif:true,inv:{l:1,w:0,p:0},openE:0,starsE:{},mode:'n',daily:'',tutorialSeen:false},S||{});
 if(!S.inv)S.inv={l:1,w:0};if(S.inv.s===undefined)S.inv.s=3;
 if(!S.lang){const c=((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||navigator.language||'ru').slice(0,2);S.lang=T[c]?c:'ru'}
-const save=()=>{try{localStorage.setItem('bukvograd1',JSON.stringify(S))}catch(e){}};
+const PROGRESS_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/player-progress';
+let progressSyncTimer=0;
+function telegramProgressHeaders(){
+  const initData=tg&&tg.initData;
+  return initData?{'Content-Type':'application/json','x-telegram-init-data':initData}:null;
+}
+async function syncProgressNow(method='POST'){
+  const headers=telegramProgressHeaders();
+  if(!headers)return false;
+  try{
+    const options={method,headers};
+    if(method==='POST')options.body=JSON.stringify({state:S});
+    const response=await fetch(PROGRESS_API,options);
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    return true;
+  }catch(error){console.warn('Bukvograd cloud save is temporarily unavailable.',error);return false}
+}
+function queueProgressSync(){
+  if(!telegramProgressHeaders())return;
+  clearTimeout(progressSyncTimer);
+  progressSyncTimer=setTimeout(()=>syncProgressNow('POST'),500);
+}
+const save=()=>{try{S._localUpdatedAt=Date.now();localStorage.setItem('bukvograd1',JSON.stringify(S));queueProgressSync()}catch(e){}};
 if(Array.isArray(S.townRestored)&&window.bukvogradRestoreDistrict)S.townRestored.forEach(window.bukvogradRestoreDistrict);
 const tu=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 const t=k=>T[S.lang][k];
@@ -1984,7 +2006,7 @@ document.addEventListener('click',e=>{
 
     case 'menu':closeM();go('menu');break;
     case 'mode':S.mode=d.m;save();render();break;
-    case 'reset':if(el.dataset.c){localStorage.removeItem('bukvograd1');location.reload()}else{el.dataset.c=1;el.textContent=t('resetOk')}break;
+    case 'reset':if(el.dataset.c){localStorage.removeItem('bukvograd1');const h=telegramProgressHeaders();if(h){fetch(PROGRESS_API,{method:'DELETE',headers:h}).catch(e=>console.warn('Cloud progress reset failed',e)).finally(()=>location.reload())}else location.reload()}else{el.dataset.c=1;el.textContent=t('resetOk')}break;
     case 'lang':langM();break;
     case 'picklang':setLang(d.l);langM();break;
     case 'langok':S.langSet=true;save();closeM();break;
@@ -2035,6 +2057,37 @@ function showFirstLanguageScreen(){
 document.documentElement.lang=S.lang;
 render();
 if(!S.langSet)showFirstLanguageScreen();
+
+async function restoreBukvogradProgress(){
+  const headers=telegramProgressHeaders();
+  if(!headers)return;
+  try{
+    const response=await fetch(PROGRESS_API,{method:'GET',headers});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const result=await response.json();
+    if(result.state&&typeof result.state==='object'){
+      const serverTime=Number(result.state._localUpdatedAt)||0;
+      const localTime=Number(S._localUpdatedAt)||0;
+      if(localTime>serverTime){
+        await syncProgressNow('POST');
+      }else{
+        S=Object.assign(S,result.state);
+        if(!S.inv)S.inv={l:1,w:0};
+        if(S.inv.s===undefined)S.inv.s=3;
+        try{localStorage.setItem('bukvograd1',JSON.stringify(S))}catch(e){}
+        document.documentElement.lang=S.lang||'ru';
+        render();
+        if(!S.langSet)showFirstLanguageScreen();
+        if(Array.isArray(S.townRestored)&&window.bukvogradRestoreDistrict)S.townRestored.forEach(window.bukvogradRestoreDistrict);
+      }
+    }else{
+      await syncProgressNow('POST');
+    }
+  }catch(error){
+    console.warn('Bukvograd cloud progress could not be restored; local progress remains available.',error);
+  }
+}
+restoreBukvogradProgress();
 </script>
 </body>
 </html>
