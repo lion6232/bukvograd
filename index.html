@@ -110,6 +110,10 @@ body.menu3d .town-scene{display:none}
 body.menu3d .menu .logo{margin-top:clamp(8px,4vh,36px)}
 body.menu3d .menu .tag{margin-bottom:auto}
 @media(max-height:700px){body.menu3d .menu .logo{margin-top:4px}}
+
+/* Allow the WebGL canvas to receive town gestures while keeping menu controls clickable. */
+body.menu3d #app{pointer-events:none}
+body.menu3d #app .btm,body.menu3d #app .logo,body.menu3d #app .tag{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -175,6 +179,7 @@ S=Object.assign({lang:null,langSet:false,coins:125,open:0,stars:{},sfx:true,musi
 if(!S.inv)S.inv={l:1,w:0};if(S.inv.s===undefined)S.inv.s=3;
 if(!S.lang){const c=((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||navigator.language||'ru').slice(0,2);S.lang=T[c]?c:'ru'}
 const save=()=>{try{localStorage.setItem('bukvograd1',JSON.stringify(S))}catch(e){}};
+if(Array.isArray(S.townRestored)&&window.bukvogradRestoreDistrict)S.townRestored.forEach(window.bukvogradRestoreDistrict);
 const tu=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 const t=k=>T[S.lang][k];
 const LV=()=>LEVELS[S.lang];
