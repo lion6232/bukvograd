@@ -569,6 +569,19 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
   #app .scr.menu.premium-home .wordmark-premium{font-size:clamp(42px,12vw,54px)!important}
 }
 
+
+/* ORIGINAL USER BACKGROUND — vivid, clear, no atmospheric wash overlay */
+#app .scr.menu.premium-home:before{
+  filter:saturate(1.72) contrast(1.18) brightness(1.10)!important;
+  opacity:1!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#app .scr.menu.premium-home{
+  background-color:#078de9!important;
+}
+#app .scr.menu.premium-home:after{display:none!important;content:none!important}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
