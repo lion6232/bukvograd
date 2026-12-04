@@ -1100,6 +1100,66 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
  }
 }
 
+
+/* HOME POLISH — glossy letter tiles, anchored sparkles, mascot and settings */
+#app .scr.menu.premium-home .scene-letter{
+  border:3px solid #fff!important;
+  overflow:hidden!important;
+  font-weight:1000!important;
+  -webkit-text-stroke:1px rgba(255,255,255,.72)!important;
+  paint-order:stroke fill!important;
+  text-shadow:0 1px 0 #fff9,0 2px 2px rgba(20,55,90,.18)!important;
+  box-shadow:0 6px 0 var(--tile-edge),0 11px 20px rgba(20,55,90,.32),inset 0 2px 0 rgba(255,255,255,.95)!important;
+  animation:tileFloat 3s ease-in-out infinite!important;
+}
+#app .scr.menu.premium-home .scene-letter::before{
+  content:""!important;position:absolute!important;inset:0!important;border-radius:inherit!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.38) 17%,rgba(255,255,255,0) 43%)!important;
+  pointer-events:none!important;
+}
+#app .scr.menu.premium-home .letter-a{
+  --tile-edge:#d83f78!important;left:42%!important;top:40%!important;
+  background:linear-gradient(145deg,#FF8FB8 0%,#FF5C9A 100%)!important;color:#1E5BD8!important;
+  animation-delay:-1.1s!important;
+}
+#app .scr.menu.premium-home .letter-b{
+  --tile-edge:#d58a00!important;left:65%!important;right:auto!important;top:51%!important;
+  background:linear-gradient(145deg,#FFE066 0%,#FFB800 100%)!important;color:#1FA34A!important;
+  animation-delay:-2.2s!important;
+}
+@keyframes tileFloat{
+  0%,100%{translate:0 0;rotate:0deg}
+  50%{translate:0 -7px;rotate:2deg}
+}
+#app .scr.menu.premium-home .mascot-wrap{
+  bottom:calc(5vh + 148px + env(safe-area-inset-bottom))!important;
+}
+#app .scr.menu.premium-home .mascot-art{
+  filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 5px 6px rgba(0,0,0,.35))!important;
+}
+#app .scr.menu.premium-home .scene-spark{
+  z-index:7!important;color:#fff9a8!important;font-size:clamp(20px,5vw,30px)!important;
+  text-shadow:0 0 7px #fff,0 0 16px #ffe66b,0 0 24px #ffca45!important;
+  animation:sparkTwinkle 1.5s ease-in-out infinite!important;
+}
+#app .scr.menu.premium-home .sp-a{
+  left:calc(42% + clamp(62px,16vw,82px) - 8px)!important;top:calc(40% - 12px)!important;
+}
+#app .scr.menu.premium-home .sp-b{
+  right:auto!important;left:calc(65% + clamp(62px,16vw,82px) - 8px)!important;
+  top:calc(51% - 12px)!important;animation-delay:-.75s!important;
+}
+@keyframes sparkTwinkle{
+  0%,100%{transform:scale(.65) rotate(-12deg);opacity:.45}
+  50%{transform:scale(1.22) rotate(12deg);opacity:1}
+}
+#app .scr.menu.premium-home .settings-short{
+  width:85%!important;height:85%!important;
+  border:3px solid #fff!important;
+  background:linear-gradient(155deg,#3FA2FF 0%,#1C5FD6 100%)!important;
+  box-shadow:0 4px 0 #174aab,0 8px 16px #123e6b55,inset 0 2px 0 #ffffffd9!important;
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
