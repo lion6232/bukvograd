@@ -1240,7 +1240,7 @@ function initBukvogradHero3D(){
   const face=mesh(new T.PlaneGeometry(.82,.82),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}),g,0,0,.19);
   g.userData.float={y:y,delay:delay};letters.push(g);
  }
- letterTile("Б",-3.2,4.2,1.3,0xffa477,0);
+ letterTile("А",-3.2,4.2,1.3,0xffa477,0);
  letterTile("В",3.15,3.45,1.25,0xffd45d,1.8);
  // Main mascot: expressive orange adventurer cat, modelled as separate shaded volumes.
  const cat=group(scene,-3.15,0,3.05);cat.rotation.y=-.12;
@@ -1380,7 +1380,7 @@ V.menu=()=>`<div class="scr menu premium-home">
 <canvas id="hero3d" aria-hidden="true"></canvas>
 <img class="storybook-art" src="./bukvograd-world.svg" alt="" draggable="false">
 <div class="mascot-wrap"><img class="mascot-art" id="bukvograd-mascot" src="${BUKVOGRAD_MASCOT_SRC||'./file_00000000485c8210962e7c59a12a169a.png'}" alt="Кот-путешественник" draggable="false"></div>
-<div class="scene-letter letter-a">Б</div><div class="scene-letter letter-b">В</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
+<div class="scene-letter letter-a">А</div><div class="scene-letter letter-b">В</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
 <div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span>▶</span> ${t('play')}</button><div class="menu-secondary"><button class="btn b" data-a="rating">🏆 ${t('rate')}</button><button class="btn b" data-a="shop">🛍 ${t('shop')}</button></div></div></div>`;
 
