@@ -1348,50 +1348,56 @@ function render(){document.body.classList.toggle("menu3d",cur==="menu");document
 
 V.menu=()=>`<div class="scr menu premium-home">
 <div class="menu-brand menu-brand-premium"><div class="brand-copy">
-<svg class="brand-lockup" viewBox="0 0 760 420" role="img" aria-label="${t('title')} — ${t('tag').replace('\\n',' ')}" xmlns="http://www.w3.org/2000/svg">
+<svg class="brand-lockup" viewBox="0 0 760 430" role="img" aria-label="${t('title')} — ${t('tag').replace('\\n',' ')}" xmlns="http://www.w3.org/2000/svg">
  <defs>
-  <linearGradient id="blStone" x2="0" y2="1"><stop stop-color="#fff4c7"/><stop offset=".48" stop-color="#ffd17a"/><stop offset="1" stop-color="#c96c39"/></linearGradient>
-  <linearGradient id="blRoof" x2="0" y2="1"><stop stop-color="#62e7ff"/><stop offset=".48" stop-color="#258bdc"/><stop offset="1" stop-color="#243e9b"/></linearGradient>
-  <linearGradient id="blGold" x2="0" y2="1"><stop stop-color="#fff9a7"/><stop offset=".22" stop-color="#ffe65b"/><stop offset=".56" stop-color="#ffb51f"/><stop offset=".82" stop-color="#f47b0d"/><stop offset="1" stop-color="#c84b08"/></linearGradient>
-  <linearGradient id="blBlue" x2="0" y2="1"><stop stop-color="#42caff"/><stop offset=".38" stop-color="#0878d5"/><stop offset="1" stop-color="#063a91"/></linearGradient>
-  <linearGradient id="blWood" x2="0" y2="1"><stop stop-color="#f3a33d"/><stop offset=".28" stop-color="#c76b22"/><stop offset=".72" stop-color="#994316"/><stop offset="1" stop-color="#6d2d12"/></linearGradient>
-  <linearGradient id="blLeaf" x2="0" y2="1"><stop stop-color="#b4f34d"/><stop offset="1" stop-color="#168b42"/></linearGradient>
-  <filter id="blShadow" x="-25%" y="-35%" width="150%" height="185%"><feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".48"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <filter id="blTextShadow" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".68"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="blStone" x2="0" y2="1"><stop stop-color="#fff6d0"/><stop offset=".45" stop-color="#ffd27a"/><stop offset="1" stop-color="#d77938"/></linearGradient>
+  <linearGradient id="blRoofRed" x2="0" y2="1"><stop stop-color="#fff08a"/><stop offset=".25" stop-color="#ff9d28"/><stop offset="1" stop-color="#d63832"/></linearGradient>
+  <linearGradient id="blRoofBlue" x2="0" y2="1"><stop stop-color="#8af5ff"/><stop offset=".45" stop-color="#268de2"/><stop offset="1" stop-color="#263d9b"/></linearGradient>
+  <linearGradient id="blGold" x2="0" y2="1"><stop stop-color="#fff9a8"/><stop offset=".2" stop-color="#ffe65d"/><stop offset=".53" stop-color="#ffb51c"/><stop offset=".8" stop-color="#f47a0b"/><stop offset="1" stop-color="#c94a08"/></linearGradient>
+  <linearGradient id="blBlue" x2="0" y2="1"><stop stop-color="#52d9ff"/><stop offset=".4" stop-color="#087bd5"/><stop offset="1" stop-color="#06357f"/></linearGradient>
+  <linearGradient id="blWood" x2="0" y2="1"><stop stop-color="#f3a13a"/><stop offset=".28" stop-color="#c66a22"/><stop offset=".72" stop-color="#984416"/><stop offset="1" stop-color="#6c2b12"/></linearGradient>
+  <linearGradient id="blLeaf" x2="0" y2="1"><stop stop-color="#b5f44e"/><stop offset="1" stop-color="#168a42"/></linearGradient>
+  <filter id="blShadow" x="-25%" y="-30%" width="150%" height="175%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="8"/><feComponentTransfer><feFuncA type="linear" slope=".48"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="blTextShadow" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dy="5"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
  </defs>
- <!-- Detailed fairytale castle, centered behind the title -->
- <g stroke="#81432e" stroke-width="4.5" stroke-linejoin="round" filter="url(#blShadow)">
-  <path fill="url(#blStone)" d="M104 178V119h28V91h28v87zm57 0V101h31V68h31v110zm65 0V113h30V82h29v96zm64 0V83h34V51h34v127zm70 0V108h31V77h30v101zm63 0V95h31V63h31v115zm65 0V117h29V88h29v90z"/>
-  <path fill="url(#blRoof)" d="m96 122 22-43 22 43zm54-22 27-52 27 52zm61 14 25-47 25 47zm62-32 34-62 34 62zm70 25 25-48 25 48zm63-24 27-52 27 52zm65 31 23-44 23 44z"/>
-  <path fill="#ffe9a3" d="M115 132h12v27h-12zm64-37h14v28h-14zm67 23h13v27h-13zm76-39h16v31h-16zm69 33h14v28h-14zm64-37h14v29h-14zm67 35h13v27h-13z"/>
-  <path fill="#168bd0" d="M118 136h6v18h-6zm65-37h7v19h-7zm66 24h7v19h-7zm80-40h8v22h-8zm69 34h7v19h-7zm64-38h7v19h-7zm67 35h7v18h-7z"/>
-  <path fill="#ffdc72" d="M337 178v-73h36v73z"/><path fill="#247fca" d="M348 121h14v30h-14z"/>
-  <path fill="#ffdd75" d="M340 105h30l-15-31z"/>
+ <!-- Colorful fairytale castle: many narrow towers, peaked roofs, windows and flags -->
+ <g stroke="#82412b" stroke-width="3.5" stroke-linejoin="round" filter="url(#blShadow)">
+  <path fill="url(#blStone)" d="M88 194V143h30v-31h28v82zm53 0V119h31V82h31v112zm58 0V139h29v-29h29v84zm58 0V112h34V75h31v119zm58 0V92h37V55h34v139zm69 0V119h32V83h31v111zm60 0V103h34V66h32v128zm62 0V130h29V99h29v95zm53 0V145h28v-30h28v79z"/>
+  <path fill="url(#blRoofBlue)" d="m79 145 24-43 24 43zm54-28 25-52 26 52zm55 25 25-46 25 46zm58-31 29-55 29 55zm62-19 32-64 32 64zm67 27 25-48 25 48zm59-30 29-57 29 57zm61 26 24-45 24 45zm53 27 23-42 23 42z"/>
+  <path fill="url(#blRoofRed)" d="m151 120 22-42 22 42zm111-11 25-48 25 48zm177-8 25-49 25 49zm112 27 21-39 21 39z"/>
+  <path fill="#fff0b0" d="M100 151h12v25h-12zm67-23h13v28h-13zm67 18h12v25h-12zm72-41h14v29h-14zm72-36h16v33h-16zm65 55h13v27h-13zm67-43h14v30h-14zm64 62h12v24h-12zm55-18h12v25h-12z"/>
+  <path fill="#168bd0" d="M103 155h6v17h-6zm69-23h7v19h-7zm67 18h6v18h-6zm75-41h7v20h-7zm76-39h8v23h-8zm66 58h7v19h-7zm68-43h7v21h-7zm65 63h6v17h-6zm55-18h6v18h-6z"/>
+  <path fill="#ffdf78" d="M336 194v-79h48v79z"/><path fill="#217dc4" d="M351 132h17v34h-17z"/>
  </g>
- <!-- Central flag and little pennants -->
- <g stroke="#a14a25" stroke-width="3.5" stroke-linejoin="round"><path d="M354 47V10" stroke-width="5"/><path fill="#f34c32" d="M357 13h35l-12 14h-23z"/><path d="M183 68V43" stroke-width="3"/><path fill="#ef4d3c" d="M185 44h22l-8 10h-14z"/><path d="M574 67V42" stroke-width="3"/><path fill="#ef4d3c" d="M576 43h22l-8 10h-14z"/></g>
- <!-- Layered blue-and-gold title crest -->
- <path filter="url(#blShadow)" d="M42 158 65 128 105 119 139 132 176 105 218 119 257 95 296 113 337 91 379 110 421 94 460 114 501 99 543 119 584 108 621 130 672 136 711 166 698 225 674 258 86 258 59 232Z" fill="#06347e" stroke="#08245e" stroke-width="10" stroke-linejoin="round"/>
- <path d="M49 154 75 130 113 124 145 137 179 113 220 126 259 103 296 120 337 100 379 118 420 103 460 121 501 108 543 127 583 117 617 137 664 143 701 168 688 220 666 245 94 245 69 225Z" fill="url(#blBlue)" stroke="#ffe078" stroke-width="8" stroke-linejoin="round"/>
- <path d="M65 160 91 143 126 140 155 149 184 128 222 139 260 119 296 135 337 116 379 134 420 119 460 137 501 124 543 143 580 133 613 150 653 155 682 174 670 215 650 231 111 231 88 214Z" fill="#0753a0" stroke="#42c9ff" stroke-width="4" stroke-linejoin="round"/>
- <!-- Big rounded golden title lettering -->
- <text x="380" y="225" text-anchor="middle" textLength="650" lengthAdjust="spacingAndGlyphs" font-family="Fredoka,'Arial Rounded MT Bold',Trebuchet MS,Arial,sans-serif" font-size="112" font-weight="700" letter-spacing="-3" fill="url(#blGold)" stroke="#642b12" stroke-width="25" stroke-linejoin="round" paint-order="stroke fill" filter="url(#blTextShadow)">${t('title')}</text>
- <text x="380" y="219" text-anchor="middle" textLength="650" lengthAdjust="spacingAndGlyphs" font-family="Fredoka,'Arial Rounded MT Bold',Trebuchet MS,Arial,sans-serif" font-size="112" font-weight="700" letter-spacing="-3" fill="url(#blGold)" stroke="#a74308" stroke-width="12" stroke-linejoin="round" paint-order="stroke fill">${t('title')}</text>
- <!-- Wide carved wooden plaque; both slogan lines share the exact same center -->
- <path filter="url(#blShadow)" d="M111 279 139 258 621 258 649 279 665 304 652 370 625 392 135 392 108 370 95 304Z" fill="#6c2b10" stroke="#6d2e12" stroke-width="8" stroke-linejoin="round"/>
- <path d="M119 282 150 268 610 268 641 282 652 306 640 362 617 379 143 379 120 362 108 306Z" fill="url(#blWood)" stroke="#ffd36c" stroke-width="8" stroke-linejoin="round"/>
- <path d="M143 290q237-18 474 0M140 357q240 15 480 0" fill="none" stroke="#ffc16a" stroke-width="3" opacity=".65"/>
- <!-- Green leaves framing the plaque -->
+ <g stroke="#a44a26" stroke-width="4" stroke-linejoin="round">
+  <path d="M357 55V13" stroke-width="5"/><path fill="#f34b31" d="M360 16h39l-13 15h-26z"/>
+  <path d="M174 81V55" stroke-width="3"/><path fill="#ef4d39" d="M177 57h25l-9 12h-16z"/>
+  <path d="M586 91V64" stroke-width="3"/><path fill="#ef4d39" d="M589 66h25l-9 12h-16z"/>
+ </g>
+ <!-- Smooth layered blue title crest like the reference, not a zig-zag shield -->
+ <path filter="url(#blShadow)" d="M48 174Q55 145 89 139L132 130 171 143 210 119 250 137 291 112 333 132 376 108 418 132 461 113 503 137 546 121 586 143 628 134 674 150 709 177 700 258Q697 277 675 284H84Q59 276 55 254Z" fill="#07347d" stroke="#08245e" stroke-width="9" stroke-linejoin="round"/>
+ <path d="M57 174Q65 149 96 146L135 138 173 151 211 129 250 145 292 122 333 141 376 118 418 141 461 123 503 146 546 131 586 152 628 144 670 159 697 181 690 251Q686 267 668 273H91Q70 266 67 247Z" fill="url(#blBlue)" stroke="#ffe078" stroke-width="7" stroke-linejoin="round"/>
+ <path d="M72 179Q81 157 106 155L140 148 176 160 213 140 251 155 292 133 333 152 376 130 418 152 461 135 503 157 546 143 585 163 627 155 662 169 679 188 674 242Q671 255 655 260H104Q85 254 82 239Z" fill="#0753a0" stroke="#46cfff" stroke-width="3.5" stroke-linejoin="round"/>
+ <!-- Big rounded golden title with deep blue outer keyline and warm dimensional edge -->
+ <text x="380" y="249" text-anchor="middle" textLength="660" lengthAdjust="spacingAndGlyphs" font-family="Fredoka,system-ui,sans-serif" font-size="108" font-weight="700" letter-spacing="-3" fill="url(#blGold)" stroke="#07377e" stroke-width="28" stroke-linejoin="round" paint-order="stroke fill" filter="url(#blTextShadow)">${t('title')}</text>
+ <text x="380" y="243" text-anchor="middle" textLength="660" lengthAdjust="spacingAndGlyphs" font-family="Fredoka,system-ui,sans-serif" font-size="108" font-weight="700" letter-spacing="-3" fill="url(#blGold)" stroke="#8f350d" stroke-width="14" stroke-linejoin="round" paint-order="stroke fill">${t('title')}</text>
+ <text x="380" y="237" text-anchor="middle" textLength="660" lengthAdjust="spacingAndGlyphs" font-family="Fredoka,system-ui,sans-serif" font-size="108" font-weight="700" letter-spacing="-3" fill="url(#blGold)" stroke="#ffc64a" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke fill">${t('title')}</text>
+ <!-- Carved wooden slogan plaque with leafy sides and matching gold stars -->
+ <path filter="url(#blShadow)" d="M119 299 151 278 609 278 641 299 660 326 647 393 618 414 142 414 113 393 100 326Z" fill="#6b2b11" stroke="#6b2b11" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M128 302 157 288 603 288 632 302 647 327 635 384 612 400 148 400 125 384 113 327Z" fill="url(#blWood)" stroke="#ffd36c" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M151 311q229-17 458 0M148 378q232 14 464 0" fill="none" stroke="#ffc16a" stroke-width="3" opacity=".62"/>
  <g fill="url(#blLeaf)" stroke="#176a39" stroke-width="3">
-  <path d="M120 326q-47-8-56-46 37 2 56 46zm-5 17q-48 14-68-18 40-13 68 18zm8 16q-42 27-70 4 32-27 70-4zm514-33q47-8 56-46-37 2-56 46zm5 17q48 14 68-18-40-13-68 18zm-8 16q42 27 70 4-32-27-70-4z"/>
-  <path d="M105 338q-30-26-25-55 30 18 25 55zm550 0q30-26 25-55-30 18-25 55z" fill="#b8f45b"/>
+  <path d="M123 350q-43-7-53-42 35 2 53 42zm-4 16q-45 13-64-17 37-12 64 17zm7 15q-39 25-65 4 29-25 65-4zm508-31q43-7 53-42-35 2-53 42zm4 16q45 13 64-17-37-12-64 17zm-7 15q39 25 65 4-29-25-65-4z"/>
+  <path d="M109 361q-28-24-24-51 27 17 24 51zm542 0q28-24 24-51-27 17-24 51z" fill="#b5f45c"/>
  </g>
- <!-- Matching gold stars -->
- <g fill="#ffe45a" stroke="#e68a18" stroke-width="4" stroke-linejoin="round" filter="url(#blTextShadow)"><path d="m158 303 9 20 21 2-16 13 5 21-19-12-18 12 5-21-16-13 21-2z"/><path d="m602 303 9 20 21 2-16 13 5 21-19-12-18 12 5-21-16-13 21-2z"/></g>
- <!-- Localized slogan, centered on x=380 on both lines -->
- <g text-anchor="middle" font-family="Fredoka,'Arial Rounded MT Bold',Trebuchet MS,Arial,sans-serif" font-size="36" font-weight="700" fill="#fffdf5" stroke="#073b86" stroke-width="8" stroke-linejoin="round" paint-order="stroke fill" filter="url(#blTextShadow)">
-  <text x="380" y="321" textLength="370" lengthAdjust="spacingAndGlyphs">${t('tag').split('\\n')[0]}</text>
-  <text x="380" y="361" textLength="380" lengthAdjust="spacingAndGlyphs">${t('tag').split('\\n')[1]}</text>
+ <g fill="#ffe45a" stroke="#e68a18" stroke-width="4" stroke-linejoin="round" filter="url(#blTextShadow)">
+  <path d="m158 322 9 20 21 2-16 13 5 21-19-12-18 12 5-21-16-13 21-2z"/>
+  <path d="m602 322 9 20 21 2-16 13 5 21-19-12-18 12 5-21-16-13 21-2z"/>
+ </g>
+ <!-- Correct two-line localization: split on the actual newline character -->
+ <g text-anchor="middle" font-family="Fredoka,system-ui,sans-serif" font-size="35" font-weight="700" fill="#fffdf5" stroke="#073b86" stroke-width="8" stroke-linejoin="round" paint-order="stroke fill" filter="url(#blTextShadow)">
+  <text x="380" y="345" textLength="390" lengthAdjust="spacingAndGlyphs">${t('tag').split('\n')[0]}</text>
+  <text x="380" y="385" textLength="410" lengthAdjust="spacingAndGlyphs">${t('tag').split('\n')[1]}</text>
  </g>
 </svg>
 </div><button class="ib settings-short" data-a="settings" aria-label="Settings">⚙</button></div>
