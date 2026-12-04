@@ -284,18 +284,24 @@ html,body{background:#143d68!important}
 @media(max-height:720px){.storybook-scene{min-height:175px!important}.menu-bottom{padding-bottom:3px!important}.play-cta{min-height:57px!important}}
 @media(prefers-reduced-motion:reduce){.mascot-wrap,.scene-letter{animation:none!important}*{scroll-behavior:auto!important;transition:none!important}}
 
-/* Final image-art pass: the uploaded painterly scenes replace the old geometric placeholder. */
+/* Full-bleed illustrated backgrounds: art fills the complete app viewport on every screen. */
 #hero3d{display:none!important}
-.storybook-scene{
- background-color:#78c9ee!important;
- background-image:linear-gradient(180deg,#ffffff08 0%,transparent 46%,#123d2518 100%),var(--bv-town-bg,linear-gradient(180deg,#61c6f2,#bceaff 58%,#72c987))!important;
- background-position:center 48%!important;background-size:cover!important;background-repeat:no-repeat!important;
+.storybook-scene{display:none!important}
+.scr.menu{
+ min-height:100dvh!important;min-height:100svh!important;
+ background-color:#258bd0!important;
+ background-image:linear-gradient(180deg,#12395a25 0%,#12395a08 38%,#12395a28 100%),var(--bv-screen-bg,linear-gradient(180deg,#61c6f2,#bceaff 58%,#72c987))!important;
+ background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;
 }
 .scr:not(.menu){
+ min-height:100dvh!important;min-height:100svh!important;
  background-color:#a9d9ed!important;
- background-image:linear-gradient(180deg,#dff4ff12 0%,#ffffff08 58%,#173c281c 100%),var(--bv-screen-bg,linear-gradient(180deg,#e4f5ff,#f2f8ff 52%,#fff4e4))!important;
- background-position:center 48%!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:scroll!important;
+ background-image:linear-gradient(180deg,#153f5a30 0%,#ffffff08 46%,#173c282b 100%),var(--bv-screen-bg,linear-gradient(180deg,#e4f5ff,#f2f8ff 52%,#fff4e4))!important;
+ background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
 }
+.scr.menu .menu-brand,.scr.menu .menu-bottom{position:relative;z-index:2}
+.scr.menu .menu-bottom{margin-top:auto}
+.scr:not(.menu)>.bar,.scr:not(.menu)>.hud,.scr:not(.menu)>.tabs,.scr:not(.menu)>.lv,.scr:not(.menu)>.panel,.scr:not(.menu)>.daily,.scr:not(.menu)>.game-progress,.scr:not(.menu)>.wheelw,.scr:not(.menu)>#gridw{position:relative;z-index:1}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -755,16 +761,12 @@ const BUKVOGRAD_BG_FILES={
  path:"07-signpost-path.webp"
 };
 function applyBukvogradBackgrounds(){
- const scene=document.querySelector(".storybook-scene");
- const town=BUKVOGRAD_BACKGROUNDS.menu;
- if(scene&&town)scene.style.setProperty("--bv-town-bg","url('"+town+"')");
- const screen=document.querySelector("#app .scr:not(.menu)");
- if(screen){
-  let key=cur;
-  if(cur==="game"&&G&&Number.isFinite(G.i))key=(G.i%2===0)?"game":"path";
-  const bg=BUKVOGRAD_BACKGROUNDS[key]||BUKVOGRAD_BACKGROUNDS.levels;
-  if(bg)screen.style.setProperty("--bv-screen-bg","url('"+bg+"')");
- }
+ const screen=document.querySelector("#app .scr");
+ if(!screen)return;
+ let key=cur;
+ if(cur==="game"&&G&&Number.isFinite(G.i))key=(G.i%2===0)?"game":"path";
+ const bg=BUKVOGRAD_BACKGROUNDS[key]||BUKVOGRAD_BACKGROUNDS.levels;
+ if(bg)screen.style.setProperty("--bv-screen-bg","url('"+bg+"')");
 }
 async function loadBukvogradBackgrounds(){
  try{
