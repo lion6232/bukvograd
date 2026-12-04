@@ -2032,6 +2032,7 @@ function win(){
   if(G.daily)S.daily=today();
   else if(G.e){S.starsE[G.i]=Math.max(S.starsE[G.i]||0,stars);if(G.i+1>S.openE&&G.i+1<LV().length)S.openE=G.i+1}
   else{S.stars[G.i]=Math.max(S.stars[G.i]||0,stars);if(G.i+1>S.open&&G.i+1<LV().length)S.open=G.i+1}
+  if(!G.daily)levelPage=Math.floor(OP()/20);
   save();G.res={stars,reward,time:elapsed(),words:G.words.length};beep(880,.3);setTimeout(()=>beep(1175,.4),150);go('win');
 }
 V.win=()=>{const r=G.res;return`<div class="scr">
@@ -2166,6 +2167,7 @@ async function restoreBukvogradProgress(){
         await syncProgressNow('POST');
       }else{
         S=Object.assign(S,result.state);
+        levelPage=Math.floor(OP()/20);
         if(!S.inv)S.inv={l:1,w:0};
         if(S.inv.s===undefined)S.inv.s=3;
         try{localStorage.setItem('bukvograd1',JSON.stringify(S))}catch(e){}
