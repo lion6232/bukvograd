@@ -1360,7 +1360,8 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
  filter:drop-shadow(0 5px 5px #315b7a30);
 }
 @media(max-height:700px){.lang-brand-logo{width:min(100%,300px);max-height:175px}}
-\n/* Level browser pagination */\n.level-pager{width:100%;display:flex;align-items:center;justify-content:center;gap:24px;margin:-3px 0 2px;color:#17447f;font-weight:900;font-size:16px}.level-page-btn{width:44px;height:38px;border:1px solid #fff;border-radius:13px;background:linear-gradient(#6bc7ff,#397ee8);color:#fff;font-size:27px;font-weight:900;line-height:1;box-shadow:0 4px #2458a8}.level-page-btn:disabled{opacity:.35;box-shadow:none}\n</style>
+\n/* Level browser pagination */\n.level-pager{width:100%;display:flex;align-items:center;justify-content:center;gap:24px;margin:-3px 0 2px;color:#17447f;font-weight:900;font-size:16px}.level-page-btn{width:44px;height:38px;border:1px solid #fff;border-radius:13px;background:linear-gradient(#6bc7ff,#397ee8);color:#fff;font-size:27px;font-weight:900;line-height:1;box-shadow:0 4px #2458a8}.level-page-btn:disabled{opacity:.35;box-shadow:none}
+.expert-clock{display:inline-flex;align-items:center;margin-left:5px;padding:3px 7px;border-radius:9px;background:#fff0c2;color:#a34719;font-size:13px;font-weight:1000;font-variant-numeric:tabular-nums}\n</style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
@@ -1547,6 +1548,30 @@ const LEVELS=Object.fromEntries(Object.keys(LEVEL_SEEDS).map(lang=>{
  return [lang,out];
 }));
 
+/* ===== ОТДЕЛЬНЫЕ УРОВНИ РЕЖИМА «ЭРУДИТ» =====
+   Первые 10 уровней оставлены совместимыми со старым прогрессом.
+   Далее создаются уровни из трёх слов; каждый вариант проверяется crossword-построителем. */
+const EXPERT_LEVELS=Object.fromEntries(Object.keys(LEVELS).map(lang=>{
+ const out=LEVELS[lang].slice(0,10).map(words=>[...words]),seen=new Set();
+ for(const words of out)seen.add(words.slice().sort().join("|"));
+ const bank=[...new Set(WORD_BANK[lang].filter(w=>/^[А-ЯІЇЄҐA-Z]+$/.test(w)&&w.length>=3&&w.length<=7))];
+ let seed=lang.split("").reduce((a,ch)=>((a*31+ch.charCodeAt(0))>>>0),2166136261);
+ const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ for(let tries=0;tries<60000&&out.length<1000;tries++){
+  const a=bank[(rnd()*bank.length)|0],b=bank[(rnd()*bank.length)|0],d=bank[(rnd()*bank.length)|0];
+  if(!a||!b||!d||a===b||a===d||b===d)continue;
+  if(![...a].some(ch=>b.includes(ch)))continue;
+  if(![...a,...b].some(ch=>d.includes(ch)))continue;
+  const words=[a,b,d],key=words.slice().sort().join("|");
+  if(seen.has(key))continue;
+  const placed=build(words);
+  if(placed.skipped.length||placed.words.length!==3||placed.letters.length>8||placed.rows>12||placed.cols>12)continue;
+  out.push(words);seen.add(key);
+ }
+ if(out.length<1000)console.warn("Expert level generation produced",out.length,"levels for",lang);
+ return [lang,out];
+}));
+
 
 /* ===== СОХРАНЕНИЕ ===== */
 let S;try{S=JSON.parse(localStorage.getItem('bukvograd1'))}catch(e){}
@@ -1579,7 +1604,7 @@ const save=()=>{try{S._localUpdatedAt=Date.now();localStorage.setItem('bukvograd
 if(Array.isArray(S.townRestored)&&window.bukvogradRestoreDistrict)S.townRestored.forEach(window.bukvogradRestoreDistrict);
 const tu=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 const t=k=>T[S.lang][k];
-const LV=()=>LEVELS[S.lang];
+const LV=()=>E()?EXPERT_LEVELS[S.lang]:LEVELS[S.lang];
 let levelPage=0;
 const E=()=>S.mode==='e',OP=()=>E()?S.openE:S.open,ST=()=>E()?S.starsE:S.stars,today=()=>new Date().toDateString();
 levelPage=Math.floor(OP()/20);
@@ -1960,12 +1985,29 @@ V.levels=()=>{
   return h+`</div><div class="level-pager"><button class="level-page-btn" data-a="levelPage" data-dir="-1" ${levelPage===0?'disabled':''}>‹</button><span>${levelPage+1} / ${pages}</span><button class="level-page-btn" data-a="levelPage" data-dir="1" ${levelPage>=pages-1?'disabled':''}>›</button></div><button class="daily" data-a="daily"><img class="game-icon" src="assets/icons/calendar.png"><span><b>${t('daily')}</b><small id="dt"></small></span><em><img class="game-icon" src="assets/icons/play.png"></em></button></div>`;
 };
 A.levels=()=>tick();
-function tick(){const e=$('#dt');if(!e)return;const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.floor((m-d)/1000);e.innerHTML='<img class="game-icon" src="assets/icons/timer.png"> '+pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)}
+function tick(){
+ const e=$('#dt');
+ if(e){const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.floor((m-d)/1000);e.innerHTML='<img class="game-icon" src="assets/icons/timer.png"> '+pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)}
+ if(G&&G.e&&!G.over&&!G.paused){
+  const remaining=Math.max(0,180-elapsed()),clock=$('#expert-clock');
+  if(clock)clock.textContent=fmt(remaining);
+  if(remaining===0){
+   G.over=true;G.timeout=true;
+   const msg=S.lang==='uk'?'Час вичерпано! Спробуй ще раз.':S.lang==='en'?'Time is up! Try again.':'Время вышло! Попробуй ещё раз.';
+   const retry=S.lang==='uk'?'Повторити':S.lang==='en'?'Try again':'Повторить';
+   M('<div class="mod"><div class="mh"><b>⏱ '+msg+'</b></div><button class="btn g" data-a="expertRetry">'+retry+'</button><button class="btn p" data-a="tolv">'+t('tolv')+'</button></div>');
+  }
+ }
+}
 setInterval(tick,1000);
 
 function start(i,daily){
-  const b=build(LV()[i]),e=E()&&!daily;let letters=shuf(b.letters);
-  if(e){const al=ALPHA[S.lang].split('').filter(c=>!b.letters.includes(c));letters=shuf([...letters,al[Math.random()*al.length|0]])}
+  const levelList=daily?LEVELS[S.lang]:LV();
+  const b=build(levelList[i]),e=E()&&!daily;let letters=shuf(b.letters);
+  if(e){
+   const al=shuf(ALPHA[S.lang].split('').filter(c=>!b.letters.includes(c)));
+   letters=shuf([...letters,...al.slice(0,2)]);
+  }
   G={i,daily:!!daily,e,words:b.words,cells:b.cells,rows:b.rows,cols:b.cols,letters,bonus:b.skipped,bf:[],used:0,t0:Date.now(),acc:0};
   go('game');
   if(!S.tutorialSeenByLang[S.lang]){M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/puzzle.png"> ${t('tutorialTitle')}</b></div><div style="font-size:18px;line-height:1.5;text-align:center;padding:8px 4px">${t('tutorialText')}</div><button class="btn g" data-a="tutorialDone">${t('tutorialOk')}</button></div>`);}
@@ -1976,7 +2018,7 @@ V.game=()=>{
   const lt=G.letters.map((ch,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return`<div class="lt" style="left:${C+R*Math.cos(a)-25}px;top:${C+R*Math.sin(a)-25}px">${ch}</div>`}).join('');
   return `<div class="scr"><div class="hud"><button class="ib" data-a="pause"><img class="game-icon" src="assets/icons/pause.png"></button>
   <div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b id="cn">${S.coins}</b><button class="plus" data-a="shop">+</button></div>
-  <div class="lvb">${t('lvl')} ${G.i+1}${G.daily?' <img class="game-icon" src="assets/icons/calendar.png">':G.e?' 🧠':''}${gst}</div></div>
+  <div class="lvb">${t('lvl')} ${G.i+1}${G.daily?' <img class="game-icon" src="assets/icons/calendar.png">':G.e?' 🧠':''}${gst}${G.e?' <span id="expert-clock" class="expert-clock">03:00</span>':''}</div></div>
   <div class="game-progress"><span>${t('progress')}</span><div class="track"><div class="fill" id="progress-fill"></div></div><span class="count" id="progress-count">0/${G.words.length}</span></div>
   <div id="gridw"><div id="grid"></div></div><div id="prev"></div>
   <div class="wheelw"><button class="ib sq l" data-a="shuf"><img class="game-icon" src="assets/icons/refresh.png"><i>${S.inv.s}</i></button>
@@ -2015,7 +2057,7 @@ A.game=()=>{
   w.onpointerup=up;w.onpointercancel=up;
 };
 function submit(wd){
-  if(wd.length<2)return;
+  if(!G||G.over||wd.length<2)return;
   const w=G.words.find(x=>x.w===wd);
   if(w){if(w.found){toast(t('found'));beep(250);return}w.cells.forEach(c=>c.open=true);beep(760,.18);check();if(!G.over)toast(t('wordFound'))}
   else if(G.bonus.includes(wd)){if(G.bf.includes(wd)){toast(t('found'));return}G.bf.push(wd);S.coins+=5;save();$('#cn').textContent=S.coins;toast('+5 🪙 '+t('bonus'));beep(900,.2)}
@@ -2028,7 +2070,7 @@ function check(){
 }
 const elapsed=()=>Math.floor((G.acc+(G.paused?0:Date.now()-G.t0))/1000);
 function win(){
-  const tm=elapsed(),stars=G.e?(tm<=60?3:tm<=120?2:1):(G.used===0?3:G.used<=1?2:1),reward=G.daily?50:G.e?60:30;
+  const tm=elapsed(),stars=G.e?(tm<=90?3:tm<=150?2:1):(G.used===0?3:G.used<=1?2:1),reward=G.daily?50:G.e?90:30;
   S.coins+=reward;
   if(G.daily)S.daily=today();
   else if(G.e){S.starsE[G.i]=Math.max(S.starsE[G.i]||0,stars);if(G.i+1>S.openE&&G.i+1<LV().length)S.openE=G.i+1}
@@ -2114,7 +2156,8 @@ document.addEventListener('click',e=>{
     case 'soon':toast(t('soon'));break;
     case 'locked':toast(t('locked'));break;
     case 'start':start(+d.i);break;
-    case 'daily':if(S.daily===today()){toast(t('dailyDone'));break}start(Math.floor(Date.now()/864e5)%LV().length,true);break;
+    case 'daily':if(S.daily===today()){toast(t('dailyDone'));break}start(Math.floor(Date.now()/864e5)%LEVELS[S.lang].length,true);break;
+    case 'expertRetry':closeM();start(G.i);break;
     case 'pause':pauseM();break;
     case 'resume':G.t0=Date.now();G.paused=false;closeM();break;
     case 'tolv':closeM();go('levels');break;
