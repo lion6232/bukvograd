@@ -1249,6 +1249,9 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
   }
 }
 
+
+/* Bukvograd icon pack */
+.game-icon{display:inline-block;width:1.45em;height:1.45em;object-fit:contain;vertical-align:middle;flex:none;pointer-events:none;user-select:none;-webkit-user-drag:none}.ib .game-icon{width:30px;height:30px}.coin .game-icon{width:28px;height:28px}.daily>.game-icon{width:34px;height:34px}.tile.lock .game-icon{width:30px;height:30px}.chest .game-icon{width:100px;height:100px}.stars{display:flex;justify-content:center;gap:4px}.lang-choice .flag .game-icon{width:34px;height:34px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -1399,7 +1402,7 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 const tg=window.Telegram&&Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();}catch(e){}}
 const $=s=>document.querySelector(s);
-const FLAG={ru:'🇷🇺',en:'🇬🇧',uk:'🇺🇦'},NAME={ru:'Русский',en:'English',uk:'Українська'};
+const FLAG={ru:'<img class="game-icon" src="assets/icons/flag_russia.png">',en:'<img class="game-icon" src="assets/icons/flag_uk.png">',uk:'<img class="game-icon" src="assets/icons/flag_ukraine.png">'},NAME={ru:'Русский',en:'English',uk:'Українська'};
 
 /* ===== ТЕКСТЫ ===== */
 const T={
@@ -1780,27 +1783,27 @@ function render(){document.body.classList.toggle("menu3d",cur==="menu");document
 V.menu=()=>`<div class="scr menu premium-home">
 <div class="menu-brand menu-brand-premium"><div class="brand-copy">
 <img class="brand-lockup" src="./assets/logo-${S.lang}.png" alt="${t('title')} — ${t('tag').replace(/\n/g,' ')}" draggable="false">
-</div><button class="ib settings-short" data-a="settings" aria-label="Settings">⚙</button></div>
+</div><button class="ib settings-short" data-a="settings" aria-label="Settings"><img class="game-icon" src="assets/icons/settings.png"></button></div>
 <div class="storybook-scene" aria-hidden="true">
 <canvas id="hero3d" aria-hidden="true"></canvas>
 <img class="storybook-art" src="./bukvograd-world.svg" alt="" draggable="false">
 <div class="mascot-wrap"><img class="mascot-art" id="bukvograd-mascot" src="${BUKVOGRAD_MASCOT_SRC||'./file_00000000485c8210962e7c59a12a169a.png'}" alt="Кот-путешественник" draggable="false"></div>
 <div class="scene-letter letter-a">А</div><div class="scene-letter letter-b">В</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
-<div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span>▶</span> ${t('play')}</button><div class="menu-secondary"><button class="btn b" data-a="rating">🏆 ${t('rate')}</button><button class="btn b" data-a="shop">🛍 ${t('shop')}</button></div></div></div>`;
+<div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.png"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn b" data-a="rating" ><img class="game-icon" src="assets/icons/trophy.png"> ${t('rate')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.png"> ${t('shop')}</button></div></div></div>`;
 
 V.levels=()=>{
-  const n=LV().length;let h=`<div class="scr"><div class="bar"><button class="ib" data-a="menu">🏠</button><b>${t('pick')}</b><button class="ib" data-a="settings">⚙️</button></div>
-  <div class="hud"><div class="coin">🪙 <b>${S.coins}</b><button class="plus" data-a="shop">+</button></div><button class="btn b" style="padding:8px 16px;font-size:16px" data-a="shop">🛒 ${t('shop')}</button></div>
+  const n=LV().length;let h=`<div class="scr"><div class="bar"><button class="ib" data-a="menu"><img class="game-icon" src="assets/icons/home.png"></button><b>${t('pick')}</b><button class="ib" data-a="settings"><img class="game-icon" src="assets/icons/settings.png"></button></div>
+  <div class="hud"><div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b>${S.coins}</b><button class="plus" data-a="shop">+</button></div><button class="btn b" style="padding:8px 16px;font-size:16px" data-a="shop"><img class="game-icon" src="assets/icons/shop.png"> ${t('shop')}</button></div>
   <div class="tabs"><button class="tab ${E()?'':'on'}" data-a="mode" data-m="n">${t('normal')}</button><button class="tab ${E()?'on':''}" data-a="mode" data-m="e">${t('erud')}</button></div><div class="lv">`;
   for(let i=0;i<20;i++){
     if(i<n&&i<=OP()){const s=ST()[i]||0;h+=`<button class="tile${i===OP()?' cur':''}" data-a="start" data-i="${i}">${i+1}<small>${'★'.repeat(s)}${'☆'.repeat(3-s)}</small></button>`}
-    else h+=`<div class="tile lock" data-a="locked">🔒</div>`;
+    else h+=`<div class="tile lock" data-a="locked"><img class="game-icon" src="assets/icons/lock.png"></div>`;
   }
-  return h+`</div><button class="daily" data-a="daily">📅<span><b>${t('daily')}</b><small id="dt"></small></span><em>▶</em></button></div>`;
+  return h+`</div><button class="daily" data-a="daily"><img class="game-icon" src="assets/icons/calendar.png"><span><b>${t('daily')}</b><small id="dt"></small></span><em>▶</em></button></div>`;
 };
 A.levels=()=>tick();
-function tick(){const e=$('#dt');if(!e)return;const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.floor((m-d)/1000);e.textContent='⏱ '+pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)}
+function tick(){const e=$('#dt');if(!e)return;const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.floor((m-d)/1000);e.innerHTML='<img class="game-icon" src="assets/icons/timer.png"> '+pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)}
 setInterval(tick,1000);
 
 function start(i,daily){
@@ -1808,20 +1811,20 @@ function start(i,daily){
   if(e){const al=ALPHA[S.lang].split('').filter(c=>!b.letters.includes(c));letters=shuf([...letters,al[Math.random()*al.length|0]])}
   G={i,daily:!!daily,e,words:b.words,cells:b.cells,rows:b.rows,cols:b.cols,letters,bonus:b.skipped,bf:[],used:0,t0:Date.now(),acc:0};
   go('game');
-  if(!S.tutorialSeen){M(`<div class="mod"><div class="mh"><b>🧩 ${t('tutorialTitle')}</b></div><div style="font-size:18px;line-height:1.5;text-align:center;padding:8px 4px">${t('tutorialText')}</div><button class="btn g" data-a="tutorialDone">${t('tutorialOk')}</button></div>`);}
+  if(!S.tutorialSeen){M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/puzzle.png"> ${t('tutorialTitle')}</b></div><div style="font-size:18px;line-height:1.5;text-align:center;padding:8px 4px">${t('tutorialText')}</div><button class="btn g" data-a="tutorialDone">${t('tutorialOk')}</button></div>`);}
 }
 V.game=()=>{
   const n=G.letters.length,R=92,C=130;
   const gs=G.e?'':(G.used===0?3:G.used<=1?2:1),gst=gs?`<span style="color:#ffb300;font-size:14px;margin-left:6px">${'★'.repeat(gs)}<span style="color:#9bb">${'★'.repeat(3-gs)}</span></span>`:'';
   const lt=G.letters.map((ch,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return`<div class="lt" style="left:${C+R*Math.cos(a)-25}px;top:${C+R*Math.sin(a)-25}px">${ch}</div>`}).join('');
-  return `<div class="scr"><div class="hud"><button class="ib" data-a="pause">⏸</button>
-  <div class="coin">🪙 <b id="cn">${S.coins}</b><button class="plus" data-a="shop">+</button></div>
+  return `<div class="scr"><div class="hud"><button class="ib" data-a="pause"><img class="game-icon" src="assets/icons/pause.png"></button>
+  <div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b id="cn">${S.coins}</b><button class="plus" data-a="shop">+</button></div>
   <div class="lvb">${t('lvl')} ${G.i+1}${G.daily?' 📅':G.e?' 🧠':''}${gst}</div></div>
   <div class="game-progress"><span>${t('progress')}</span><div class="track"><div class="fill" id="progress-fill"></div></div><span class="count" id="progress-count">0/${G.words.length}</span></div>
   <div id="gridw"><div id="grid"></div></div><div id="prev"></div>
-  <div class="wheelw"><button class="ib sq l" data-a="shuf">🔀<i>${S.inv.s}</i></button>
+  <div class="wheelw"><button class="ib sq l" data-a="shuf"><img class="game-icon" src="assets/icons/refresh.png"><i>${S.inv.s}</i></button>
   <div id="wheel">${lt}<svg id="trail" viewBox="0 0 260 260"></svg></div>
-  <button class="ib sq r" data-a="hint">💡<i>${S.inv.l}</i></button><button class="ib sq r2" data-a="hintw">🪄<i>${S.inv.w}</i></button></div></div>`;
+  <button class="ib sq r" data-a="hint"><img class="game-icon" src="assets/icons/bulb.png"><i>${S.inv.l}</i></button><button class="ib sq r2" data-a="hintw"><img class="game-icon" src="assets/icons/wand.png"><i>${S.inv.w}</i></button></div></div>`;
 };
 function updateProgress(){
   if(!G)return;
@@ -1876,14 +1879,14 @@ function win(){
   save();G.res={stars,reward,time:elapsed(),words:G.words.length};beep(880,.3);setTimeout(()=>beep(1175,.4),150);go('win');
 }
 V.win=()=>{const r=G.res;return`<div class="scr">
-<div class="stars">${'⭐'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</div><div class="rib">${t('done')}</div>
+<div class="stars">${Array.from({length:3},(_,i)=>'<img class="game-icon" src="assets/icons/star.png" style="width:54px;opacity:'+(i<r.stars?'1':'.3')+'">').join('')}</div><div class="rib">${t('done')}</div>
 <div class="res">${t('time')}: ${fmt(r.time)}<br>${t('words')}: ${r.words}</div>
-<div class="reward">🪙 +${r.reward}</div><div class="chest">🧰</div>
-<button class="btn g big" data-a="next">${t('next')}</button><button class="btn p" data-a="tolv">🏠</button></div>`};
+<div class="reward"><img class="game-icon" src="assets/icons/coin.png"> +${r.reward}</div><div class="chest"><img class="game-icon" src="assets/icons/treasure.png"></div>
+<button class="btn g big" data-a="next">${t('next')}</button><button class="btn p" data-a="tolv"><img class="game-icon" src="assets/icons/home.png"></button></div>`};
 
 V.shop=()=>{
-  const it=[['l','💡',t('bl'),100],['w','🪄',t('bw'),200],['s','🔀',t('bp'),150]];
-  return`<div class="scr"><div class="bar"><b style="font-size:18px">${t('shop')}</b><div class="coin">🪙 <b>${S.coins}</b><button class="plus" data-a="soon">+</button></div></div>
+  const it=[['l','<img class="game-icon" src="assets/icons/bulb.png">',t('bl'),100],['w','<img class="game-icon" src="assets/icons/wand.png">',t('bw'),200],['s','<img class="game-icon" src="assets/icons/refresh.png">',t('bp'),150]];
+  return`<div class="scr"><div class="bar"><b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b>${S.coins}</b><button class="plus" data-a="soon">+</button></div></div>
   <div class="panel">${it.map(x=>`<div class="item"><div class="ic">${x[1]}</div><span>${x[2]}</span><button class="btn g" data-a="buy" data-k="${x[0]}" data-p="${x[3]}">🪙${x[3]}<br>${t('buy')}</button></div>`).join('')}</div>
   <button class="btn b" data-a="shopback">${t('back')}</button></div>`;
 };
@@ -1976,9 +1979,9 @@ function showFirstLanguageScreen(){
  <p class="lang-sub">Ласкаво просимо! · Добро пожаловать!<br>Welcome to Bukvograd!</p>
  <p class="lang-sub" style="font-size:15px">Оберіть мову · Выберите язык · Choose your language</p>
  <div class="lang-options">
- <button class="lang-choice" data-first-lang="uk"><span class="flag">🇺🇦</span><span class="lang-name">Українська</span><span class="arrow">›</span></button>
- <button class="lang-choice" data-first-lang="ru"><span class="flag">🇷🇺</span><span class="lang-name">Русский</span><span class="arrow">›</span></button>
- <button class="lang-choice" data-first-lang="en"><span class="flag">🇬🇧</span><span class="lang-name">English</span><span class="arrow">›</span></button>
+ <button class="lang-choice" data-first-lang="uk"><span class="flag"><img class="game-icon" src="assets/icons/flag_ukraine.png"></span><span class="lang-name">Українська</span><span class="arrow">›</span></button>
+ <button class="lang-choice" data-first-lang="ru"><span class="flag"><img class="game-icon" src="assets/icons/flag_russia.png"></span><span class="lang-name">Русский</span><span class="arrow">›</span></button>
+ <button class="lang-choice" data-first-lang="en"><span class="flag"><img class="game-icon" src="assets/icons/flag_uk.png"></span><span class="lang-name">English</span><span class="arrow">›</span></button>
  </div><p class="lang-foot">Мову можна змінити в налаштуваннях · Language can be changed in Settings</p></div>`;
  screen.classList.add('show');
 }
