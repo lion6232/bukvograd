@@ -118,27 +118,37 @@ body.menu3d .menu .tag{margin-bottom:auto}
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-/* ===== REAL 3D TOWN ENGINE ===== */
+/* ===== INTERACTIVE THREE.JS TOWN ===== */
 (function initTown3D(){
- const canvas=document.getElementById("town3d"); if(!canvas||!window.THREE)return;
- const THREE=window.THREE,scene=new THREE.Scene(); scene.background=new THREE.Color(0x91def5); scene.fog=new THREE.Fog(0x91def5,18,38);
- const camera=new THREE.PerspectiveCamera(34,1,.1,100); camera.position.set(10,11,16); camera.lookAt(0,1,0);
- const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}); renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace;
- scene.add(new THREE.HemisphereLight(0xdff7ff,0x65915c,2.0)); const sun=new THREE.DirectionalLight(0xfff2d2,3.1);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-14;sun.shadow.camera.right=14;sun.shadow.camera.top=14;sun.shadow.camera.bottom=-14;scene.add(sun);
- const mat=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
- const grass=mat(0x65c66b),path=mat(0xf5d99c),wood=mat(0x9a603a),leaf=mat(0x36a967),leaf2=mat(0x75d85c),white=mat(0xfff5d8),glass=mat(0x79d8f5,.35);
+ const canvas=document.getElementById("town3d");if(!canvas||!window.THREE)return;
+ const THREE=window.THREE,scene=new THREE.Scene();scene.background=new THREE.Color(0x91def5);scene.fog=new THREE.Fog(0x91def5,18,38);
+ const target=new THREE.Vector3(0,1,0),camera=new THREE.PerspectiveCamera(34,1,.1,100);
+ let yaw=.55,pitch=.62,distance=20;function placeCamera(){pitch=Math.max(.25,Math.min(1.12,pitch));distance=Math.max(12,Math.min(29,distance));camera.position.set(target.x+distance*Math.sin(yaw)*Math.cos(pitch),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(yaw)*Math.cos(pitch));camera.lookAt(target)}placeCamera();
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+ scene.add(new THREE.HemisphereLight(0xdff7ff,0x65915c,2));const sun=new THREE.DirectionalLight(0xfff2d2,3);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+ const mat=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r}),grass=mat(0x65c66b),wood=mat(0x9a603a),leaf=mat(0x36a967),leaf2=mat(0x75d85c),white=mat(0xfff5d8),glass=mat(0x79d8f5,.35);
  const ground=new THREE.Mesh(new THREE.CylinderGeometry(10.8,11.4,.8,64),grass);ground.position.y=-.45;ground.receiveShadow=true;scene.add(ground);
- const road=new THREE.Mesh(new THREE.TorusGeometry(5.1,.65,12,80,Math.PI*1.25),path);road.rotation.x=-Math.PI/2;road.rotation.z=-.4;road.position.y=-.02;road.receiveShadow=true;scene.add(road);
+ const road=new THREE.Mesh(new THREE.TorusGeometry(5.1,.65,12,80,Math.PI*1.25),mat(0xf5d99c));road.rotation.x=-Math.PI/2;road.rotation.z=-.4;road.position.y=-.02;scene.add(road);
  function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
- function house(x,z,color,roof){const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);const wall=mat(color),rm=mat(roof);box(g,0,.9,0,2.1,1.8,1.8,wall);const r=new THREE.Mesh(new THREE.ConeGeometry(1.55,.95,4),rm);r.rotation.y=Math.PI/4;r.position.y=2.22;r.castShadow=true;g.add(r);box(g,0,.48,.92,.48,.96,.08,wood);for(const sx of [-.62,.62]){box(g,sx,1.15,.925,.42,.48,.07,glass);box(g,sx,1.15,.97,.06,.53,.04,white);box(g,sx,1.15,.97,.46,.06,.04,white)}const chimney=box(g,.62,2.25,-.3,.3,.85,.3,mat(0xc66c51));return g}
- function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,.95,8),wood);trunk.position.y=.25;trunk.castShadow=true;g.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.68-i*.07,1),i===1?leaf2:leaf);crown.position.set((i-1)*.3,1.0+(i%2)*.35,0);crown.castShadow=true;g.add(crown)}return g}
- house(-3.2,-1.7,0xffa66c,0xe84d64);house(2.8,-2.1,0x8db9ff,0x7655d8);house(.1,2.2,0xffd06b,0xe88a38);
+ const houses=[];
+ function house(id,x,z,color,roof){const g=new THREE.Group();g.position.set(x,0,z);g.userData.district=id;scene.add(g);const wall=mat(color),rm=mat(roof);const body=box(g,0,.9,0,2.1,1.8,1.8,wall);body.userData.wall=true;const r=new THREE.Mesh(new THREE.ConeGeometry(1.55,.95,4),rm);r.rotation.y=Math.PI/4;r.position.y=2.22;r.castShadow=true;r.userData.roof=true;g.add(r);box(g,0,.48,.92,.48,.96,.08,wood);for(const sx of [-.62,.62]){box(g,sx,1.15,.925,.42,.48,.07,glass);box(g,sx,1.15,.97,.06,.53,.04,white);box(g,sx,1.15,.97,.46,.06,.04,white)}box(g,.62,2.25,-.3,.3,.85,.3,mat(0xc66c51));houses.push(g)}
+ house("square",-3.2,-1.7,0xffa66c,0xe84d64);house("garden",2.8,-2.1,0x8db9ff,0x7655d8);house("harbor",.1,2.2,0xffd06b,0xe88a38);
+ function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,.95,8),wood);trunk.position.y=.25;g.add(trunk);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.IcosahedronGeometry(.68-i*.07,1),i===1?leaf2:leaf);c.position.set((i-1)*.3,1+(i%2)*.35,0);c.castShadow=true;g.add(c)}}
  [[-5,-2,.9],[-5,2,1.1],[4.8,-1,.9],[4.3,3,1.05],[-1,4,.8],[1.8,-4,.75]].forEach(v=>tree(...v));
- const pond=new THREE.Mesh(new THREE.CircleGeometry(1.25,40),mat(0x65c9ee,.25));pond.rotation.x=-Math.PI/2;pond.position.set(-3.9,0.02,3.4);scene.add(pond);
+ const pond=new THREE.Mesh(new THREE.CircleGeometry(1.25,40),mat(0x65c9ee,.25));pond.rotation.x=-Math.PI/2;pond.position.set(-3.9,.02,3.4);scene.add(pond);
  for(let i=0;i<14;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),mat([0xffe36b,0xff8fb1,0xffffff][i%3]));const a=i*2.4;f.position.set(Math.cos(a)*(4.8+(i%3)*.35),.1,Math.sin(a)*(4.8+(i%3)*.35));scene.add(f)}
  const clouds=[];for(let i=0;i<4;i++){const g=new THREE.Group();for(let j=0;j<4;j++){const b=new THREE.Mesh(new THREE.SphereGeometry(.55-j*.045,12,10),white);b.position.set((j-1.5)*.55,Math.sin(j)*.13,0);g.add(b)}g.position.set(-7+i*4,6+(i%2),-5);scene.add(g);clouds.push(g)}
- let w=0,h=0;function resize(){const rect=canvas.getBoundingClientRect();w=Math.max(1,rect.width);h=Math.max(1,rect.height);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
- let t=0;function frame(){requestAnimationFrame(frame);t+=.006;scene.rotation.y=Math.sin(t*.5)*.035;clouds.forEach((c,i)=>{c.position.x+=.0015;if(c.position.x>9)c.position.x=-9;c.position.y=6+Math.sin(t+i)*.12});renderer.render(scene,camera)}frame();
+ function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
+ const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null,dragged=false,lastTouch=0;
+ function pick(e){const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*2-1;pointer.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(houses,true);if(!hits.length)return;let o=hits[0].object;while(o&&!o.userData.district)o=o.parent;if(o&&window.bukvogradTownSelect)window.bukvogradTownSelect(o.userData.district)}
+ canvas.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY};dragged=false;canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>4)dragged=true;if(dragged){yaw-=dx*.008;pitch+=dy*.006;placeCamera();down.x=e.clientX;down.y=e.clientY}});
+ canvas.addEventListener("pointerup",e=>{if(down&&!dragged)pick(e);down=null});canvas.addEventListener("pointercancel",()=>down=null);
+ canvas.addEventListener("wheel",e=>{distance+=e.deltaY*.018;placeCamera();e.preventDefault()},{passive:false});
+ canvas.addEventListener("touchstart",e=>{if(e.touches.length===2)lastTouch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
+ canvas.addEventListener("touchmove",e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);distance+=(lastTouch-d)*.035;lastTouch=d;placeCamera();e.preventDefault()}},{passive:false});
+ window.bukvogradRestoreDistrict=id=>{const g=houses.find(x=>x.userData.district===id);if(!g)return;g.traverse(o=>{if(o.isMesh){if(o.userData.wall)o.material.color.setHex(0xffe0a0);if(o.userData.roof)o.material.color.setHex(0x48b96a)}});g.scale.setScalar(1.06);setTimeout(()=>g.scale.setScalar(1),260)};
+ let t=0;function frame(){requestAnimationFrame(frame);t+=.006;clouds.forEach((c,i)=>{c.position.x+=.0012;if(c.position.x>9)c.position.x=-9;c.position.y=6+Math.sin(t+i)*.12});renderer.render(scene,camera)}frame();
 })();
 const tg=window.Telegram&&Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();}catch(e){}}
@@ -174,6 +184,9 @@ const pad=n=>String(n).padStart(2,'0');
 const fmt=s=>pad(Math.floor(s/60))+':'+pad(s%60);
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
+const DISTRICTS={square:{ru:'Центральная площадь',uk:'Центральна площа',en:'Town Square'},garden:{ru:'Садовый квартал',uk:'Садовий квартал',en:'Garden District'},harbor:{ru:'Речной причал',uk:'Річкова пристань',en:'River Harbor'}};
+window.bukvogradTownSelect=id=>{const d=DISTRICTS[id];if(!d)return;const restored=(S.townRestored||[]).includes(id),name=d[S.lang]||d.ru,title=S.lang==='uk'?'Відновлення району':S.lang==='en'?'Restore the district':'Восстановление района',desc=restored?(S.lang==='uk'?'Цей район уже відновлено!':S.lang==='en'?'This district has been restored!':'Этот район уже восстановлен!'):(S.lang==='uk'?'Витрать 50 монет, щоб повернути району красу.':S.lang==='en'?'Spend 50 coins to bring this district back to life.':'Потрать 50 монет, чтобы вернуть району красоту.'),action=restored?(S.lang==='uk'?'Чудово!':S.lang==='en'?'Wonderful!':'Отлично!'):(S.lang==='uk'?'Відновити · 50 🪙':S.lang==='en'?'Restore · 50 🪙':'Восстановить · 50 🪙');M('<div class="mod"><div class="mh"><b>🏡 '+title+'</b><button class="x" data-a="close">✕</button></div><div style="text-align:center;font-size:22px;font-weight:900">'+name+'</div><div style="text-align:center;line-height:1.5">'+desc+'</div><div style="text-align:center;font-size:18px">🪙 '+S.coins+'</div><button class="btn g" data-a="restoreDistrict" data-id="'+id+'" '+(restored?'disabled':'')+'>'+action+'</button></div>')};
+
 
 /* ===== ЗВУК ===== */
 let AC;function beep(f,d=.12,ty='sine',v=.07){if(!S.sfx)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
@@ -377,6 +390,8 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'play':go('levels');break;
     case 'tutorialDone':S.tutorialSeen=true;save();closeM();break;
+    case 'restoreDistrict':{const id=d.id;if((S.townRestored||[]).includes(id)){closeM();break}if(S.coins<50){toast(t('poor'));break}S.coins-=50;S.townRestored=S.townRestored||[];S.townRestored.push(id);save();if(window.bukvogradRestoreDistrict)window.bukvogradRestoreDistrict(id);closeM();toast(S.lang==='uk'?'Район відновлено!':S.lang==='en'?'District restored!':'Район восстановлен!');break}
+
     case 'menu':closeM();go('menu');break;
     case 'mode':S.mode=d.m;save();render();break;
     case 'reset':if(el.dataset.c){localStorage.removeItem('bukvograd1');location.reload()}else{el.dataset.c=1;el.textContent=t('resetOk')}break;
