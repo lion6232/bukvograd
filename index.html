@@ -1060,6 +1060,46 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
  }
 }
 
+
+/* HOME MASCOT GROUNDING — contact shadow, soft rim light, subdued backdrop */
+#app .scr.menu.premium-home .mascot-wrap{
+  bottom:calc(5vh + 130px + env(safe-area-inset-bottom))!important;
+  isolation:isolate!important;
+  filter:none!important;
+}
+#app .scr.menu.premium-home .mascot-wrap::before{
+  content:""!important;
+  position:absolute!important;
+  left:23%!important;
+  bottom:0!important;
+  width:55%!important;
+  height:18px!important;
+  border-radius:50%!important;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.35) 0%,rgba(0,0,0,.18) 48%,rgba(0,0,0,0) 76%)!important;
+  filter:blur(6px)!important;
+  z-index:0!important;
+  pointer-events:none!important;
+}
+#app .scr.menu.premium-home .mascot-art{
+  position:relative!important;
+  z-index:1!important;
+  filter:drop-shadow(0 0 3px #fff) drop-shadow(0 4px 6px rgba(0,0,0,.35))!important;
+}
+#app .scr.menu.premium-home .storybook-scene::before{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:2!important;
+  pointer-events:none!important;
+  background:linear-gradient(35deg,rgba(30,80,160,.25) 0%,rgba(30,80,160,.12) 23%,transparent 56%)!important;
+}
+@media(max-height:740px){
+ #app .scr.menu.premium-home .mascot-wrap{
+  bottom:calc(5vh + 120px + env(safe-area-inset-bottom))!important;
+ }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
