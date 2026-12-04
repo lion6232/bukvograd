@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 760">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1785ec"/><stop offset=".55" stop-color="#79d2fa"/><stop offset="1" stop-color="#d9f6ff"/></linearGradient>
+ <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#8cdb78"/><stop offset="1" stop-color="#26975b"/></linearGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#ffe1a6"/><stop offset="1" stop-color="#b77c56"/></linearGradient>
+ <linearGradient id="river" x2="0" y2="1"><stop stop-color="#a4f5ff"/><stop offset=".5" stop-color="#25bce9"/><stop offset="1" stop-color="#087bbd"/></linearGradient>
+ <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#b17bff"/><stop offset="1" stop-color="#6942c9"/></linearGradient>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fff0c9"/><stop offset="1" stop-color="#e8a66f"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="5"/></filter>
+ <pattern id="cobble" width="48" height="28" patternUnits="userSpaceOnUse"><path d="M2 4h19q6 0 7 7v7H5Q0 18 2 4zm27 10h17q5 0 3 9H30z" fill="none" stroke="#a96f4c" stroke-opacity=".38" stroke-width="2"/></pattern>
+ <g id="tree"><path d="M0 35v65" stroke="#79502d" stroke-width="13" stroke-linecap="round"/><path d="M-3 67l-20-22M3 58l20-26" stroke="#79502d" stroke-width="7" stroke-linecap="round"/><circle cx="-15" cy="22" r="28" fill="#278b50"/><circle cx="15" cy="16" r="29" fill="#3cae5a"/><circle cx="0" cy="-9" r="31" fill="#69ce66"/><circle cx="-19" cy="-7" r="12" fill="#8de178" opacity=".7"/><circle cx="15" cy="-18" r="11" fill="#a3ed7c" opacity=".7"/></g>
+ <g id="flower"><path d="M0 8v13" stroke="#278b51" stroke-width="2"/><g fill="#fff7ec"><ellipse cy="-1" rx="4" ry="7"/><ellipse cy="-1" rx="4" ry="7" transform="rotate(72)"/><ellipse cy="-1" rx="4" ry="7" transform="rotate(144)"/><ellipse cy="-1" rx="4" ry="7" transform="rotate(216)"/><ellipse cy="-1" rx="4" ry="7" transform="rotate(288)"/></g><circle r="3" fill="#ffc83d"/></g>
+</defs>
+<rect width="420" height="760" fill="url(#sky)"/>
+<g fill="#fff" opacity=".86"><path d="M-28 110q3-25 28-23 10-31 43-23 19 5 21 26 27 0 29 22 1 19-22 20h-77q-25 0-22-22z"/><path d="M295 92q2-20 23-21 8-27 34-21 18 4 20 22 25-2 29 18 3 19-18 22h-69q-21 0-19-20z"/></g>
+<circle cx="346" cy="70" r="24" fill="#fff3ae" opacity=".8"/>
+<g opacity=".35" fill="#fff"><path d="M65 0l65 0-70 370H0z"/><path d="M230 0h22l-30 260h-25z"/></g>
+<path d="M0 420q72-78 145-30t145-8q67-43 130-6v384H0z" fill="url(#hill)"/>
+<path d="M0 468q82-56 151-15t143-10q65-33 126-3v70q-82-24-139 12-76 43-154 1T0 555z" fill="#7bd36f"/>
+<!-- distant mountains -->
+<path d="M0 395l58-82 39 48 48-90 59 94 47-72 59 89 45-55 65 70v82H0z" fill="#7bb9d5" opacity=".55"/>
+<path d="M28 350l30-37 22 28-15-7-9 11zM116 291l29-40 31 51-22-12-11 13zM246 310l29-35 28 43-21-11-9 13z" fill="#fff" opacity=".8"/>
+<!-- castle hill and castle -->
+<path d="M112 330q50-100 108-110 66 5 102 110l-12 70H111z" fill="#5cb45f"/>
+<ellipse cx="248" cy="361" rx="128" ry="18" fill="#255d57" opacity=".18" filter="url(#shadow)"/>
+<g stroke="#8a573b" stroke-width="3" stroke-linejoin="round">
+ <path d="M165 326V241l26-22 26 22v85z" fill="url(#wall)"/><path d="M184 240v-48l7-16 8 16v48z" fill="url(#roof)"/>
+ <path d="M205 326V205l42-36 42 36v121z" fill="#ffe6b8"/><path d="M227 205v-82l20-29 21 29v82z" fill="url(#roof)"/>
+ <path d="M263 326V239l28-25 29 25v87z" fill="url(#wall)"/><path d="M281 240v-52l10-19 10 19v52z" fill="url(#roof)"/>
+ <path d="M220 169v-44l27-38 28 38v44z" fill="#fff0c9"/><path d="M233 126V69l14-26 15 26v57z" fill="url(#roof)"/>
+ <path d="M247 44v-23" stroke="#d7a044" stroke-width="3"/><path d="M247 22l20 7-20 8z" fill="#ffd94e" stroke="none"/>
+</g>
+<g fill="#8c54d4"><path d="M176 215l15-22 19 22zM218 124l29-81 29 81zM277 190l14-22 16 22z"/></g>
+<g fill="#fff2bb"><path d="M184 265h12v22h-12zM229 210h13v21h-13zM252 210h13v21h-13zM287 260h12v20h-12z"/></g>
+<g fill="#e5a24b"><path d="M187 270h6v12h-6zM232 215h6v11h-6zM255 215h6v11h-6zM290 265h6v10h-6z"/></g>
+<!-- village houses -->
+<g stroke="#986044" stroke-width="3" stroke-linejoin="round">
+ <path d="M-28 454V315l72-52 74 52v139z" fill="#f3bd83"/><path d="M-38 318l82-68 85 68z" fill="#9c58d1"/>
+ <path d="M-6 454V373l50-36 51 36v81z" fill="#ffe2b0"/><path d="M-18 377l62-50 63 50z" fill="#e56b82"/>
+ <path d="M300 453V327l55-43 55 43v126z" fill="#ffd49a"/><path d="M289 330l66-56 66 56z" fill="#9a65db"/>
+ <path d="M324 453V380l31-25 31 25v73z" fill="#f3b17c"/><path d="M315 383l40-36 41 36z" fill="#db6c86"/>
+</g>
+<g fill="#fff2bd"><path d="M12 350h17v26H12zM54 350h17v26H54zM-1 399h19v27H-1zM334 352h17v25h-17zM373 352h17v25h-17zM341 400h20v27h-20z"/></g>
+<g fill="#8c5a3e"><path d="M16 350h5v26h-5zM58 350h5v26h-5zM338 352h5v25h-5zM377 352h5v25h-5z"/></g>
+<!-- river and bridge -->
+<path d="M0 525q84-33 152 2t127 0q76-35 141-5v145q-73 26-139-7t-126 0q-82 28-155-4z" fill="url(#river)"/>
+<path d="M0 552q70-21 136 7t127 0q80-28 157 0" fill="none" stroke="#d5ffff" stroke-width="7" opacity=".7"/>
+<path d="M0 606q72-25 141 4t129 0q78-27 150 0" fill="none" stroke="#e7ffff" stroke-width="4" opacity=".55"/>
+<path d="M64 513q146-105 290 0" fill="none" stroke="#b67a4f" stroke-width="27" stroke-linecap="round"/>
+<path d="M64 506q146-105 290 0" fill="none" stroke="#f6d5a1" stroke-width="18" stroke-linecap="round"/>
+<path d="M62 509q145-103 294 0" fill="none" stroke="#8f5c41" stroke-width="4" stroke-dasharray="4 7"/>
+<path d="M69 493q143-89 280 0" fill="none" stroke="#fff0c7" stroke-width="4"/>
+<!-- foreground path -->
+<path d="M153 760q-14-83 24-151 36-62 17-103-10-25 16-43 31 18 28 48-5 46 29 94 44 67 49 155z" fill="url(#stone)"/>
+<path d="M153 760q-14-83 24-151 36-62 17-103-10-25 16-43 31 18 28 48-5 46 29 94 44 67 49 155z" fill="url(#cobble)" opacity=".7"/>
+<!-- trees -->
+<use href="#tree" transform="translate(33 458) scale(1.4)"/><use href="#tree" transform="translate(390 464) scale(1.45)"/><use href="#tree" transform="translate(94 565) scale(.85)"/><use href="#tree" transform="translate(340 568) scale(.9)"/>
+<!-- flowerbeds -->
+<g><use href="#flower" transform="translate(28 694) scale(1.1)"/><use href="#flower" transform="translate(58 720)"/><use href="#flower" transform="translate(90 690) scale(.9)"/><use href="#flower" transform="translate(338 705) scale(1.1)"/><use href="#flower" transform="translate(382 733)"/><use href="#flower" transform="translate(305 738) scale(.9)"/></g>
+<g fill="#ffe36d"><path d="M80 164l8-16 8 16 16 8-16 8-8 16-8-16-16-8z"/><path d="M332 223l5-11 5 11 11 5-11 5-5 11-5-11-11-5z"/></g>
+<g fill="#fff" opacity=".65"><path d="M120 590q30-10 57 0" stroke="#fff" stroke-width="4" fill="none"/><path d="M275 630q28-8 51 0" stroke="#fff" stroke-width="3" fill="none"/></g>
+</svg>
