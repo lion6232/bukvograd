@@ -1238,6 +1238,17 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
   filter:blur(5px)!important;
 }
 
+
+/* Кот опущен ближе к кнопке «Играть» */
+#app .scr.menu.premium-home .mascot-wrap{
+  bottom:calc(122px + env(safe-area-inset-bottom))!important;
+}
+@media(max-height:740px){
+  #app .scr.menu.premium-home .mascot-wrap{
+    bottom:calc(108px + env(safe-area-inset-bottom))!important;
+  }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
