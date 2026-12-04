@@ -514,32 +514,7 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 /* USER-SUPPLIED BACKGROUND PACK: all eight PNGs */
 #language-screen{background-image:linear-gradient(180deg,#12395a20,#173c282b),var(--bv-screen-bg,linear-gradient(180deg,#62d2fa,#c5f3ff 58%,#86d889))!important;background-position:center!important;background-size:cover!important;}
 
-/* Transparent mascot presentation: keep the original alpha channel and give the character a full hero position. */
-.scr.menu.premium-home .storybook-scene{
- display:block!important;position:absolute!important;inset:20% 0 16%!important;
- width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;
- margin:0!important;overflow:visible!important;background:transparent!important;
- border:0!important;border-radius:0!important;box-shadow:none!important;isolation:isolate!important;
-}
-.scr.menu.premium-home .storybook-scene:before,
-.scr.menu.premium-home .storybook-scene:after{display:none!important;content:none!important}
-.scr.menu.premium-home .storybook-art{display:none!important}
-.scr.menu.premium-home .mascot-wrap{
- z-index:1!important;position:absolute!important;left:-3%!important;bottom:0!important;
- width:100%!important;height:100%!important;display:flex!important;
- align-items:flex-end!important;justify-content:center!important;
- filter:drop-shadow(0 12px 12px #174b4f55)!important;
-}
-.scr.menu.premium-home .mascot{
- display:block!important;width:100%!important;height:100%!important;
- object-fit:contain!important;object-position:center bottom!important;
- background:transparent!important;
-}
-.scr.menu.premium-home .scene-letter{z-index:2!important}
-.scr.menu.premium-home .scene-spark{z-index:2!important}
-@media(max-height:740px){
- .scr.menu.premium-home .storybook-scene{inset:20% 0 17%!important}
- .scr.menu.premium-home .mascot-wrap{height:100%!important;bottom:0!important}
+.scr.menu.premium-home .mascot-wrap{height:100%!important;bottom:0!important}
 }
 
 </style>
