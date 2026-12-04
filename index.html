@@ -33,6 +33,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
 .lvb{background:#fffd;border-radius:18px;padding:8px 14px;font-weight:800;color:#1a4aa0}
 #gridw{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
 #grid{position:relative}
+.game-progress{width:100%;max-width:390px;display:flex;align-items:center;gap:10px;padding:0 5px;color:#17447f;font-size:13px;font-weight:800;text-shadow:0 1px 0 #fff8}.game-progress .track{height:10px;flex:1;border-radius:8px;background:#ffffff9c;overflow:hidden;box-shadow:inset 0 1px 2px #0002}.game-progress .fill{height:100%;width:0;background:linear-gradient(90deg,#37c95b,#a5e94c);border-radius:8px;transition:width .25s}.game-progress .count{min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+
 .cell{position:absolute;border-radius:9px;background:#ffffffc8;box-shadow:0 2px 0 #0003;display:flex;align-items:center;justify-content:center;font-weight:800;color:#18407f}
 .cell.op{background:linear-gradient(#fff,#e8f0ff);animation:pop .3s}
 @keyframes pop{50%{transform:scale(1.2)}}
@@ -109,9 +111,9 @@ const FLAG={ru:'🇷🇺',en:'🇬🇧',uk:'🇺🇦'},NAME={ru:'Русский'
 
 /* ===== ТЕКСТЫ ===== */
 const T={
-ru:{title:'Буквоград',tag:'Собирай слова.<br>Прокачивай мозг!',play:'Играть',tg:'Войти через Telegram',pick:'Выбор уровня',normal:'Обычный',erud:'Эрудит',daily:'Ежедневный уровень',lvl:'Уровень',done:'Уровень пройден!',time:'Время',words:'Слова',next:'Следующий',shop:'Магазин подсказок',bl:'Показать букву',bw:'Открыть слово',bp:'Перемешать буквы',buy:'Купить',back:'Назад',rate:'Рейтинг чата',your:'Твой результат',place:'место',chats:'К чатам',set:'Настройки',lang:'Язык:',sfx:'Звуковые эффекты',mus:'Музыка',ntf:'Уведомления',about:'О игре',sup:'Поддержка',chl:'Выберите язык',ok:'OK',poor:'Не хватает монет',found:'Уже найдено',soon:'Скоро',pause:'Пауза',cont:'Продолжить',tolv:'К уровням',noHint:'В режиме «Эрудит» подсказок нет',dailyDone:'Сегодня уже пройден',bonus:'бонус-слово',reset:'Сбросить прогресс',resetOk:'Нажми ещё раз',hi:'Привет',bought:'Куплено!',aboutT:'Буквоград v0.1',supT:'Поддержка появится позже',locked:'Сначала пройди предыдущий'},
-uk:{title:'Буквоград',tag:'Збирай слова.<br>Прокачуй мозок!',play:'Грати',tg:'Увійти через Telegram',pick:'Вибір рівня',normal:'Звичайний',erud:'Ерудит',daily:'Щоденний рівень',lvl:'Рівень',done:'Рівень пройдено!',time:'Час',words:'Слова',next:'Наступний',shop:'Магазин підказок',bl:'Показати літеру',bw:'Відкрити слово',bp:'Перемішати літери',buy:'Купити',back:'Назад',rate:'Рейтинг чату',your:'Твій результат',place:'місце',chats:'До чатів',set:'Налаштування',lang:'Мова:',sfx:'Звукові ефекти',mus:'Музика',ntf:'Сповіщення',about:'Про гру',sup:'Підтримка',chl:'Оберіть мову',ok:'OK',poor:'Не вистачає монет',found:'Вже знайдено',soon:'Скоро',pause:'Пауза',cont:'Продовжити',tolv:'До рівнів',noHint:'У режимі «Ерудит» підказок немає',dailyDone:'Сьогодні вже пройдено',bonus:'бонус-слово',reset:'Скинути прогрес',resetOk:'Натисни ще раз',hi:'Привіт',bought:'Куплено!',aboutT:'Буквоград v0.1',supT:'Підтримка з’явиться пізніше',locked:'Спочатку пройди попередній'},
-en:{title:'Bukvograd',tag:'Collect words.<br>Train your brain!',play:'Play',tg:'Sign in with Telegram',pick:'Select level',normal:'Normal',erud:'Genius',daily:'Daily level',lvl:'Level',done:'Level complete!',time:'Time',words:'Words',next:'Next',shop:'Hint shop',bl:'Show a letter',bw:'Reveal a word',bp:'Shuffle letters',buy:'Buy',back:'Back',rate:'Chat ranking',your:'Your result',place:'place',chats:'To chats',set:'Settings',lang:'Language:',sfx:'Sound effects',mus:'Music',ntf:'Notifications',about:'About',sup:'Support',chl:'Choose language',ok:'OK',poor:'Not enough coins',found:'Already found',soon:'Coming soon',pause:'Paused',cont:'Resume',tolv:'To levels',noHint:'No hints in Genius mode',dailyDone:'Already done today',bonus:'bonus word',reset:'Reset progress',resetOk:'Tap again to confirm',hi:'Hi',bought:'Purchased!',aboutT:'Wordville v0.1',supT:'Support is coming later',locked:'Beat the previous level first'}
+ru:{title:'Буквоград',tag:'Собирай слова.<br>Прокачивай мозг!',play:'Играть',tg:'Войти через Telegram',pick:'Выбор уровня',normal:'Обычный',erud:'Эрудит',daily:'Ежедневный уровень',lvl:'Уровень',done:'Уровень пройден!',wordFound:'Слово найдено!',progress:'Найдено',time:'Время',words:'Слова',next:'Следующий',shop:'Магазин подсказок',bl:'Показать букву',bw:'Открыть слово',bp:'Перемешать буквы',buy:'Купить',back:'Назад',rate:'Рейтинг чата',your:'Твой результат',place:'место',chats:'К чатам',set:'Настройки',lang:'Язык:',sfx:'Звуковые эффекты',mus:'Музыка',ntf:'Уведомления',about:'О игре',sup:'Поддержка',chl:'Выберите язык',ok:'OK',poor:'Не хватает монет',found:'Уже найдено',soon:'Скоро',pause:'Пауза',cont:'Продолжить',tolv:'К уровням',noHint:'В режиме «Эрудит» подсказок нет',dailyDone:'Сегодня уже пройден',bonus:'бонус-слово',reset:'Сбросить прогресс',resetOk:'Нажми ещё раз',hi:'Привет',bought:'Куплено!',aboutT:'Буквоград v0.1',supT:'Поддержка появится позже',locked:'Сначала пройди предыдущий'},
+uk:{title:'Буквоград',tag:'Збирай слова.<br>Прокачуй мозок!',play:'Грати',tg:'Увійти через Telegram',pick:'Вибір рівня',normal:'Звичайний',erud:'Ерудит',daily:'Щоденний рівень',lvl:'Рівень',done:'Рівень пройдено!',wordFound:'Слово знайдено!',progress:'Знайдено',time:'Час',words:'Слова',next:'Наступний',shop:'Магазин підказок',bl:'Показати літеру',bw:'Відкрити слово',bp:'Перемішати літери',buy:'Купити',back:'Назад',rate:'Рейтинг чату',your:'Твій результат',place:'місце',chats:'До чатів',set:'Налаштування',lang:'Мова:',sfx:'Звукові ефекти',mus:'Музика',ntf:'Сповіщення',about:'Про гру',sup:'Підтримка',chl:'Оберіть мову',ok:'OK',poor:'Не вистачає монет',found:'Вже знайдено',soon:'Скоро',pause:'Пауза',cont:'Продовжити',tolv:'До рівнів',noHint:'У режимі «Ерудит» підказок немає',dailyDone:'Сьогодні вже пройдено',bonus:'бонус-слово',reset:'Скинути прогрес',resetOk:'Натисни ще раз',hi:'Привіт',bought:'Куплено!',aboutT:'Буквоград v0.1',supT:'Підтримка з’явиться пізніше',locked:'Спочатку пройди попередній'},
+en:{title:'Bukvograd',tag:'Collect words.<br>Train your brain!',play:'Play',tg:'Sign in with Telegram',pick:'Select level',normal:'Normal',erud:'Genius',daily:'Daily level',lvl:'Level',done:'Level complete!',wordFound:'Word found!',progress:'Found',time:'Time',words:'Words',next:'Next',shop:'Hint shop',bl:'Show a letter',bw:'Reveal a word',bp:'Shuffle letters',buy:'Buy',back:'Back',rate:'Chat ranking',your:'Your result',place:'place',chats:'To chats',set:'Settings',lang:'Language:',sfx:'Sound effects',mus:'Music',ntf:'Notifications',about:'About',sup:'Support',chl:'Choose language',ok:'OK',poor:'Not enough coins',found:'Already found',soon:'Coming soon',pause:'Paused',cont:'Resume',tolv:'To levels',noHint:'No hints in Genius mode',dailyDone:'Already done today',bonus:'bonus word',reset:'Reset progress',resetOk:'Tap again to confirm',hi:'Hi',bought:'Purchased!',aboutT:'Bukvograd v0.1',supT:'Support is coming later',locked:'Beat the previous level first'}
 };
 
 /* ===== УРОВНИ (слова; буквы для колеса считаются автоматически) ===== */
@@ -224,18 +226,26 @@ V.game=()=>{
   return `<div class="scr"><div class="hud"><button class="ib" data-a="pause">⏸</button>
   <div class="coin">🪙 <b id="cn">${S.coins}</b><button class="plus" data-a="shop">+</button></div>
   <div class="lvb">${t('lvl')} ${G.i+1}${G.daily?' 📅':G.e?' 🧠':''}${gst}</div></div>
+  <div class="game-progress"><span>${t('progress')}</span><div class="track"><div class="fill" id="progress-fill"></div></div><span class="count" id="progress-count">0/${G.words.length}</span></div>
   <div id="gridw"><div id="grid"></div></div><div id="prev"></div>
   <div class="wheelw"><button class="ib sq l" data-a="shuf">🔀<i>${S.inv.s}</i></button>
   <div id="wheel">${lt}<svg id="trail" viewBox="0 0 260 260"></svg></div>
   <button class="ib sq r" data-a="hint">💡<i>${S.inv.l}</i></button><button class="ib sq r2" data-a="hintw">🪄<i>${S.inv.w}</i></button></div></div>`;
 };
+function updateProgress(){
+  if(!G)return;
+  const found=G.words.filter(w=>w.found).length,total=G.words.length;
+  const fill=$('#progress-fill'),count=$('#progress-count');
+  if(fill)fill.style.width=(total?found/total*100:0)+'%';
+  if(count)count.textContent=found+'/'+total;
+}
 function drawGrid(){
   const gp=4,sz=Math.max(24,Math.min(46,Math.floor((Math.min(innerWidth,480)-40)/G.cols)-gp,Math.floor(innerHeight*.36/G.rows)-gp));
   let h='';for(const k in G.cells){const c=G.cells[k];h+=`<div class="cell${c.open?' op':''}" style="left:${c.c*(sz+gp)}px;top:${c.r*(sz+gp)}px;width:${sz}px;height:${sz}px;font-size:${Math.floor(sz*.6)}px">${c.open?c.ch:''}</div>`}
   const g=$('#grid');g.style.width=G.cols*(sz+gp)-gp+'px';g.style.height=G.rows*(sz+gp)-gp+'px';g.innerHTML=h;
 }
 A.game=()=>{
-  drawGrid();
+  drawGrid();updateProgress();
   const w=$('#wheel'),n=G.letters.length,R=92,C=130;
   const P=G.letters.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[C+R*Math.cos(a),C+R*Math.sin(a)]});
   let sel=[],pt=null,down=false;
@@ -256,13 +266,13 @@ A.game=()=>{
 function submit(wd){
   if(wd.length<2)return;
   const w=G.words.find(x=>x.w===wd);
-  if(w){if(w.found){toast(t('found'));beep(250);return}w.cells.forEach(c=>c.open=true);beep(760,.18);check()}
+  if(w){if(w.found){toast(t('found'));beep(250);return}w.cells.forEach(c=>c.open=true);beep(760,.18);check();if(!G.over)toast(t('wordFound'))}
   else if(G.bonus.includes(wd)){if(G.bf.includes(wd)){toast(t('found'));return}G.bf.push(wd);S.coins+=5;save();$('#cn').textContent=S.coins;toast('+5 🪙 '+t('bonus'));beep(900,.2)}
   else{const e=$('#wheel');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');beep(180,.2,'square',.04)}
 }
 function check(){
   G.words.forEach(w=>{if(!w.found&&w.cells.every(c=>c.open))w.found=true});
-  drawGrid();
+  drawGrid();updateProgress();
   if(G.words.every(w=>w.found)){G.over=true;setTimeout(win,650)}
 }
 const elapsed=()=>Math.floor((G.acc+(G.paused?0:Date.now()-G.t0))/1000);
