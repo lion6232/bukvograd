@@ -844,6 +844,20 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
  max-height:52vh!important;object-fit:contain!important;
 }
 
+
+/* Show the selected full-screen artwork: the old opaque pseudo-overlay hid it. */
+.scr:not(.menu):before{
+ background:none!important;
+ opacity:0!important;
+}
+.scr:not(.menu){
+ background-image:var(--bv-screen-bg,linear-gradient(180deg,#e4f5ff,#f2f8ff 52%,#fff4e4))!important;
+ background-position:center center!important;
+ background-size:cover!important;
+ background-repeat:no-repeat!important;
+ background-attachment:scroll!important;
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
