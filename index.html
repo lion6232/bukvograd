@@ -1962,14 +1962,14 @@ function render(){document.body.classList.toggle("menu3d",cur==="menu");document
 V.menu=()=>`<div class="scr menu premium-home">
 <div class="menu-brand menu-brand-premium"><div class="brand-copy">
 <img class="brand-lockup" src="./assets/logo-${S.lang}.png" alt="${t('title')} — ${t('tag').replace(/\n/g,' ')}" draggable="false">
-</div><button class="ib settings-short" data-a="settings" aria-label="Settings"><img class="game-icon" src="assets/icons/settings.png"></button></div>
+</div><button class="ib rating-short" data-a="rating" aria-label="Rating"><img class="game-icon" src="assets/icons/trophy.png"></button><button class="ib settings-short" data-a="settings" aria-label="Settings"><img class="game-icon" src="assets/icons/settings.png"></button></div>
 <div class="storybook-scene" aria-hidden="true">
 <canvas id="hero3d" aria-hidden="true"></canvas>
 <img class="storybook-art" src="./bukvograd-world.svg" alt="" draggable="false">
 <div class="mascot-wrap"><img class="mascot-art" id="bukvograd-mascot" src="${BUKVOGRAD_MASCOT_SRC||'./file_00000000485c8210962e7c59a12a169a.png'}" alt="${S.lang==='uk'?'Кіт-мандрівник':S.lang==='en'?'Travelling cat':'Кот-путешественник'}" draggable="false"></div>
 <div class="scene-letter letter-a">${S.lang==='en'?'A':'А'}</div><div class="scene-letter letter-b">${S.lang==='en'?'B':'В'}</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
-<div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.png"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn b" data-a="rating" ><img class="game-icon" src="assets/icons/trophy.png"> ${t('rate')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.png"> ${t('shop')}</button><button class="btn p" data-a="referrals">👥 Друзья</button></div></div></div>`;
+<div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.png"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="referrals">👥 ${S.lang==='uk'?'Друзі':S.lang==='en'?'Friends':'Друзья'}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.png"> ${t('shop')}</button></div></div></div>`;
 
 V.levels=()=>{
   const n=LV().length,pages=Math.ceil(n/20);
