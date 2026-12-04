@@ -284,7 +284,20 @@ html,body{background:#143d68!important}
 @media(max-height:720px){.storybook-scene{min-height:175px!important}.menu-bottom{padding-bottom:3px!important}.play-cta{min-height:57px!important}}
 @media(prefers-reduced-motion:reduce){.mascot-wrap,.scene-letter{animation:none!important}*{scroll-behavior:auto!important;transition:none!important}}
 
+/* Final image-art pass: the uploaded painterly scenes replace the old geometric placeholder. */
+#hero3d{display:none!important}
+.storybook-scene{
+ background-color:#78c9ee!important;
+ background-image:linear-gradient(180deg,#ffffff08 0%,transparent 46%,#123d2518 100%),var(--bv-town-bg,linear-gradient(180deg,#61c6f2,#bceaff 58%,#72c987))!important;
+ background-position:center 48%!important;background-size:cover!important;background-repeat:no-repeat!important;
+}
+.scr:not(.menu){
+ background-color:#a9d9ed!important;
+ background-image:linear-gradient(180deg,#dff4ff12 0%,#ffffff08 58%,#173c281c 100%),var(--bv-screen-bg,linear-gradient(180deg,#e4f5ff,#f2f8ff 52%,#fff4e4))!important;
+ background-position:center 48%!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:scroll!important;
+}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
@@ -734,11 +747,47 @@ function initBukvogradHero3D(){
  window.__bukvogradHero3D={renderer,scene,camera,dispose(){cancelAnimationFrame(raf);observer.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});renderer.dispose();host.dataset.ready="0";delete window.__bukvogradHero3D}};
 }
 
+/* ===== USER-SUPPLIED PREMIUM BACKGROUNDS ===== */
+const BUKVOGRAD_BACKGROUNDS={};
+const BUKVOGRAD_BG_FILES={
+ menu:"01-town-main.webp",win:"02-level-complete.webp",levels:"03-town-square.webp",
+ rating:"04-lamp-bench.webp",game:"05-stone-bridge.webp",shop:"06-market-street.webp",
+ path:"07-signpost-path.webp"
+};
+function applyBukvogradBackgrounds(){
+ const scene=document.querySelector(".storybook-scene");
+ const town=BUKVOGRAD_BACKGROUNDS.menu;
+ if(scene&&town)scene.style.backgroundImage="linear-gradient(180deg,#ffffff08 0%,transparent 45%,#123d2518 100%),url('"+town+"')";
+ const screen=document.querySelector("#app .scr:not(.menu)");
+ if(screen){
+  let key=cur;
+  if(cur==="game"&&G&&Number.isFinite(G.i))key=(G.i%2===0)?"game":"path";
+  const bg=BUKVOGRAD_BACKGROUNDS[key]||BUKVOGRAD_BACKGROUNDS.levels;
+  if(bg)screen.style.backgroundImage="linear-gradient(180deg,#dff4ff12 0%,#ffffff08 58%,#173c281c 100%),url('"+bg+"')";
+ }
+}
+async function loadBukvogradBackgrounds(){
+ try{
+  if(!window.JSZip)return;
+  const response=await fetch("./bukvograd-backgrounds.zip?v=1",{cache:"force-cache"});
+  if(!response.ok)throw new Error("background archive not uploaded");
+  const zip=await JSZip.loadAsync(await response.blob());
+  for(const [key,name] of Object.entries(BUKVOGRAD_BG_FILES)){
+   const file=zip.file("backgrounds/"+name);
+   if(!file)continue;
+   const blob=await file.async("blob");
+   BUKVOGRAD_BACKGROUNDS[key]=URL.createObjectURL(blob);
+  }
+  applyBukvogradBackgrounds();
+ }catch(error){console.info("Bukvograd art pack is not installed yet; using built-in fallback.",error);}
+}
+loadBukvogradBackgrounds();
+
 /* ===== ЭКРАНЫ ===== */
 let cur='menu',G=null,back='levels';
 const V={},A={};
 function go(n){cur=n;render()}
-function render(){document.body.classList.toggle("menu3d",cur==="menu");$('#app').innerHTML=V[cur]();A[cur]&&A[cur]();if(cur==="menu"){if(window.__bukvogradHero3D)window.__bukvogradHero3D.dispose();initBukvogradHero3D();}}
+function render(){document.body.classList.toggle("menu3d",cur==="menu");document.body.dataset.screen=cur;$('#app').innerHTML=V[cur]();A[cur]&&A[cur]();applyBukvogradBackgrounds();if(cur==="menu"&&window.__bukvogradHero3D)window.__bukvogradHero3D.dispose();}
 
 V.menu=()=>`<div class="scr menu">
 <div class="menu-brand"><div class="brand-mark">Б</div><div><h1 class="logo">${t('title')}</h1><p class="tag">${t('tag')}</p></div><button class="ib settings-short" data-a="settings" aria-label="Settings">⚙</button></div>
