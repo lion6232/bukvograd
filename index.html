@@ -170,25 +170,50 @@ body.menu3d #app .btm,body.menu3d #app .logo,body.menu3d #app .tag{pointer-event
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null,dragged=false,lastTouch=0;
  function pick(e){const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*2-1;pointer.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(houses,true);if(!hits.length)return;let o=hits[0].object;while(o&&!o.userData.district)o=o.parent;if(o&&window.bukvogradTownSelect)window.bukvogradTownSelect(o.userData.district)}
  canvas.style.touchAction="none";
- canvas.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY};dragged=false;try{canvas.setPointerCapture(e.pointerId)}catch(x){}});
- canvas.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>4)dragged=true;if(dragged){yaw-=dx*.008;pitch+=dy*.006;placeCamera();down.x=e.clientX;down.y=e.clientY}});
- canvas.addEventListener("pointerup",()=>{down=null});canvas.addEventListener("pointercancel",()=>down=null);
- /* Android/Telegram fallback: the app overlay can become the event target above the canvas. */
- let townTap=null,lastTownPick=0;
- const isUiTarget=el=>!!(el&&el.closest&&el.closest("button,[data-a],.logo,.tag,#modal,#language-screen"));
- document.addEventListener("pointerdown",e=>{if(isUiTarget(e.target))townTap=null;else townTap={x:e.clientX,y:e.clientY,id:e.pointerId}},{capture:true});
- document.addEventListener("pointerup",e=>{
-   if(!townTap||townTap.id!==e.pointerId)return;
-   const dx=e.clientX-townTap.x,dy=e.clientY-townTap.y;townTap=null;
-   if(dx*dx+dy*dy>196||isUiTarget(e.target))return;
-   const now=Date.now();if(now-lastTownPick<350)return;lastTownPick=now;pick(e);
- },{capture:true});
- document.addEventListener("pointercancel",()=>townTap=null,{capture:true});
- canvas.addEventListener("wheel",e=>{distance+=e.deltaY*.018;placeCamera();e.preventDefault()},{passive:false});
- canvas.addEventListener("touchstart",e=>{if(e.touches.length===2)lastTouch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
- canvas.addEventListener("touchmove",e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);distance+=(lastTouch-d)*.035;lastTouch=d;placeCamera();e.preventDefault()}},{passive:false});
- window.bukvogradRestoreDistrict=id=>{const g=houses.find(x=>x.userData.district===id);if(!g)return;g.traverse(o=>{if(o.isMesh){if(o.userData.wall)o.material.color.setHex(0xffe0a0);if(o.userData.roof)o.material.color.setHex(0x48b96a)}});g.scale.setScalar(1.06);setTimeout(()=>g.scale.setScalar(1),260)};
- let t=0;function frame(){requestAnimationFrame(frame);t+=.006;clouds.forEach((c,i)=>{c.position.x+=.0012;if(c.position.x>9)c.position.x=-9;c.position.y=6+Math.sin(t+i)*.12});rotor.rotation.z-=.012;spray.position.y=1.34+Math.sin(t*2)*.05;water.scale.setScalar(1+Math.sin(t*1.5)*.012);renderer.render(scene,camera)}frame();
+  /* Unified pointer controls: one finger rotates, two fingers only zoom. */
+  const activePointers=new Map();let gestureMode="idle",pinchLast=0,tapStart=null,lastTownPick=0;
+  let zoomTarget=distance;
+  const isUiTarget=el=>!!(el&&el.closest&&el.closest("button,[data-a],.logo,.tag,#modal,#language-screen"));
+  const pointerGap=()=>{const p=[...activePointers.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};
+  document.addEventListener("pointerdown",e=>{
+    if(isUiTarget(e.target))return;
+    activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(activePointers.size===1){gestureMode="rotate";tapStart={x:e.clientX,y:e.clientY,id:e.pointerId};}
+    else if(activePointers.size===2){gestureMode="pinch";pinchLast=pointerGap();tapStart=null;}
+    else{gestureMode="idle";tapStart=null;}
+  },{capture:true});
+  document.addEventListener("pointermove",e=>{
+    if(!activePointers.has(e.pointerId))return;
+    const p=activePointers.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;
+    p.x=e.clientX;p.y=e.clientY;
+    if(activePointers.size>=2){
+      if(gestureMode!=="pinch"){gestureMode="pinch";pinchLast=pointerGap();tapStart=null;return;}
+      const gap=pointerGap();
+      if(gap>0&&pinchLast>0)zoomTarget=Math.max(12,Math.min(29,zoomTarget+(pinchLast-gap)*.045));
+      pinchLast=gap;
+      e.preventDefault();
+    }else if(gestureMode==="rotate"){
+      if(Math.abs(dx)+Math.abs(dy)>3&&tapStart)tapStart=null;
+      yaw-=dx*.006;pitch+=dy*.004;placeCamera();
+    }
+  },{capture:true,passive:false});
+  const finishPointer=e=>{
+    const wasSingle=activePointers.size===1&&tapStart&&tapStart.id===e.pointerId;
+    const moved=wasSingle?Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y):99;
+    activePointers.delete(e.pointerId);
+    if(wasSingle&&moved<8&&!isUiTarget(e.target)){
+      const now=Date.now();if(now-lastTownPick>350){lastTownPick=now;pick(e);}
+    }
+    tapStart=null;
+    if(activePointers.size===1){gestureMode="rotate";const p=[...activePointers.values()][0];tapStart={x:p.x,y:p.y,id:[...activePointers.keys()][0]};}
+    else if(activePointers.size===0){gestureMode="idle";pinchLast=0;}
+    else{gestureMode="pinch";pinchLast=pointerGap();}
+  };
+  document.addEventListener("pointerup",finishPointer,{capture:true});
+  document.addEventListener("pointercancel",e=>{activePointers.delete(e.pointerId);tapStart=null;gestureMode=activePointers.size===2?"pinch":activePointers.size===1?"rotate":"idle";pinchLast=pointerGap();},{capture:true});
+  canvas.addEventListener("wheel",e=>{zoomTarget=Math.max(12,Math.min(29,zoomTarget+e.deltaY*.012));e.preventDefault()},{passive:false});
+  window.bukvogradRestoreDistrict=id=>{const g=houses.find(x=>x.userData.district===id);if(!g)return;g.traverse(o=>{if(o.isMesh){if(o.userData.wall)o.material.color.setHex(0xffe0a0);if(o.userData.roof)o.material.color.setHex(0x48b96a)}});g.scale.setScalar(1.06);setTimeout(()=>g.scale.setScalar(1),260)};
+ let t=0;function frame(){requestAnimationFrame(frame);distance+=(zoomTarget-distance)*.18;placeCamera();t+=.006;clouds.forEach((c,i)=>{c.position.x+=.0012;if(c.position.x>9)c.position.x=-9;c.position.y=6+Math.sin(t+i)*.12});rotor.rotation.z-=.012;spray.position.y=1.34+Math.sin(t*2)*.05;water.scale.setScalar(1+Math.sin(t*1.5)*.012);renderer.render(scene,camera)}frame();
 })();
 const tg=window.Telegram&&Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();}catch(e){}}
