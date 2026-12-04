@@ -724,6 +724,89 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
   }
 }
 
+
+/* THREE-LANGUAGE STORYBOOK BRAND LOCKUP — RU / UK / EN */
+#app .scr.menu.premium-home .menu-brand{
+  top:clamp(8px,2.2vh,28px)!important;
+  left:3%!important;right:3%!important;width:94%!important;
+  align-items:flex-start!important;
+}
+#app .scr.menu.premium-home .brand-copy{
+  width:min(91vw,760px)!important;
+  gap:0!important;
+  padding-top:clamp(38px,7.4vh,78px)!important;
+  position:relative!important;
+  filter:drop-shadow(0 5px 7px #143d6640)!important;
+}
+#app .scr.menu.premium-home .brand-castle{
+  position:absolute!important;
+  z-index:1!important;
+  width:clamp(170px,48vw,360px)!important;
+  height:auto!important;
+  top:0!important;left:50%!important;
+  transform:translateX(-50%)!important;
+  overflow:visible!important;
+  filter:drop-shadow(0 3px 1px #69371966)!important;
+}
+#app .scr.menu.premium-home .wordmark-premium{
+  position:relative!important;z-index:2!important;
+  display:block!important;width:100%!important;max-width:100%!important;
+  box-sizing:border-box!important;
+  padding:clamp(5px,1.2vh,12px) clamp(8px,2vw,18px) clamp(10px,1.8vh,17px)!important;
+  border:clamp(3px,.65vw,5px) solid #f9d36a!important;
+  border-radius:clamp(19px,4vw,32px)!important;
+  background:linear-gradient(180deg,#1478c8 0%,#0750a8 60%,#07366f 100%)!important;
+  color:#ffc52f!important;
+  -webkit-text-fill-color:#ffc52f!important;
+  -webkit-text-stroke:clamp(2px,.48vw,4px) #9b370c!important;
+  paint-order:stroke fill!important;
+  font-size:clamp(39px,10.5vw,88px)!important;
+  line-height:1!important;letter-spacing:-.045em!important;
+  text-shadow:0 -1px #fff3a3,0 2px #ffe77c,0 5px #ff9f16,0 9px #db590d,0 13px #8e2c0b,0 17px 0 #4b1d31,0 20px 19px #082d5870!important;
+  transform:none!important;
+  box-shadow:0 5px 0 #062e69,0 9px 15px #092f6455,inset 0 3px 0 #ffffffa8!important;
+}
+#app .scr.menu.premium-home .tag{
+  position:relative!important;z-index:2!important;
+  display:block!important;box-sizing:border-box!important;
+  width:min(84vw,670px)!important;
+  margin:clamp(5px,1vh,10px) auto 0!important;
+  padding:clamp(10px,1.8vh,17px) clamp(30px,7vw,58px)!important;
+  border:3px solid #f6ce69!important;
+  border-radius:22px!important;
+  background:linear-gradient(180deg,#b96a21 0%,#8e4319 50%,#6e3016 100%)!important;
+  color:#fff8e9!important;
+  -webkit-text-stroke:1px #154a91!important;
+  font-size:clamp(17px,4.5vw,31px)!important;
+  font-weight:1000!important;line-height:1.12!important;
+  letter-spacing:0!important;white-space:pre-line!important;
+  text-shadow:0 2px 0 #15488d,0 4px 0 #0a2d65,0 6px 8px #27120b88!important;
+  box-shadow:0 5px 0 #5a2817,0 9px 15px #173b5c55,inset 0 2px 0 #fff8b5!important;
+}
+#app .scr.menu.premium-home .tag:before,
+#app .scr.menu.premium-home .tag:after{
+  position:absolute!important;top:50%!important;transform:translateY(-50%)!important;
+  color:#ffdb55!important;font-size:clamp(22px,5.8vw,39px)!important;
+  line-height:1!important;text-shadow:0 2px 0 #a84a16,0 0 8px #ffe98a!important;
+}
+#app .scr.menu.premium-home .tag:before{content:"★"!important;left:clamp(7px,2vw,17px)!important}
+#app .scr.menu.premium-home .tag:after{content:"★"!important;right:clamp(7px,2vw,17px)!important}
+#app .scr.menu.premium-home .settings-short{
+  right:0!important;top:0!important;z-index:8!important;
+}
+@media(max-width:380px){
+ #app .scr.menu.premium-home .brand-copy{padding-top:clamp(34px,6.5vh,55px)!important}
+ #app .scr.menu.premium-home .wordmark-premium{font-size:clamp(34px,9.6vw,42px)!important}
+ #app .scr.menu.premium-home .tag{font-size:clamp(15px,4vw,18px)!important;padding:9px 28px!important}
+}
+@media(max-height:740px){
+ #app .scr.menu.premium-home .menu-brand{top:5px!important}
+ #app .scr.menu.premium-home .brand-copy{padding-top:clamp(32px,6vh,50px)!important}
+ #app .scr.menu.premium-home .brand-castle{width:clamp(145px,39vw,270px)!important}
+ #app .scr.menu.premium-home .wordmark-premium{font-size:clamp(34px,9vw,64px)!important}
+ #app .scr.menu.premium-home .tag{margin-top:5px!important;padding:8px 30px!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -1236,7 +1319,20 @@ function go(n){cur=n;render()}
 function render(){document.body.classList.toggle("menu3d",cur==="menu");document.body.dataset.screen=cur;$('#app').innerHTML=V[cur]();A[cur]&&A[cur]();applyBukvogradBackgrounds();if(cur==="menu"&&window.__bukvogradHero3D)window.__bukvogradHero3D.dispose();}
 
 V.menu=()=>`<div class="scr menu premium-home">
-<div class="menu-brand menu-brand-premium"><div class="brand-copy"><h1 class="logo wordmark-premium">${t('title')}</h1><p class="tag">${t('tag')}</p></div><button class="ib settings-short" data-a="settings" aria-label="Settings">⚙</button></div>
+<div class="menu-brand menu-brand-premium"><div class="brand-copy">
+<svg class="brand-castle" viewBox="0 0 360 112" aria-hidden="true" focusable="false">
+ <defs><linearGradient id="bvCastleStone" x2="0" y2="1"><stop stop-color="#fff0a0"/><stop offset=".48" stop-color="#ffb747"/><stop offset="1" stop-color="#e56b22"/></linearGradient><linearGradient id="bvCastleRoof" x2="0" y2="1"><stop stop-color="#42dcff"/><stop offset="1" stop-color="#1766c8"/></linearGradient></defs>
+ <g stroke="#85401f" stroke-width="4" stroke-linejoin="round">
+  <path fill="url(#bvCastleStone)" d="M38 98V48h27V26h20v72zm62 0V37h30V12h22v25h25v61zm72 0V46h27V22h21v24h26v52zm75 0V39h25V16h21v23h23v59z"/>
+  <path fill="url(#bvCastleRoof)" d="M31 49 75 5l43 44H91v-8H58v8zm63-10 47-36 47 36h-29v-8h-37v8zm67 12 49-43 49 43h-31v-9h-36v9zm72-11 42-36 43 36h-25v-8h-34v8z"/>
+  <path fill="#e8f8ff" d="M69 70h13v28H69zm66-13h15v20h-15zm69 13h14v28h-14zm67-11h14v22h-14z"/>
+  <path fill="#258bd4" d="M71 72h9v24h-9zm67-11h10v16h-10zm68 13h10v22h-10zm67-11h10v18h-10z"/>
+  <path fill="#ffdf67" d="M157 98V51h27v47z"/><path fill="#fff0a0" d="M166 63h10v16h-10z"/>
+ </g>
+ <path d="M176 12V-2" stroke="#8a3c20" stroke-width="4"/><path d="M178 0h29l-10 10h-19z" fill="#f04d35" stroke="#8a3c20" stroke-width="2"/>
+ <g fill="#ffdc65" stroke="#a34a20" stroke-width="2"><circle cx="75" cy="5" r="5"/><circle cx="147" cy="1" r="5"/><circle cx="219" cy="8" r="5"/><circle cx="294" cy="3" r="5"/></g>
+</svg>
+<h1 class="logo wordmark-premium">${t('title')}</h1><p class="tag">${t('tag')}</p></div><button class="ib settings-short" data-a="settings" aria-label="Settings">⚙</button></div>
 <div class="storybook-scene" aria-hidden="true">
 <canvas id="hero3d" aria-hidden="true"></canvas>
 <img class="storybook-art" src="./assets/bukvograd-world.svg" alt="" draggable="false">
