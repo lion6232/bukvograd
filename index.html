@@ -808,40 +808,26 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 }
 
 
-/* REFERENCE-MATCHED ILLUSTRATED LOGO — replaces the rough CSS capsule lockup */
+/* One fixed logo frame for every language: identical size and position */
 #app .scr.menu.premium-home .menu-brand{
- position:absolute!important;top:clamp(7px,1.5vh,20px)!important;
+ position:absolute!important;top:8px!important;
  left:2%!important;right:2%!important;width:96%!important;
  display:flex!important;align-items:flex-start!important;justify-content:center!important;
  z-index:20!important;pointer-events:none!important;
 }
 #app .scr.menu.premium-home .brand-copy{
  width:min(92vw,470px)!important;max-width:470px!important;
+ height:auto!important;aspect-ratio:1/1!important;
  margin:0 auto!important;padding:0!important;gap:0!important;
- position:relative!important;filter:none!important;
+ position:relative!important;filter:none!important;flex:0 0 auto!important;
 }
 #app .scr.menu.premium-home .brand-lockup{
- display:block!important;width:100%!important;height:auto!important;
+ display:block!important;width:100%!important;height:100%!important;
+ max-height:none!important;aspect-ratio:1/1!important;object-fit:contain!important;
  overflow:visible!important;pointer-events:none!important;
 }
 #app .scr.menu.premium-home .settings-short{
  pointer-events:auto!important;position:absolute!important;right:0!important;top:0!important;z-index:25!important;
-}
-@media(max-width:380px){
- #app .scr.menu.premium-home .brand-copy{width:97vw!important}
-}
-@media(max-height:740px){
- #app .scr.menu.premium-home .menu-brand{top:2px!important}
- #app .scr.menu.premium-home .brand-copy{width:min(90vw,650px)!important}
-}
-
-
-/* Localized square PNG logo sizing */
-#app .scr.menu.premium-home .brand-copy{
- width:min(92vw,470px)!important;max-width:470px!important;
-}
-#app .scr.menu.premium-home .brand-lockup{
- max-height:52vh!important;object-fit:contain!important;
 }
 
 
