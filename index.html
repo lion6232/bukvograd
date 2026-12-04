@@ -135,6 +135,29 @@ body.menu3d #app .btm,body.menu3d #app .logo,body.menu3d #app .tag{pointer-event
  const road=new THREE.Mesh(new THREE.TorusGeometry(5.1,.65,12,80,Math.PI*1.25),mat(0xf5d99c));road.rotation.x=-Math.PI/2;road.rotation.z=-.4;road.position.y=-.02;scene.add(road);
  function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
  const houses=[];
+ const townPeople=[];
+ const peopleMats={
+  skin:mat(0xffc18f),coat:[mat(0x4e9de0),mat(0xe87878),mat(0x8b70cf)],
+  pants:mat(0x40516c),shoe:mat(0x654735),hat:[mat(0xffcf55),mat(0x55bd83),mat(0xf28cae)]
+ };
+ function addTownPerson(id){
+  if(townPeople.some(p=>p.userData.district===id))return;
+  const home=houses.find(h=>h.userData.district===id);if(!home)return;
+  const person=new THREE.Group();person.userData.district=id;
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.22,.29,.62,7),peopleMats.coat[townPeople.length%3]);body.position.y=.78;person.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),peopleMats.skin);head.position.y=1.27;person.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.235,8,6,0,Math.PI*2,0,Math.PI*.55),peopleMats.hat[townPeople.length%3]);hair.position.y=1.34;person.add(hair);
+  const legs=[];
+  for(const side of [-1,1]){
+   const leg=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.38,6),peopleMats.pants);leg.position.set(side*.115,.29,0);person.add(leg);legs.push(leg);
+   const foot=new THREE.Mesh(new THREE.BoxGeometry(.15,.12,.25),peopleMats.shoe);foot.position.set(side*.115,.09,.055);person.add(foot);
+   const arm=new THREE.Mesh(new THREE.CylinderGeometry(.065,.075,.4,6),peopleMats.skin);arm.position.set(side*.28,.82,0);arm.rotation.z=side*-.22;person.add(arm);
+  }
+  const badge=new THREE.Mesh(new THREE.SphereGeometry(.055,6,6),peopleMats.hat[townPeople.length%3]);badge.position.set(0,.83,.235);person.add(badge);
+  const x=home.position.x,z=home.position.z;
+  person.position.set(x+1.8,.02,z+1.7);scene.add(person);
+  townPeople.push({group:person,legs,homeX:x,homeZ:z,phase:townPeople.length*2.1,radius:1.35});
+ }
  function house(id,x,z,color,roof){const g=new THREE.Group();g.position.set(x,0,z);g.userData.district=id;scene.add(g);const wall=mat(color),rm=mat(roof);const body=box(g,0,.9,0,2.1,1.8,1.8,wall);body.userData.wall=true;const r=new THREE.Mesh(new THREE.ConeGeometry(1.55,.95,4),rm);r.rotation.y=Math.PI/4;r.position.y=2.22;r.castShadow=true;r.userData.roof=true;g.add(r);box(g,0,.48,.92,.48,.96,.08,wood);for(const sx of [-.62,.62]){box(g,sx,1.15,.925,.42,.48,.07,glass);box(g,sx,1.15,.97,.06,.53,.04,white);box(g,sx,1.15,.97,.46,.06,.04,white)}box(g,.62,2.25,-.3,.3,.85,.3,mat(0xc66c51));houses.push(g)}
  house("square",-3.2,-1.7,0xffa66c,0xe84d64);house("garden",2.8,-2.1,0x8db9ff,0x7655d8);house("harbor",.1,2.2,0xffd06b,0xe88a38);
   /* STAGE 5 — richer fairytale town landmarks */
@@ -215,6 +238,7 @@ body.menu3d #app .btm,body.menu3d #app .logo,body.menu3d #app .tag{pointer-event
   window.bukvogradRestoreDistrict=id=>{
    const g=houses.find(x=>x.userData.district===id);if(!g||g.userData.restored)return;
    g.userData.restored=true;
+   addTownPerson(id);
    g.traverse(o=>{if(o.isMesh){if(o.userData.wall)o.material.color.setHex(0xffe0a0);if(o.userData.roof)o.material.color.setHex(0x48b96a)}});
    const trim=mat(0xffd34e),bright=mat(0xfff0a0),green=mat(0x38a95c);
    const base=new THREE.Mesh(new THREE.TorusGeometry(1.18,.075,8,36),trim);base.rotation.x=Math.PI/2;base.position.y=.12;g.add(base);
@@ -233,7 +257,7 @@ body.menu3d #app .btm,body.menu3d #app .logo,body.menu3d #app .tag{pointer-event
    }
    g.scale.setScalar(1.04);setTimeout(()=>g.scale.setScalar(1),220);
  };
- let t=0;function frame(){requestAnimationFrame(frame);distance+=(zoomTarget-distance)*.18;placeCamera();t+=.006;clouds.forEach((c,i)=>{c.position.x+=.0012;if(c.position.x>9)c.position.x=-9;c.position.y=6+Math.sin(t+i)*.12});rotor.rotation.z-=.012;spray.position.y=1.34+Math.sin(t*2)*.05;water.scale.setScalar(1+Math.sin(t*1.5)*.012);renderer.render(scene,camera)}frame();
+ let t=0;function frame(){requestAnimationFrame(frame);distance+=(zoomTarget-distance)*.18;placeCamera();t+=.006;clouds.forEach((c,i)=>{c.position.x+=.0012;if(c.position.x>9)c.position.x=-9;c.position.y=6+Math.sin(t+i)*.12});townPeople.forEach((p,i)=>{const a=t*1.7+p.phase;const x=p.homeX+Math.cos(a)*p.radius,z=p.homeZ+Math.sin(a)*p.radius;p.group.position.set(x,.02,z);p.group.rotation.y=-a+Math.PI/2;p.legs[0].rotation.x=Math.sin(a*3)*.42;p.legs[1].rotation.x=-Math.sin(a*3)*.42;p.group.position.y=.025+Math.abs(Math.sin(a*3))*.035});rotor.rotation.z-=.012;spray.position.y=1.34+Math.sin(t*2)*.05;water.scale.setScalar(1+Math.sin(t*1.5)*.012);renderer.render(scene,camera)}frame();
 })();
 const tg=window.Telegram&&Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();}catch(e){}}
