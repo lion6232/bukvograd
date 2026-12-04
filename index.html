@@ -1528,8 +1528,8 @@ en:[["CAT","ACT"],["DOG","GOD"],["STUN","SUN","NUT","NUTS"],["STAR","RATS","ART"
 
 /* ===== СОХРАНЕНИЕ ===== */
 let S;try{S=JSON.parse(localStorage.getItem('bukvograd1'))}catch(e){}
-S=Object.assign({lang:null,langSet:false,coins:125,open:0,stars:{},sfx:true,music:true,notif:true,inv:{l:1,w:0,p:0},openE:0,starsE:{},mode:'n',daily:'',tutorialSeen:false},S||{});
-if(!S.inv)S.inv={l:1,w:0};if(S.inv.s===undefined)S.inv.s=3;
+S=Object.assign({lang:null,langSet:false,coins:125,open:0,stars:{},sfx:true,music:true,notif:true,inv:{l:1,w:0,p:0},openE:0,starsE:{},mode:'n',daily:'',tutorialSeen:false,tutorialSeenByLang:{}},S||{});
+if(!S.inv)S.inv={l:1,w:0};if(S.inv.s===undefined)S.inv.s=3;if(!S.tutorialSeenByLang||typeof S.tutorialSeenByLang!=='object')S.tutorialSeenByLang={};
 if(!S.lang){const c=((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||navigator.language||'ru').slice(0,2);S.lang=T[c]?c:'ru'}
 const PROGRESS_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/player-progress';
 let progressSyncTimer=0;
@@ -1941,7 +1941,7 @@ function start(i,daily){
   if(e){const al=ALPHA[S.lang].split('').filter(c=>!b.letters.includes(c));letters=shuf([...letters,al[Math.random()*al.length|0]])}
   G={i,daily:!!daily,e,words:b.words,cells:b.cells,rows:b.rows,cols:b.cols,letters,bonus:b.skipped,bf:[],used:0,t0:Date.now(),acc:0};
   go('game');
-  if(!S.tutorialSeen){M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/puzzle.png"> ${t('tutorialTitle')}</b></div><div style="font-size:18px;line-height:1.5;text-align:center;padding:8px 4px">${t('tutorialText')}</div><button class="btn g" data-a="tutorialDone">${t('tutorialOk')}</button></div>`);}
+  if(!S.tutorialSeenByLang[S.lang]){M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/puzzle.png"> ${t('tutorialTitle')}</b></div><div style="font-size:18px;line-height:1.5;text-align:center;padding:8px 4px">${t('tutorialText')}</div><button class="btn g" data-a="tutorialDone">${t('tutorialOk')}</button></div>`);}
 }
 V.game=()=>{
   const n=G.letters.length,R=92,C=130;
@@ -2067,7 +2067,7 @@ document.addEventListener('click',e=>{
   const a=el.dataset.a,d=el.dataset;
   switch(a){
     case 'play':go('levels');break;
-    case 'tutorialDone':S.tutorialSeen=true;save();closeM();break;
+    case 'tutorialDone':S.tutorialSeen=true;S.tutorialSeenByLang=S.tutorialSeenByLang||{};S.tutorialSeenByLang[S.lang]=true;save();closeM();break;
     case 'restoreDistrict':{const id=d.id;if(!districtOpen(id)){closeM();toast(t('locked'));break}if((S.townRestored||[]).includes(id)){closeM();break}if(S.coins<50){toast(t('poor'));break}S.coins-=50;S.townRestored=S.townRestored||[];S.townRestored.push(id);save();if(window.bukvogradRestoreDistrict)window.bukvogradRestoreDistrict(id);closeM();toast(S.lang==='uk'?'Район відновлено!':S.lang==='en'?'District restored!':'Район восстановлен!');break}
 
     case 'menu':closeM();go('menu');break;
