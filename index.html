@@ -135,7 +135,7 @@ html,body{background:#4b9de8!important;font-family:Inter,ui-rounded,"Trebuchet M
 .storybook-scene{position:relative;width:calc(100% + 34px);flex:1;min-height:245px;max-height:470px;margin:0 -17px;overflow:hidden;isolation:isolate}
 .storybook-art{position:absolute;inset:0;width:100%;height:100%;filter:saturate(1.06)}
 .mascot-wrap{position:absolute;left:3%;bottom:1%;width:48%;height:66%;display:flex;align-items:end;justify-content:center;filter:drop-shadow(0 12px 9px #224c5c44);animation:mascotFloat 3.5s ease-in-out infinite}
-.mascot{width:100%;height:100%;overflow:visible}
+.mascot{width:100%;height:100%;object-fit:contain;object-position:center bottom;overflow:visible;display:block;user-select:none;-webkit-user-drag:none}
 @keyframes mascotFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
 .scene-letter{position:absolute;display:grid;place-items:center;width:54px;height:58px;border-radius:15px;border:2px solid #fff;background:linear-gradient(145deg,#fff5d9,#ff9f83);box-shadow:0 5px 0 #bc6b54,0 10px 18px #24517a55;color:#1765c2;font-size:35px;font-weight:1000;text-shadow:0 1px #fff;animation:letterBob 3s ease-in-out infinite}
 .letter-a{left:53%;top:31%;transform:rotate(-9deg)}.letter-b{right:9%;top:47%;background:linear-gradient(145deg,#fff7b8,#ffcb45);color:#28a653;transform:rotate(11deg);animation-delay:-1.4s}
@@ -471,7 +471,7 @@ html,body{width:100%;height:100%;margin:0;background:#168de5!important}
  filter:drop-shadow(0 15px 12px #123d5d77)!important;
  animation:premiumCatFloat 3.6s ease-in-out infinite!important;
 }
-.scr.menu.premium-home .mascot{width:100%!important;height:100%!important;overflow:visible!important}
+.scr.menu.premium-home .mascot{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important;overflow:visible!important}
 @keyframes premiumCatFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
 .scr.menu.premium-home .scene-letter{
  display:grid!important;position:absolute!important;z-index:4!important;
@@ -1010,8 +1010,7 @@ V.menu=()=>`<div class="scr menu premium-home">
 <div class="storybook-scene" aria-hidden="true">
 <canvas id="hero3d" aria-hidden="true"></canvas>
 <img class="storybook-art" src="./assets/bukvograd-world.svg" alt="" draggable="false">
-<div class="mascot-wrap"><svg class="mascot" viewBox="0 0 180 210" role="img" aria-label="Orange cat adventurer">
-<ellipse cx="91" cy="197" rx="54" ry="9" fill="#285c8a" opacity=".2"/><path d="M43 112Q10 130 20 166Q27 185 49 166" fill="none" stroke="#ed8a27" stroke-width="17" stroke-linecap="round"/><path d="M116 126Q145 122 148 151L145 179Q136 187 124 177L116 150Z" fill="#6542b7" stroke="#42277f" stroke-width="4"/><path d="M48 109Q20 78 34 33L68 53Q88 39 112 52L143 27Q156 78 133 111" fill="#f6a43d" stroke="#bd641e" stroke-width="4" stroke-linejoin="round"/><path d="M44 55L51 31L68 57M119 55L140 35L137 69" fill="#ffcf83"/><ellipse cx="89" cy="91" rx="52" ry="48" fill="#ffb34f" stroke="#bd641e" stroke-width="4"/><ellipse cx="68" cy="88" rx="11" ry="15" fill="#fff"/><ellipse cx="111" cy="88" rx="11" ry="15" fill="#fff"/><ellipse cx="70" cy="91" rx="5" ry="9" fill="#2d8d68"/><ellipse cx="109" cy="91" rx="5" ry="9" fill="#2d8d68"/><path d="M84 105q7-8 14 0q-7 11-14 0" fill="#e96e75"/><path d="M90 115q-10 13-20 2m20-2q10 13 20 2" fill="none" stroke="#8d4c2a" stroke-width="3" stroke-linecap="round"/><path d="M63 69l12-5m30 0l12 5" stroke="#bd641e" stroke-width="4" stroke-linecap="round"/><path d="M55 129Q90 112 125 130L137 183Q90 201 43 183z" fill="#7a55d6" stroke="#56369e" stroke-width="4"/><path d="M52 137l-13 37m88-37l14 37" stroke="#ffcf83" stroke-width="8" stroke-linecap="round"/><path d="M83 145q7-9 14 0l-7 9z" fill="#ffd84f"/><path d="M131 117l21-35" stroke="#f6a43d" stroke-width="13" stroke-linecap="round"/><path d="M145 91Q140 85 144 79L151 66Q154 61 159 65L158 77L166 74Q173 73 171 81L165 99Q162 105 155 102L147 98Z" fill="#ffb34f" stroke="#bd641e" stroke-width="3" stroke-linejoin="round"/><path d="M35 183q-9 14-1 18h28q8-8-1-18m47 0q-9 14-1 18h28q8-8-1-18" fill="#fff0cf" stroke="#bd641e" stroke-width="3"/></svg></div>
+<div class="mascot-wrap"><img class="mascot" src="./assets/mascot-cat.webp" alt="Оранжевый кот-путешественник" draggable="false" fetchpriority="high"></div>
 <div class="scene-letter letter-a">Б</div><div class="scene-letter letter-b">В</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
 <div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span>▶</span> ${t('play')}</button><div class="menu-secondary"><button class="btn b" data-a="rating">🏆 ${t('rate')}</button><button class="btn b" data-a="shop">🛍 ${t('shop')}</button></div></div></div>`;
