@@ -241,6 +241,15 @@ body{background:radial-gradient(ellipse at 50% 0%,#b8eaff 0%,#58b8f1 48%,#2673c6
 }
 .scr:not(.menu) .bar,.scr:not(.menu) .panel,.scr:not(.menu) .daily,.scr:not(.menu) .mod{backdrop-filter:blur(12px) saturate(1.18)!important}
 
+
+/* Premium vector art direction: no primitive placeholder scene */
+.storybook-scene{background:linear-gradient(180deg,#7bd5ff 0%,#b8efff 54%,#69c987 100%)!important;border:1px solid #ffffffa8;border-radius:24px!important;box-shadow:0 16px 32px #164b6c35,inset 0 0 0 2px #ffffff35!important}
+.storybook-art{display:block!important;object-fit:cover;object-position:center center;filter:saturate(1.08) contrast(1.025)!important}
+.storybook-scene:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#ffffff12 0%,transparent 48%,#154d3b17 100%)}
+.mascot-wrap{z-index:1;filter:drop-shadow(0 13px 9px #174b4f66)!important}
+.scene-letter,.scene-spark{z-index:2}
+.scr:not(.menu){background-image:linear-gradient(180deg,#d9f2ff 0%,#eaf7ff 55%,#fff1dc 100%)!important;background-attachment:fixed!important}
+
 </style>
 </head>
 <body>
@@ -503,17 +512,7 @@ function render(){document.body.classList.toggle("menu3d",cur==="menu");$('#app'
 V.menu=()=>`<div class="scr menu">
 <div class="menu-brand"><div class="brand-mark">Б</div><div><h1 class="logo">${t('title')}</h1><p class="tag">${t('tag')}</p></div><button class="ib settings-short" data-a="settings" aria-label="Settings">⚙</button></div>
 <div class="storybook-scene" aria-hidden="true">
-<svg class="storybook-art" viewBox="0 0 420 360" preserveAspectRatio="xMidYMid slice">
-<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#37a8f5"/><stop offset=".72" stop-color="#b8eaff"/><stop offset="1" stop-color="#f6e7c0"/></linearGradient><linearGradient id="road" x2="0" y2="1"><stop stop-color="#f8dca6"/><stop offset="1" stop-color="#d9a96e"/></linearGradient></defs>
-<rect width="420" height="360" fill="url(#sky)"/>
-<g fill="#fff" opacity=".92"><path d="M24 68c-20 0-19-25 0-27 7-22 38-20 43 2 23-3 28 27 5 27z"/><path d="M310 52c-17 0-18-22 0-24 7-18 32-17 36 2 20-2 23 22 4 22z"/></g>
-<g opacity=".98"><path d="M0 218V135l35-27 35 27v83z" fill="#f3a66d"/><path d="M26 137l9-39 10 39z" fill="#e76d76"/><path d="M72 221V105l44-35 44 35v116z" fill="#e78bb0"/><path d="M105 105l11-48 12 48z" fill="#8c6dd3"/><path d="M270 220V112l42-32 42 32v108z" fill="#f0a16f"/><path d="M300 112l12-48 12 48z" fill="#db6e80"/><path d="M340 219V143l34-27 34 27v76z" fill="#9c91db"/><path d="M362 143l12-42 12 42z" fill="#e77c93"/></g>
-<g fill="#fff1c7"><path d="M15 151h13v17H15zm30 0h13v17H45zm39-28h14v18H84zm30 0h14v18h-14zm30 0h14v18h-14zm145 14h14v18h-14zm30 0h14v18h-14zm30 0h14v18h-14zm37 15h13v17h-13z"/></g>
-<path d="M0 230Q90 190 170 231T420 224V360H0z" fill="#7bcf78"/><path d="M0 279Q120 240 210 276T420 260V360H0z" fill="#55b96c"/>
-<path d="M164 360Q190 290 190 252Q190 226 210 215Q232 236 226 262Q220 307 258 360z" fill="url(#road)"/>
-<g fill="#348d59"><circle cx="30" cy="225" r="32"/><circle cx="55" cy="207" r="29"/><circle cx="382" cy="223" r="38"/><circle cx="354" cy="203" r="31"/></g><g fill="#75d66b"><circle cx="26" cy="210" r="23"/><circle cx="56" cy="195" r="24"/><circle cx="380" cy="205" r="28"/><circle cx="351" cy="189" r="22"/></g>
-<g fill="#fff"><circle cx="22" cy="330" r="4"/><circle cx="43" cy="345" r="3"/><circle cx="378" cy="330" r="4"/><circle cx="398" cy="350" r="3"/></g>
-</svg>
+<img class="storybook-art" src="./assets/bukvograd-world.svg" alt="" draggable="false">
 <div class="mascot-wrap"><svg class="mascot" viewBox="0 0 180 210" role="img" aria-label="Orange cat adventurer">
 <ellipse cx="91" cy="197" rx="54" ry="9" fill="#285c8a" opacity=".2"/><path d="M43 112Q10 130 20 166Q27 185 49 166" fill="none" stroke="#ed8a27" stroke-width="17" stroke-linecap="round"/><path d="M48 109Q20 78 34 33L68 53Q88 39 112 52L143 27Q156 78 133 111" fill="#f6a43d" stroke="#bd641e" stroke-width="4" stroke-linejoin="round"/><path d="M44 55L51 31L68 57M119 55L140 35L137 69" fill="#ffcf83"/><ellipse cx="89" cy="91" rx="52" ry="48" fill="#ffb34f" stroke="#bd641e" stroke-width="4"/><ellipse cx="68" cy="88" rx="11" ry="15" fill="#fff"/><ellipse cx="111" cy="88" rx="11" ry="15" fill="#fff"/><ellipse cx="70" cy="91" rx="5" ry="9" fill="#2d8d68"/><ellipse cx="109" cy="91" rx="5" ry="9" fill="#2d8d68"/><path d="M84 105q7-8 14 0q-7 11-14 0" fill="#e96e75"/><path d="M90 115q-10 13-20 2m20-2q10 13 20 2" fill="none" stroke="#8d4c2a" stroke-width="3" stroke-linecap="round"/><path d="M63 69l12-5m30 0l12 5" stroke="#bd641e" stroke-width="4" stroke-linecap="round"/><path d="M55 129Q90 112 125 130L137 183Q90 201 43 183z" fill="#7a55d6" stroke="#56369e" stroke-width="4"/><path d="M52 137l-13 37m88-37l14 37" stroke="#ffcf83" stroke-width="8" stroke-linecap="round"/><path d="M83 145q7-9 14 0l-7 9z" fill="#ffd84f"/><path d="M131 117l21-35" stroke="#f6a43d" stroke-width="13" stroke-linecap="round"/><circle cx="153" cy="79" r="9" fill="#ffb34f" stroke="#bd641e" stroke-width="3"/><path d="M35 183q-9 14-1 18h28q8-8-1-18m47 0q-9 14-1 18h28q8-8-1-18" fill="#fff0cf" stroke="#bd641e" stroke-width="3"/></svg></div>
 <div class="scene-letter letter-a">Б</div><div class="scene-letter letter-b">В</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
