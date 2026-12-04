@@ -330,6 +330,62 @@ html,body{background:#143d68!important}
  }
 }
 
+
+/* BRAND REVISION — single premium dimensional wordmark, no letter badge */
+.scr.menu .menu-brand{
+ width:100%!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:10px!important;
+ padding:clamp(10px,2.2vh,20px) 2px 0!important;
+}
+.scr.menu .brand-mark{display:none!important}
+.scr.menu .brand-copy{min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.scr.menu .logo{
+ display:block!important;margin:0!important;padding:0 3px 10px 0!important;
+ width:max-content;max-width:100%;
+ font-family:'Baloo 2','Arial Rounded MT Bold',system-ui,sans-serif!important;
+ font-size:clamp(42px,11.4vw,66px)!important;
+ font-weight:1000!important;line-height:1.04!important;
+ letter-spacing:-1.6px!important;
+ color:#ffd34d!important;-webkit-text-fill-color:#ffd34d!important;
+ -webkit-text-stroke:2.2px #9a461c!important;paint-order:stroke fill!important;
+ text-shadow:
+  0 -1px 0 #fff4b2,
+  0 2px 0 #ffef9a,
+  0 4px 0 #e9a12d,
+  0 6px 0 #c66b20,
+  0 8px 0 #8e421e,
+  0 11px 0 #67351f,
+  0 14px 18px #123b6370!important;
+ filter:drop-shadow(0 2px 2px #fff5)!important;
+}
+@supports (background-clip:text){
+ .scr.menu .logo{
+  background:linear-gradient(180deg,#fff9b5 0%,#ffe66b 24%,#ffc83f 58%,#f28b25 88%,#d96b20 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+ }
+}
+.scr.menu .tag{
+ margin:0!important;padding:0 2px!important;text-align:left!important;
+ color:#f5fbff!important;font-size:clamp(15px,4.1vw,20px)!important;
+ font-weight:850!important;letter-spacing:.15px!important;line-height:1.25!important;
+ text-shadow:0 2px 0 #174d83,0 4px 10px #123c6a80!important;
+}
+.scr.menu .settings-short{flex:none!important;align-self:flex-start!important;margin-top:4px}
+.lang-logo{
+ font-family:'Baloo 2','Arial Rounded MT Bold',system-ui,sans-serif!important;
+ font-weight:1000!important;color:#ffd34d!important;
+ -webkit-text-stroke:2.2px #9a461c!important;
+ text-shadow:0 2px #ffef9a,0 4px #e9a12d,0 7px #8e421e,0 10px 14px #123b6370!important;
+}
+@supports (background-clip:text){
+ .lang-logo{background:linear-gradient(180deg,#fff9b5,#ffe66b 25%,#ffc83f 60%,#f28b25)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+}
+@media(max-width:380px){
+ .scr.menu .logo{font-size:clamp(38px,10.8vw,48px)!important;letter-spacing:-1.9px!important}
+ .scr.menu .menu-brand{gap:6px!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -484,9 +540,9 @@ const FLAG={ru:'🇷🇺',en:'🇬🇧',uk:'🇺🇦'},NAME={ru:'Русский'
 
 /* ===== ТЕКСТЫ ===== */
 const T={
-ru:{title:'Буквоград',tag:'Собирай слова.<br>Прокачивай мозг!',play:'Играть',tg:'Войти через Telegram',pick:'Выбор уровня',normal:'Обычный',erud:'Эрудит',daily:'Ежедневный уровень',lvl:'Уровень',done:'Уровень пройден!',wordFound:'Слово найдено!',progress:'Найдено',time:'Время',words:'Слова',next:'Следующий',shop:'Магазин подсказок',bl:'Показать букву',bw:'Открыть слово',bp:'Перемешать буквы',buy:'Купить',back:'Назад',rate:'Рейтинг чата',your:'Твой результат',place:'место',chats:'К чатам',set:'Настройки',lang:'Язык:',sfx:'Звуковые эффекты',mus:'Музыка',ntf:'Уведомления',about:'О игре',sup:'Поддержка',chl:'Выберите язык',ok:'OK',poor:'Не хватает монет',found:'Уже найдено',soon:'Скоро',pause:'Пауза',cont:'Продолжить',tolv:'К уровням',noHint:'В режиме «Эрудит» подсказок нет',dailyDone:'Сегодня уже пройден',bonus:'бонус-слово',reset:'Сбросить прогресс',resetOk:'Нажми ещё раз',hi:'Привет',bought:'Куплено!',aboutT:'Буквоград v0.1',supT:'Поддержка появится позже',locked:'Сначала пройди предыдущий',tutorialTitle:'Как играть',tutorialText:'Проводи пальцем по буквам, чтобы составлять слова. Найденные слова откроют клетки на поле.',tutorialOk:'Понятно'},
-uk:{title:'Буквоград',tag:'Збирай слова.<br>Прокачуй мозок!',play:'Грати',tg:'Увійти через Telegram',pick:'Вибір рівня',normal:'Звичайний',erud:'Ерудит',daily:'Щоденний рівень',lvl:'Рівень',done:'Рівень пройдено!',wordFound:'Слово знайдено!',progress:'Знайдено',time:'Час',words:'Слова',next:'Наступний',shop:'Магазин підказок',bl:'Показати літеру',bw:'Відкрити слово',bp:'Перемішати літери',buy:'Купити',back:'Назад',rate:'Рейтинг чату',your:'Твій результат',place:'місце',chats:'До чатів',set:'Налаштування',lang:'Мова:',sfx:'Звукові ефекти',mus:'Музика',ntf:'Сповіщення',about:'Про гру',sup:'Підтримка',chl:'Оберіть мову',ok:'OK',poor:'Не вистачає монет',found:'Вже знайдено',soon:'Скоро',pause:'Пауза',cont:'Продовжити',tolv:'До рівнів',noHint:'У режимі «Ерудит» підказок немає',dailyDone:'Сьогодні вже пройдено',bonus:'бонус-слово',reset:'Скинути прогрес',resetOk:'Натисни ще раз',hi:'Привіт',bought:'Куплено!',aboutT:'Буквоград v0.1',supT:'Підтримка з’явиться пізніше',locked:'Спочатку пройди попередній',tutorialTitle:'Як грати',tutorialText:'Проведи пальцем по літерах, щоб складати слова. Знайдені слова відкриють клітинки на полі.',tutorialOk:'Зрозуміло'},
-en:{title:'Bukvograd',tag:'Collect words.<br>Train your brain!',play:'Play',tg:'Sign in with Telegram',pick:'Select level',normal:'Normal',erud:'Genius',daily:'Daily level',lvl:'Level',done:'Level complete!',wordFound:'Word found!',progress:'Found',time:'Time',words:'Words',next:'Next',shop:'Hint shop',bl:'Show a letter',bw:'Reveal a word',bp:'Shuffle letters',buy:'Buy',back:'Back',rate:'Chat ranking',your:'Your result',place:'place',chats:'To chats',set:'Settings',lang:'Language:',sfx:'Sound effects',mus:'Music',ntf:'Notifications',about:'About',sup:'Support',chl:'Choose language',ok:'OK',poor:'Not enough coins',found:'Already found',soon:'Coming soon',pause:'Paused',cont:'Resume',tolv:'To levels',noHint:'No hints in Genius mode',dailyDone:'Already done today',bonus:'bonus word',reset:'Reset progress',resetOk:'Tap again to confirm',hi:'Hi',bought:'Purchased!',aboutT:'Bukvograd v0.1',supT:'Support is coming later',locked:'Beat the previous level first',tutorialTitle:'How to play',tutorialText:'Drag your finger across the letters to make words. Found words will reveal tiles on the board.',tutorialOk:'Got it'}
+ru:{title:'Буквоград',tag:'Собирай слова. Открывай свой мир!',play:'Играть',tg:'Войти через Telegram',pick:'Выбор уровня',normal:'Обычный',erud:'Эрудит',daily:'Ежедневный уровень',lvl:'Уровень',done:'Уровень пройден!',wordFound:'Слово найдено!',progress:'Найдено',time:'Время',words:'Слова',next:'Следующий',shop:'Магазин подсказок',bl:'Показать букву',bw:'Открыть слово',bp:'Перемешать буквы',buy:'Купить',back:'Назад',rate:'Рейтинг чата',your:'Твой результат',place:'место',chats:'К чатам',set:'Настройки',lang:'Язык:',sfx:'Звуковые эффекты',mus:'Музыка',ntf:'Уведомления',about:'О игре',sup:'Поддержка',chl:'Выберите язык',ok:'OK',poor:'Не хватает монет',found:'Уже найдено',soon:'Скоро',pause:'Пауза',cont:'Продолжить',tolv:'К уровням',noHint:'В режиме «Эрудит» подсказок нет',dailyDone:'Сегодня уже пройден',bonus:'бонус-слово',reset:'Сбросить прогресс',resetOk:'Нажми ещё раз',hi:'Привет',bought:'Куплено!',aboutT:'Буквоград v0.1',supT:'Поддержка появится позже',locked:'Сначала пройди предыдущий',tutorialTitle:'Как играть',tutorialText:'Проводи пальцем по буквам, чтобы составлять слова. Найденные слова откроют клетки на поле.',tutorialOk:'Понятно'},
+uk:{title:'Буквоград',tag:'Складай слова. Відкривай свій світ!',play:'Грати',tg:'Увійти через Telegram',pick:'Вибір рівня',normal:'Звичайний',erud:'Ерудит',daily:'Щоденний рівень',lvl:'Рівень',done:'Рівень пройдено!',wordFound:'Слово знайдено!',progress:'Знайдено',time:'Час',words:'Слова',next:'Наступний',shop:'Магазин підказок',bl:'Показати літеру',bw:'Відкрити слово',bp:'Перемішати літери',buy:'Купити',back:'Назад',rate:'Рейтинг чату',your:'Твій результат',place:'місце',chats:'До чатів',set:'Налаштування',lang:'Мова:',sfx:'Звукові ефекти',mus:'Музика',ntf:'Сповіщення',about:'Про гру',sup:'Підтримка',chl:'Оберіть мову',ok:'OK',poor:'Не вистачає монет',found:'Вже знайдено',soon:'Скоро',pause:'Пауза',cont:'Продовжити',tolv:'До рівнів',noHint:'У режимі «Ерудит» підказок немає',dailyDone:'Сьогодні вже пройдено',bonus:'бонус-слово',reset:'Скинути прогрес',resetOk:'Натисни ще раз',hi:'Привіт',bought:'Куплено!',aboutT:'Буквоград v0.1',supT:'Підтримка з’явиться пізніше',locked:'Спочатку пройди попередній',tutorialTitle:'Як грати',tutorialText:'Проведи пальцем по літерах, щоб складати слова. Знайдені слова відкриють клітинки на полі.',tutorialOk:'Зрозуміло'},
+en:{title:'Bukvograd',tag:'Build words. Discover your world!',play:'Play',tg:'Sign in with Telegram',pick:'Select level',normal:'Normal',erud:'Genius',daily:'Daily level',lvl:'Level',done:'Level complete!',wordFound:'Word found!',progress:'Found',time:'Time',words:'Words',next:'Next',shop:'Hint shop',bl:'Show a letter',bw:'Reveal a word',bp:'Shuffle letters',buy:'Buy',back:'Back',rate:'Chat ranking',your:'Your result',place:'place',chats:'To chats',set:'Settings',lang:'Language:',sfx:'Sound effects',mus:'Music',ntf:'Notifications',about:'About',sup:'Support',chl:'Choose language',ok:'OK',poor:'Not enough coins',found:'Already found',soon:'Coming soon',pause:'Paused',cont:'Resume',tolv:'To levels',noHint:'No hints in Genius mode',dailyDone:'Already done today',bonus:'bonus word',reset:'Reset progress',resetOk:'Tap again to confirm',hi:'Hi',bought:'Purchased!',aboutT:'Bukvograd v0.1',supT:'Support is coming later',locked:'Beat the previous level first',tutorialTitle:'How to play',tutorialText:'Drag your finger across the letters to make words. Found words will reveal tiles on the board.',tutorialOk:'Got it'}
 };
 
 /* ===== УРОВНИ (слова; буквы для колеса считаются автоматически) ===== */
@@ -820,7 +876,7 @@ function go(n){cur=n;render()}
 function render(){document.body.classList.toggle("menu3d",cur==="menu");document.body.dataset.screen=cur;$('#app').innerHTML=V[cur]();A[cur]&&A[cur]();applyBukvogradBackgrounds();if(cur==="menu"&&window.__bukvogradHero3D)window.__bukvogradHero3D.dispose();}
 
 V.menu=()=>`<div class="scr menu">
-<div class="menu-brand"><div class="brand-mark">Б</div><div><h1 class="logo">${t('title')}</h1><p class="tag">${t('tag')}</p></div><button class="ib settings-short" data-a="settings" aria-label="Settings">⚙</button></div>
+<div class="menu-brand"><div class="brand-copy"><h1 class="logo">${t('title')}</h1><p class="tag">${t('tag')}</p></div><button class="ib settings-short" data-a="settings" aria-label="Settings">⚙</button></div>
 <div class="storybook-scene" aria-hidden="true">
 <canvas id="hero3d" aria-hidden="true"></canvas>
 <img class="storybook-art" src="./assets/bukvograd-world.svg" alt="" draggable="false">
