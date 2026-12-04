@@ -1251,7 +1251,7 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 
 
 /* Bukvograd icon pack */
-.game-icon{display:inline-block;width:1.45em;height:1.45em;object-fit:contain;vertical-align:middle;flex:none;pointer-events:none;user-select:none;-webkit-user-drag:none}.ib .game-icon{width:30px;height:30px}.coin .game-icon{width:28px;height:28px}.daily>.game-icon{width:34px;height:34px}.tile.lock .game-icon{width:30px;height:30px}.chest .game-icon{width:100px;height:100px}.stars{display:flex;justify-content:center;gap:4px} .lang-choice .flag .game-icon{width:34px;height:34px}.lang-mascot .game-icon{width:76px;height:76px}
+.game-icon{display:inline-block;width:1.45em;height:1.45em;object-fit:contain;vertical-align:middle;flex:none;pointer-events:none;user-select:none;-webkit-user-drag:none}.ib .game-icon{width:30px;height:30px}.coin .game-icon{width:28px;height:28px}.daily>.game-icon{width:34px;height:34px}.tile.lock .game-icon{width:30px;height:30px}.chest .game-icon{width:100px;height:100px}.stars,.game-stars{display:flex;justify-content:center;align-items:center;gap:4px}.daily em .game-icon{width:22px;height:22px}.x .game-icon{width:22px;height:22px} .lang-choice .flag .game-icon{width:34px;height:34px}.lang-mascot .game-icon{width:76px;height:76px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -1454,7 +1454,7 @@ window.bukvogradTownSelect=id=>{
   desc=S.lang==='uk'?'Витрать 50 монет, щоб повернути району красу.':S.lang==='en'?'Spend 50 coins to bring this district back to life.':'Потрать 50 монет, чтобы вернуть району красоту.';
  }
  const action=locked?(S.lang==='uk'?'🔒 Закрито':S.lang==='en'?'🔒 Locked':'🔒 Закрыто'):(restored?(S.lang==='uk'?'Чудово!':S.lang==='en'?'Wonderful!':'Отлично!'):(S.lang==='uk'?'Відновити · 50 🪙':S.lang==='en'?'Restore · 50 🪙':'Восстановить · 50 🪙'));
- M('<div class="mod"><div class="mh"><b>🏡 '+title+'</b><button class="x" data-a="close">✕</button></div><div style="text-align:center;font-size:22px;font-weight:900">'+name+'</div><div style="text-align:center;line-height:1.5">'+desc+'</div><div style="text-align:center;font-size:18px">🪙 '+S.coins+'</div><button class="btn g" data-a="restoreDistrict" data-id="'+id+'" '+(restored||locked?'disabled':'')+'>'+action+'</button></div>');
+ M('<div class="mod"><div class="mh"><b>🏡 '+title+'</b><button class="x" data-a="close"><img class="game-icon" src="assets/icons/close.png"></button></div><div style="text-align:center;font-size:22px;font-weight:900">'+name+'</div><div style="text-align:center;line-height:1.5">'+desc+'</div><div style="text-align:center;font-size:18px">🪙 '+S.coins+'</div><button class="btn g" data-a="restoreDistrict" data-id="'+id+'" '+(restored||locked?'disabled':'')+'>'+action+'</button></div>');
 };
 
 
@@ -1800,7 +1800,7 @@ V.levels=()=>{
     if(i<n&&i<=OP()){const s=ST()[i]||0;h+=`<button class="tile${i===OP()?' cur':''}" data-a="start" data-i="${i}">${i+1}<small>${Array.from({length:3},(_,k)=>'<img class="game-icon" src="assets/icons/star.png" style="width:13px;opacity:'+(k<s?'1':'.28')+'">').join('')}</small></button>`}
     else h+=`<div class="tile lock" data-a="locked"><img class="game-icon" src="assets/icons/lock.png"></div>`;
   }
-  return h+`</div><button class="daily" data-a="daily"><img class="game-icon" src="assets/icons/calendar.png"><span><b>${t('daily')}</b><small id="dt"></small></span><em>▶</em></button></div>`;
+  return h+`</div><button class="daily" data-a="daily"><img class="game-icon" src="assets/icons/calendar.png"><span><b>${t('daily')}</b><small id="dt"></small></span><em><img class="game-icon" src="assets/icons/play.png"></em></button></div>`;
 };
 A.levels=()=>tick();
 function tick(){const e=$('#dt');if(!e)return;const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.floor((m-d)/1000);e.innerHTML='<img class="game-icon" src="assets/icons/timer.png"> '+pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)}
@@ -1815,7 +1815,7 @@ function start(i,daily){
 }
 V.game=()=>{
   const n=G.letters.length,R=92,C=130;
-  const gs=G.e?'':(G.used===0?3:G.used<=1?2:1),gst=gs?`<span style="color:#ffb300;font-size:14px;margin-left:6px">${'★'.repeat(gs)}<span style="color:#9bb">${'★'.repeat(3-gs)}</span></span>`:'';
+  const gs=G.e?'':(G.used===0?3:G.used<=1?2:1),gst=gs?`<span class="game-stars">${Array.from({length:3},(_,i)=>'<img class="game-icon" src="assets/icons/star.png" style="width:15px;opacity:'+(i<gs?'1':'.25')+'">').join('')}</span>`:'';
   const lt=G.letters.map((ch,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return`<div class="lt" style="left:${C+R*Math.cos(a)-25}px;top:${C+R*Math.sin(a)-25}px">${ch}</div>`}).join('');
   return `<div class="scr"><div class="hud"><button class="ib" data-a="pause"><img class="game-icon" src="assets/icons/pause.png"></button>
   <div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b id="cn">${S.coins}</b><button class="plus" data-a="shop">+</button></div>
@@ -1896,9 +1896,9 @@ V.rating=()=>{
   const ts=[...Object.values(S.stars),...Object.values(S.starsE)].reduce((a,b)=>a+b,0),me=ts*150+S.coins;
   const all=[...names,[tu?tu.first_name:'Ты','🙂',me]].sort((a,b)=>b[2]-a[2]);
   const place=all.findIndex(x=>x[1]==='🙂')+1;
-  return`<div class="scr"><div class="bar"><button class="ib" data-a="menu">✈️</button><b>${t('rate')} <span class="demo">DEMO</span></b><span style="width:46px"></span></div>
+  return`<div class="scr"><div class="bar"><button class="ib" data-a="menu"><img class="game-icon" src="assets/icons/back.png"></button><b>${t('rate')} <span class="demo">DEMO</span></b><span style="width:46px"></span></div>
   <div class="panel">${all.slice(0,5).map((x,i)=>`<div class="row${i===0?' first':''}"><b>${i+1}</b>${x[1]}<span>${x[0]}</span>${x[2]}</div>`).join('')}
-  <div class="row me"><b>${place}</b>🙂<span>${t('your')}:<br>${place} ${t('place')}</span>${me}</div></div>
+  <div class="row me"><b>${place}</b><img class="game-icon" src="assets/icons/avatar_hoodie.png"><span>${t('your')}:<br>${place} ${t('place')}</span>${me}</div></div>
   <button class="btn b" data-a="menu">${t('chats')}</button></div>`;
 };
 
@@ -1907,7 +1907,7 @@ const M=h=>{const m=$('#modal');m.innerHTML=h;m.classList.add('on')};
 const closeM=()=>$('#modal').classList.remove('on');
 function settingsM(){
   const tog=(k,l)=>`<div class="set"><span>${l}</span><i class="sw ${S[k]?'on':''}" data-a="tog" data-k="${k}"></i></div>`;
-  M(`<div class="mod"><div class="mh"><span style="width:36px"></span><b>${t('set')}</b><button class="x" data-a="close">✕</button></div>
+  M(`<div class="mod"><div class="mh"><span style="width:36px"></span><b>${t('set')}</b><button class="x" data-a="close"><img class="game-icon" src="assets/icons/close.png"></button></div>
   <div class="set"><span>${t('lang')}</span><span>${['uk','ru','en'].map(l=>`<button class="fl ${S.lang===l?'on':''}" data-a="setlang" data-l="${l}">${FLAG[l]}</button>`).join('')}</span></div>
   ${tog('sfx',t('sfx'))}${tog('music',t('mus'))}${tog('notif',t('ntf')+' <span class="demo">DEMO</span>')}
   <div class="two"><button class="btn b" data-a="about">${t('about')}</button><button class="btn b" data-a="support">${t('sup')}</button></div>
