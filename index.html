@@ -510,6 +510,9 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 }
 @media(prefers-reduced-motion:reduce){.scr.menu.premium-home .mascot-wrap{animation:none!important}}
 
+
+/* USER-SUPPLIED BACKGROUND PACK: all eight PNGs */
+#language-screen{background-image:linear-gradient(180deg,#12395a20,#173c282b),var(--bv-screen-bg,linear-gradient(180deg,#62d2fa,#c5f3ff 58%,#86d889))!important;background-position:center!important;background-size:cover!important;}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -964,32 +967,35 @@ function initBukvogradHero3D(){
 /* ===== USER-SUPPLIED PREMIUM BACKGROUNDS ===== */
 const BUKVOGRAD_BACKGROUNDS={};
 const BUKVOGRAD_BG_FILES={
- menu:"01-town-main.webp",win:"02-level-complete.webp",levels:"03-town-square.webp",
- rating:"04-lamp-bench.webp",game:"05-stone-bridge.webp",shop:"06-market-street.webp",
- path:"07-signpost-path.webp"
+ menu:"bg_01.png",levels:"bg_02.png",game:"bg_03.png",win:"bg_04.png",
+ rating:"bg_05.png",shop:"bg_06.png",daily:"bg_07.png",language:"bg_08.png"
 };
 function applyBukvogradBackgrounds(){
  const screen=document.querySelector("#app .scr");
- if(!screen)return;
  let key=cur;
- if(cur==="game"&&G&&Number.isFinite(G.i))key=(G.i%2===0)?"game":"path";
+ if(cur==="game"&&G&&G.daily)key="daily";
+ if(cur==="game"&&G&&!G.daily&&Number.isFinite(G.i))key=(G.i%2===0)?"game":"daily";
  const bg=BUKVOGRAD_BACKGROUNDS[key]||BUKVOGRAD_BACKGROUNDS.levels;
- if(bg)screen.style.setProperty("--bv-screen-bg","url('"+bg+"')");
+ if(bg&&screen)screen.style.setProperty("--bv-screen-bg","url('"+bg+"')");
+ const language=document.querySelector("#language-screen");
+ if(language&&BUKVOGRAD_BACKGROUNDS.language)language.style.setProperty("--bv-screen-bg","url('"+BUKVOGRAD_BACKGROUNDS.language+"')");
 }
 async function loadBukvogradBackgrounds(){
  try{
-  if(!window.JSZip)return;
-  const response=await fetch("./bukvograd-backgrounds.zip?v=1",{cache:"force-cache"});
-  if(!response.ok)throw new Error("background archive not uploaded");
+  if(!window.JSZip)throw new Error("JSZip library unavailable");
+  const response=await fetch("./tg_game_backgrounds.zip?v=2",{cache:"no-cache"});
+  if(!response.ok)throw new Error("tg_game_backgrounds.zip not found");
   const zip=await JSZip.loadAsync(await response.blob());
+  const missing=[];
   for(const [key,name] of Object.entries(BUKVOGRAD_BG_FILES)){
-   const file=zip.file("backgrounds/"+name);
-   if(!file)continue;
+   const file=zip.file(name);
+   if(!file){missing.push(name);continue}
    const blob=await file.async("blob");
    BUKVOGRAD_BACKGROUNDS[key]=URL.createObjectURL(blob);
   }
+  if(missing.length)console.warn("Missing game backgrounds:",missing);
   applyBukvogradBackgrounds();
- }catch(error){console.info("Bukvograd art pack is not installed yet; using built-in fallback.",error);}
+ }catch(error){console.warn("Bukvograd background pack could not be loaded.",error);}
 }
 loadBukvogradBackgrounds();
 
