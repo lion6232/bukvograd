@@ -1187,6 +1187,56 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
   pointer-events:auto!important;
 }
 
+
+/* FINAL HOME SCREEN POSITIONING — preserve existing colors and controls */
+#app .scr.menu.premium-home .letter-a{
+  left:32%!important;
+  right:auto!important;
+  top:43%!important;
+}
+#app .scr.menu.premium-home .letter-b{
+  left:52%!important;
+  right:auto!important;
+  top:54%!important;
+}
+/* Sparkles: larger, white with warm yellow glow, anchored to tile corners */
+#app .scr.menu.premium-home .scene-spark{
+  display:block!important;
+  color:#fff!important;
+  font-size:clamp(30px,8vw,44px)!important;
+  text-shadow:0 0 6px #ffe066!important;
+  animation:sparkTwinkle 1.5s ease-in-out infinite!important;
+}
+#app .scr.menu.premium-home .sp-a{
+  left:calc(32% + clamp(62px,16vw,82px) - 17px)!important;
+  right:auto!important;
+  top:calc(43% - 17px)!important;
+}
+#app .scr.menu.premium-home .sp-b{
+  left:calc(52% + clamp(62px,16vw,82px) - 17px)!important;
+  right:auto!important;
+  top:calc(54% - 17px)!important;
+  animation-delay:-.75s!important;
+}
+@keyframes sparkTwinkle{
+  0%,100%{transform:scale(.8);opacity:.6}
+  50%{transform:scale(1.2);opacity:1}
+}
+/* Raise mascot 20px; strengthen white rim and ground contact shadow */
+#app .scr.menu.premium-home .mascot-wrap{
+  bottom:calc(5vh + 168px + env(safe-area-inset-bottom))!important;
+}
+#app .scr.menu.premium-home .mascot-wrap::before{
+  left:20%!important;
+  width:60%!important;
+  height:20px!important;
+  background:radial-gradient(ellipse,rgba(0,0,0,.45),transparent 70%)!important;
+  filter:blur(5px)!important;
+}
+#app .scr.menu.premium-home .mascot-art{
+  filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 5px 6px rgba(0,0,0,.35))!important;
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
