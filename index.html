@@ -58,9 +58,9 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
 .reward{font-size:40px;font-weight:800;color:#ff9a00;text-shadow:0 2px 0 #fff}.chest{font-size:90px;filter:drop-shadow(0 6px 4px #0003)}
 .panel{width:100%;background:#fffe;border-radius:22px;padding:8px;display:flex;flex-direction:column;gap:8px}
 .item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:#fff;color:#18407f;font-size:19px;font-weight:700}
-.item .ic{font-size:36px}.item span{flex:1}.item .btn{padding:8px 14px;font-size:17px}
+.item .ic{font-size:36px}.item .ic .game-icon{width:42px;height:42px}.item span{flex:1}.item .btn{padding:8px 14px;font-size:17px}
 .row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:#fff;color:#18407f;font-weight:700;font-size:18px}
-.row.me,.row.first{background:linear-gradient(#ffd54a,#f0a010)}.row b{width:22px}.row span{flex:1}
+.row.me,.row.first{background:linear-gradient(#ffd54a,#f0a010)}.row b{width:22px}.row span{flex:1}.row .game-icon{width:36px;height:36px}
 .demo{display:inline-block;background:#e84a4a;color:#fff;font-size:11px;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 #modal{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:#0007;padding:20px}#modal.on{display:flex}
 .mod{width:100%;background:linear-gradient(#fff,#e6efff);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px;color:#18407f;box-shadow:0 10px 30px #0006}
@@ -1251,7 +1251,7 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 
 
 /* Bukvograd icon pack */
-.game-icon{display:inline-block;width:1.45em;height:1.45em;object-fit:contain;vertical-align:middle;flex:none;pointer-events:none;user-select:none;-webkit-user-drag:none}.ib .game-icon{width:30px;height:30px}.coin .game-icon{width:28px;height:28px}.daily>.game-icon{width:34px;height:34px}.tile.lock .game-icon{width:30px;height:30px}.chest .game-icon{width:100px;height:100px}.stars{display:flex;justify-content:center;gap:4px}.lang-choice .flag .game-icon{width:34px;height:34px}
+.game-icon{display:inline-block;width:1.45em;height:1.45em;object-fit:contain;vertical-align:middle;flex:none;pointer-events:none;user-select:none;-webkit-user-drag:none}.ib .game-icon{width:30px;height:30px}.coin .game-icon{width:28px;height:28px}.daily>.game-icon{width:34px;height:34px}.tile.lock .game-icon{width:30px;height:30px}.chest .game-icon{width:100px;height:100px}.stars{display:flex;justify-content:center;gap:4px} .lang-choice .flag .game-icon{width:34px;height:34px}.lang-mascot .game-icon{width:76px;height:76px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -1797,7 +1797,7 @@ V.levels=()=>{
   <div class="hud"><div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b>${S.coins}</b><button class="plus" data-a="shop">+</button></div><button class="btn b" style="padding:8px 16px;font-size:16px" data-a="shop"><img class="game-icon" src="assets/icons/shop.png"> ${t('shop')}</button></div>
   <div class="tabs"><button class="tab ${E()?'':'on'}" data-a="mode" data-m="n">${t('normal')}</button><button class="tab ${E()?'on':''}" data-a="mode" data-m="e">${t('erud')}</button></div><div class="lv">`;
   for(let i=0;i<20;i++){
-    if(i<n&&i<=OP()){const s=ST()[i]||0;h+=`<button class="tile${i===OP()?' cur':''}" data-a="start" data-i="${i}">${i+1}<small>${'★'.repeat(s)}${'☆'.repeat(3-s)}</small></button>`}
+    if(i<n&&i<=OP()){const s=ST()[i]||0;h+=`<button class="tile${i===OP()?' cur':''}" data-a="start" data-i="${i}">${i+1}<small>${Array.from({length:3},(_,k)=>'<img class="game-icon" src="assets/icons/star.png" style="width:13px;opacity:'+(k<s?'1':'.28')+'">').join('')}</small></button>`}
     else h+=`<div class="tile lock" data-a="locked"><img class="game-icon" src="assets/icons/lock.png"></div>`;
   }
   return h+`</div><button class="daily" data-a="daily"><img class="game-icon" src="assets/icons/calendar.png"><span><b>${t('daily')}</b><small id="dt"></small></span><em>▶</em></button></div>`;
@@ -1819,7 +1819,7 @@ V.game=()=>{
   const lt=G.letters.map((ch,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return`<div class="lt" style="left:${C+R*Math.cos(a)-25}px;top:${C+R*Math.sin(a)-25}px">${ch}</div>`}).join('');
   return `<div class="scr"><div class="hud"><button class="ib" data-a="pause"><img class="game-icon" src="assets/icons/pause.png"></button>
   <div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b id="cn">${S.coins}</b><button class="plus" data-a="shop">+</button></div>
-  <div class="lvb">${t('lvl')} ${G.i+1}${G.daily?' 📅':G.e?' 🧠':''}${gst}</div></div>
+  <div class="lvb">${t('lvl')} ${G.i+1}${G.daily?' <img class="game-icon" src="assets/icons/calendar.png">':G.e?' 🧠':''}${gst}</div></div>
   <div class="game-progress"><span>${t('progress')}</span><div class="track"><div class="fill" id="progress-fill"></div></div><span class="count" id="progress-count">0/${G.words.length}</span></div>
   <div id="gridw"><div id="grid"></div></div><div id="prev"></div>
   <div class="wheelw"><button class="ib sq l" data-a="shuf"><img class="game-icon" src="assets/icons/refresh.png"><i>${S.inv.s}</i></button>
@@ -1887,12 +1887,12 @@ V.win=()=>{const r=G.res;return`<div class="scr">
 V.shop=()=>{
   const it=[['l','<img class="game-icon" src="assets/icons/bulb.png">',t('bl'),100],['w','<img class="game-icon" src="assets/icons/wand.png">',t('bw'),200],['s','<img class="game-icon" src="assets/icons/refresh.png">',t('bp'),150]];
   return`<div class="scr"><div class="bar"><b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b>${S.coins}</b><button class="plus" data-a="soon">+</button></div></div>
-  <div class="panel">${it.map(x=>`<div class="item"><div class="ic">${x[1]}</div><span>${x[2]}</span><button class="btn g" data-a="buy" data-k="${x[0]}" data-p="${x[3]}">🪙${x[3]}<br>${t('buy')}</button></div>`).join('')}</div>
+  <div class="panel">${it.map(x=>`<div class="item"><div class="ic">${x[1]}</div><span>${x[2]}</span><button class="btn g" data-a="buy" data-k="${x[0]}" data-p="${x[3]}" ><img class="game-icon" src="assets/icons/coin.png">${x[3]}<br>${t('buy')}</button></div>`).join('')}</div>
   <button class="btn b" data-a="shopback">${t('back')}</button></div>`;
 };
 
 V.rating=()=>{
-  const names=[['Chat Warriors','😎',2450],['Буквоманы','🧑‍🎓',2310],['Умники','🤓',2200],['Книжные','👩‍🏫',2100],['Эрудиты','🧔',1980]];
+  const names=[['Chat Warriors','<img class="game-icon" src="assets/icons/avatar_sunglasses.png">',2450],['Буквоманы','<img class="game-icon" src="assets/icons/avatar_graduate.png">',2310],['Умники','<img class="game-icon" src="assets/icons/avatar_glasses.png">',2200],['Книжные','<img class="game-icon" src="assets/icons/avatar_teacher.png">',2100],['Эрудиты','<img class="game-icon" src="assets/icons/avatar_beard.png">',1980]];
   const ts=[...Object.values(S.stars),...Object.values(S.starsE)].reduce((a,b)=>a+b,0),me=ts*150+S.coins;
   const all=[...names,[tu?tu.first_name:'Ты','🙂',me]].sort((a,b)=>b[2]-a[2]);
   const place=all.findIndex(x=>x[1]==='🙂')+1;
@@ -1912,7 +1912,7 @@ function settingsM(){
   ${tog('sfx',t('sfx'))}${tog('music',t('mus'))}${tog('notif',t('ntf')+' <span class="demo">DEMO</span>')}
   <div class="two"><button class="btn b" data-a="about">${t('about')}</button><button class="btn b" data-a="support">${t('sup')}</button></div>
   <button class="btn" style="background:#c0392b" data-a="reset">${t('reset')}</button>
-  ${cur==='menu'?'':`<button class="btn p" data-a="rating">🏆 ${t('rate')}</button>`}</div>`);
+  ${cur==='menu'?'':`<button class="btn p" data-a="rating"><img class="game-icon" src="assets/icons/trophy.png"> ${t('rate')}</button>`}</div>`);
 }
 function langM(){
   M(`<div class="mod"><div class="mh"><b>${t('chl')}</b></div>
@@ -1921,7 +1921,7 @@ function langM(){
 }
 function pauseM(){
   G.acc+=Date.now()-G.t0;G.paused=true;
-  M(`<div class="mod"><div class="mh"><b>⏸ ${t('pause')}</b></div><button class="btn g" data-a="resume">${t('cont')}</button><button class="btn p" data-a="tolv">${t('tolv')}</button></div>`);
+  M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/pause.png"> ${t('pause')}</b></div><button class="btn g" data-a="resume">${t('cont')}</button><button class="btn p" data-a="tolv">${t('tolv')}</button></div>`);
 }
 
 /* ===== ДЕЙСТВИЯ ===== */
@@ -1975,7 +1975,7 @@ document.addEventListener('click',e=>{
 /* ===== FIRST RUN LANGUAGE PICKER ===== */
 function showFirstLanguageScreen(){
  const screen=$('#language-screen');
- screen.innerHTML=`<div class="lang-card"><div class="lang-mascot" aria-hidden="true">🔤</div><h1 class="lang-logo">БУКВОГРАД</h1>
+ screen.innerHTML=`<div class="lang-card"><div class="lang-mascot" aria-hidden="true"><img class="game-icon" src="assets/icons/alphabet_blocks.png" style="width:76px;height:76px"></div><h1 class="lang-logo">БУКВОГРАД</h1>
  <p class="lang-sub">Ласкаво просимо! · Добро пожаловать!<br>Welcome to Bukvograd!</p>
  <p class="lang-sub" style="font-size:15px">Оберіть мову · Выберите язык · Choose your language</p>
  <div class="lang-options">
