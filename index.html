@@ -145,9 +145,21 @@ body.menu3d #app .btm,body.menu3d #app .logo,body.menu3d #app .tag{pointer-event
  function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null,dragged=false,lastTouch=0;
  function pick(e){const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*2-1;pointer.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(houses,true);if(!hits.length)return;let o=hits[0].object;while(o&&!o.userData.district)o=o.parent;if(o&&window.bukvogradTownSelect)window.bukvogradTownSelect(o.userData.district)}
- canvas.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY};dragged=false;canvas.setPointerCapture(e.pointerId)});
+ canvas.style.touchAction="none";
+ canvas.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY};dragged=false;try{canvas.setPointerCapture(e.pointerId)}catch(x){}});
  canvas.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>4)dragged=true;if(dragged){yaw-=dx*.008;pitch+=dy*.006;placeCamera();down.x=e.clientX;down.y=e.clientY}});
- canvas.addEventListener("pointerup",e=>{if(down&&!dragged)pick(e);down=null});canvas.addEventListener("pointercancel",()=>down=null);
+ canvas.addEventListener("pointerup",()=>{down=null});canvas.addEventListener("pointercancel",()=>down=null);
+ /* Android/Telegram fallback: the app overlay can become the event target above the canvas. */
+ let townTap=null,lastTownPick=0;
+ const isUiTarget=el=>!!(el&&el.closest&&el.closest("button,[data-a],.logo,.tag,#modal,#language-screen"));
+ document.addEventListener("pointerdown",e=>{if(isUiTarget(e.target))townTap=null;else townTap={x:e.clientX,y:e.clientY,id:e.pointerId}},{capture:true});
+ document.addEventListener("pointerup",e=>{
+   if(!townTap||townTap.id!==e.pointerId)return;
+   const dx=e.clientX-townTap.x,dy=e.clientY-townTap.y;townTap=null;
+   if(dx*dx+dy*dy>196||isUiTarget(e.target))return;
+   const now=Date.now();if(now-lastTownPick<350)return;lastTownPick=now;pick(e);
+ },{capture:true});
+ document.addEventListener("pointercancel",()=>townTap=null,{capture:true});
  canvas.addEventListener("wheel",e=>{distance+=e.deltaY*.018;placeCamera();e.preventDefault()},{passive:false});
  canvas.addEventListener("touchstart",e=>{if(e.touches.length===2)lastTouch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
  canvas.addEventListener("touchmove",e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);distance+=(lastTouch-d)*.035;lastTouch=d;placeCamera();e.preventDefault()}},{passive:false});
