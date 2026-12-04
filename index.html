@@ -807,6 +807,34 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
  #app .scr.menu.premium-home .tag{margin-top:5px!important;padding:8px 30px!important}
 }
 
+
+/* REFERENCE-MATCHED ILLUSTRATED LOGO — replaces the rough CSS capsule lockup */
+#app .scr.menu.premium-home .menu-brand{
+ position:absolute!important;top:clamp(7px,1.5vh,20px)!important;
+ left:2%!important;right:2%!important;width:96%!important;
+ display:flex!important;align-items:flex-start!important;justify-content:center!important;
+ z-index:20!important;pointer-events:none!important;
+}
+#app .scr.menu.premium-home .brand-copy{
+ width:min(96vw,760px)!important;max-width:760px!important;
+ margin:0 auto!important;padding:0!important;gap:0!important;
+ position:relative!important;filter:none!important;
+}
+#app .scr.menu.premium-home .brand-lockup{
+ display:block!important;width:100%!important;height:auto!important;
+ overflow:visible!important;pointer-events:none!important;
+}
+#app .scr.menu.premium-home .settings-short{
+ pointer-events:auto!important;position:absolute!important;right:0!important;top:0!important;z-index:25!important;
+}
+@media(max-width:380px){
+ #app .scr.menu.premium-home .brand-copy{width:97vw!important}
+}
+@media(max-height:740px){
+ #app .scr.menu.premium-home .menu-brand{top:2px!important}
+ #app .scr.menu.premium-home .brand-copy{width:min(90vw,650px)!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -1320,19 +1348,50 @@ function render(){document.body.classList.toggle("menu3d",cur==="menu");document
 
 V.menu=()=>`<div class="scr menu premium-home">
 <div class="menu-brand menu-brand-premium"><div class="brand-copy">
-<svg class="brand-castle" viewBox="0 0 360 112" aria-hidden="true" focusable="false">
- <defs><linearGradient id="bvCastleStone" x2="0" y2="1"><stop stop-color="#fff0a0"/><stop offset=".48" stop-color="#ffb747"/><stop offset="1" stop-color="#e56b22"/></linearGradient><linearGradient id="bvCastleRoof" x2="0" y2="1"><stop stop-color="#42dcff"/><stop offset="1" stop-color="#1766c8"/></linearGradient></defs>
- <g stroke="#85401f" stroke-width="4" stroke-linejoin="round">
-  <path fill="url(#bvCastleStone)" d="M38 98V48h27V26h20v72zm62 0V37h30V12h22v25h25v61zm72 0V46h27V22h21v24h26v52zm75 0V39h25V16h21v23h23v59z"/>
-  <path fill="url(#bvCastleRoof)" d="M31 49 75 5l43 44H91v-8H58v8zm63-10 47-36 47 36h-29v-8h-37v8zm67 12 49-43 49 43h-31v-9h-36v9zm72-11 42-36 43 36h-25v-8h-34v8z"/>
-  <path fill="#e8f8ff" d="M69 70h13v28H69zm66-13h15v20h-15zm69 13h14v28h-14zm67-11h14v22h-14z"/>
-  <path fill="#258bd4" d="M71 72h9v24h-9zm67-11h10v16h-10zm68 13h10v22h-10zm67-11h10v18h-10z"/>
-  <path fill="#ffdf67" d="M157 98V51h27v47z"/><path fill="#fff0a0" d="M166 63h10v16h-10z"/>
+<svg class="brand-lockup" viewBox="0 0 760 420" role="img" aria-label="${t('title')} — ${t('tag').replace('\n',' ')}" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="blStone" x2="0" y2="1"><stop stop-color="#fff5bd"/><stop offset=".38" stop-color="#ffc45a"/><stop offset="1" stop-color="#e87528"/></linearGradient>
+  <linearGradient id="blRoof" x2="0" y2="1"><stop stop-color="#7beaff"/><stop offset=".48" stop-color="#258fdf"/><stop offset="1" stop-color="#174b9b"/></linearGradient>
+  <linearGradient id="blGold" x2="0" y2="1"><stop stop-color="#fff6a0"/><stop offset=".25" stop-color="#ffdb48"/><stop offset=".68" stop-color="#ff9e13"/><stop offset="1" stop-color="#d95a0b"/></linearGradient>
+  <linearGradient id="blWood" x2="0" y2="1"><stop stop-color="#d98735"/><stop offset=".35" stop-color="#a9511d"/><stop offset="1" stop-color="#71300f"/></linearGradient>
+  <linearGradient id="blLeaf" x2="0" y2="1"><stop stop-color="#9ff044"/><stop offset="1" stop-color="#168b42"/></linearGradient>
+  <filter id="blShadow" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="blTextShadow" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <!-- Fairytale castle rising behind the title -->
+ <g stroke="#783b36" stroke-width="5" stroke-linejoin="round" filter="url(#blShadow)">
+  <path fill="url(#blStone)" d="M92 174V104h39V77h34v97zm75 0V83h42V49h38v125zm82 0V97h39V68h34v106zm75 0V79h43V42h39v132zm83 0V96h39V67h34v107zm73 0V84h40V53h37v121z"/>
+  <path fill="url(#blRoof)" d="m82 108 27-43 27 43zm70-24 34-57 35 57zm75 15 34-48 34 48zm70-20 38-66 39 66zm82 18 33-52 34 52zm73-20 35-54 35 54z"/>
+  <path fill="#fff1a0" d="M112 126h16v28h-16zm83-26h19v27h-19zm86 13h17v29h-17zm90-29h18v29h-18zm82 24h17v29h-17zm83-20h17v29h-17z"/>
+  <path fill="#1688c9" d="M116 130h8v20h-8zm88-25h10v19h-10zm86 15h9v20h-9zm94-29h10v20h-10zm82 24h9v20h-9zm83-20h9v20h-9z"/>
+  <path fill="#ffdf74" d="M330 174v-66h38v66z"/><path fill="#1b78c2" d="M342 121h14v26h-14z"/>
  </g>
- <path d="M176 12V-2" stroke="#8a3c20" stroke-width="4"/><path d="M178 0h29l-10 10h-19z" fill="#f04d35" stroke="#8a3c20" stroke-width="2"/>
- <g fill="#ffdc65" stroke="#a34a20" stroke-width="2"><circle cx="75" cy="5" r="5"/><circle cx="147" cy="1" r="5"/><circle cx="219" cy="8" r="5"/><circle cx="294" cy="3" r="5"/></g>
+ <g stroke="#9b431e" stroke-width="4" stroke-linejoin="round"><path d="M347 42V12" stroke="#9b431e" stroke-width="5"/><path fill="#ef4b32" d="M350 14h40l-13 17h-27z"/><path fill="#ffda57" d="M185 28V9h8v19m-4-23v-9m-7 10h22l-10 13h-12z"/></g>
+ <!-- Deep blue and gold silhouette, not a rectangular capsule -->
+ <path filter="url(#blShadow)" d="M45 155 68 126 111 117 143 129 178 103 222 116 257 93 294 111 337 92 378 109 421 94 457 112 500 99 543 119 584 108 618 127 670 132 706 163 692 225 670 253 88 253 62 232Z" fill="#073b83" stroke="#082b63" stroke-width="10" stroke-linejoin="round"/>
+ <path d="M51 151 75 127 115 121 146 133 179 110 221 121 258 101 294 117 337 100 378 116 420 102 457 119 500 107 543 125 584 115 616 132 665 138 697 164 684 220 663 241 96 241 70 222Z" fill="#1685d4" stroke="#f7d35d" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M67 158 91 140 127 137 154 146 184 125 222 135 259 117 294 132 337 116 378 132 420 118 457 135 500 123 543 140 581 132 613 147 653 151 677 171 666 213 647 228 111 228 89 212Z" fill="#0753a0" stroke="#42c9ff" stroke-width="4" stroke-linejoin="round"/>
+ <!-- Large dimensional gold game title -->
+ <text x="380" y="228" text-anchor="middle" textLength="650" lengthAdjust="spacingAndGlyphs" font-family="Arial Rounded MT Bold, Trebuchet MS, Arial, sans-serif" font-size="112" font-weight="1000" letter-spacing="-3" fill="url(#blGold)" stroke="#57244a" stroke-width="27" stroke-linejoin="round" paint-order="stroke fill" filter="url(#blTextShadow)">${t('title')}</text>
+ <text x="380" y="222" text-anchor="middle" textLength="650" lengthAdjust="spacingAndGlyphs" font-family="Arial Rounded MT Bold, Trebuchet MS, Arial, sans-serif" font-size="112" font-weight="1000" letter-spacing="-3" fill="url(#blGold)" stroke="#9c3d0b" stroke-width="13" stroke-linejoin="round" paint-order="stroke fill">${t('title')}</text>
+ <!-- Ornate wooden slogan plaque -->
+ <path filter="url(#blShadow)" d="M115 278 145 260 615 260 645 278 660 302 649 369 623 389 137 389 111 369 100 302Z" fill="url(#blWood)" stroke="#713315" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M123 282 151 269 609 269 637 282 647 304 638 361 617 377 143 377 122 361 113 304Z" fill="url(#blWood)" stroke="#f4c65a" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M142 292q238-17 476 0M139 356q241 14 482 0" fill="none" stroke="#e7a04c" stroke-width="3" opacity=".6"/>
+ <!-- Leafy flourishes -->
+ <g fill="url(#blLeaf)" stroke="#176a39" stroke-width="3">
+  <path d="M119 321q-47-7-53-45 36 2 53 45zm-5 16q-48 14-67-17 39-13 67 17zm8 16q-42 27-69 4 31-26 69-4zm516-32q47-7 53-45-36 2-53 45zm5 16q48 14 67-17-39-13-67 17zm-8 16q42 27 69 4-31-26-69-4z"/>
+  <path d="M104 333q-30-25-24-54 29 18 24 54zm552 0q30-25 24-54-29 18-24 54z" fill="#b0ed45"/>
+ </g>
+ <!-- Gold stars at each side of the message -->
+ <g fill="#ffdf52" stroke="#e78a16" stroke-width="4" stroke-linejoin="round" filter="url(#blTextShadow)"><path d="m158 303 9 20 21 2-16 13 5 21-19-12-18 12 5-21-16-13 21-2z"/><path d="m602 303 9 20 21 2-16 13 5 21-19-12-18 12 5-21-16-13 21-2z"/></g>
+ <!-- Localized two-line slogan -->
+ <g text-anchor="middle" font-family="Arial Rounded MT Bold, Trebuchet MS, Arial, sans-serif" font-size="36" font-weight="1000" fill="#fffdf4" stroke="#063c88" stroke-width="8" stroke-linejoin="round" paint-order="stroke fill" filter="url(#blTextShadow)">
+  <text x="380" y="321" textLength="410" lengthAdjust="spacingAndGlyphs">${t('tag').split('\n')[0]}</text>
+  <text x="380" y="361" textLength="460" lengthAdjust="spacingAndGlyphs">${t('tag').split('\n')[1]}</text>
+ </g>
 </svg>
-<h1 class="logo wordmark-premium">${t('title')}</h1><p class="tag">${t('tag')}</p></div><button class="ib settings-short" data-a="settings" aria-label="Settings">⚙</button></div>
+</div><button class="ib settings-short" data-a="settings" aria-label="Settings">⚙</button></div>
 <div class="storybook-scene" aria-hidden="true">
 <canvas id="hero3d" aria-hidden="true"></canvas>
 <img class="storybook-art" src="./assets/bukvograd-world.svg" alt="" draggable="false">
