@@ -645,6 +645,85 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
  #app .scr.menu.premium-home .wordmark-premium{font-size:clamp(47px,13.5vw,58px)!important}
 }
 
+
+/* ===== CALM PREMIUM HOME PALETTE / LEGIBILITY PASS =====
+   Background remains the original bg_01.png from tg_game_backgrounds.zip.
+   Only its CSS rendering is color-balanced; no button layout or actions changed. */
+#app .scr.menu.premium-home:before{
+  filter:saturate(.78) contrast(1.09) brightness(.96)!important;
+  opacity:1!important;
+  background-blend-mode:normal!important;
+}
+/* Keep the fairytale colors, but remove the electric cyan/acid-green cast. */
+#app .scr.menu.premium-home{
+  background-color:#4a9fcf!important;
+}
+#app .scr.menu.premium-home .tag{
+  width:min(86vw,650px)!important;
+  padding:7px 15px 9px!important;
+  border:1px solid #d9edff80!important;
+  border-radius:15px!important;
+  background:linear-gradient(180deg,#173e70a8,#173e7085)!important;
+  color:#fff8e9!important;
+  -webkit-text-stroke:.45px #17345d!important;
+  text-shadow:0 1px 0 #17345d,0 2px 5px #102c4c88!important;
+  box-shadow:0 4px 12px #173a5b25,inset 0 1px #ffffff55!important;
+  backdrop-filter:blur(2px)!important;
+  -webkit-backdrop-filter:blur(2px)!important;
+}
+/* A single shared tile geometry; colors distinguish letters, not their shape. */
+#app .scr.menu.premium-home .scene-letter{
+  width:clamp(66px,16vw,100px)!important;
+  height:clamp(66px,16vw,100px)!important;
+  aspect-ratio:1/1!important;
+  border:2.5px solid #fff!important;
+  border-radius:21%!important;
+  box-shadow:0 4px 0 #89564f,0 9px 17px #183b5c55,inset 0 2px 0 #ffffffd9!important;
+  filter:none!important;
+}
+#app .scr.menu.premium-home .letter-a{
+  background:linear-gradient(145deg,#f7dce5,#e99bb4)!important;
+  color:#245c9c!important;
+}
+#app .scr.menu.premium-home .letter-b{
+  background:linear-gradient(145deg,#f8edb0,#eac56c)!important;
+  color:#34794e!important;
+}
+/* Settings control uses the same calm blue material as the secondary actions. */
+#app .scr.menu.premium-home .settings-short{
+  border:1px solid #ffffffd9!important;
+  border-radius:50%!important;
+  background:linear-gradient(180deg,#69b6e7,#3477bd 62%,#285c9b)!important;
+  color:#fff!important;
+  box-shadow:0 4px 0 #214e7b,0 8px 15px #183d5d44,inset 0 2px 0 #ffffffb8!important;
+  text-shadow:0 1px 2px #17395d88!important;
+}
+/* Unified button finish. Dimensions, positions and data-a actions remain intact. */
+#app .scr.menu.premium-home .btn{
+  border:1px solid #ffffffd9!important;
+  border-radius:19px!important;
+  box-shadow:0 4px 0 #244a6d66,0 8px 15px #183d5d25,inset 0 2px 0 #ffffffb8!important;
+  text-shadow:0 1px 2px #17395d66!important;
+}
+#app .scr.menu.premium-home .play-cta{
+  background:linear-gradient(180deg,#71dc78 0%,#43bd61 58%,#329e52 100%)!important;
+  box-shadow:0 5px 0 #287c48,0 9px 18px #245b3c35,inset 0 2px 0 #ffffffc2!important;
+}
+#app .scr.menu.premium-home .menu-secondary .btn{
+  background:linear-gradient(180deg,#70bde9 0%,#438fd0 58%,#326fb2 100%)!important;
+  box-shadow:0 4px 0 #28598c,0 8px 15px #1b466c30,inset 0 2px 0 #ffffffc2!important;
+}
+#app .scr.menu.premium-home .btn:active,
+#app .scr.menu.premium-home .settings-short:active{
+  filter:brightness(.98)!important;
+}
+@media(max-width:380px){
+  #app .scr.menu.premium-home .scene-letter{
+    width:clamp(62px,16vw,82px)!important;
+    height:clamp(62px,16vw,82px)!important;
+  }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
