@@ -1,1238 +1,342 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Буквоград</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--deep:#1d3fa8;--gold:#ffc928;--gold2:#ff9d00;--green:#43d25a;--green2:#1fa23a;--tile:#fff4e0;--ink:#2b2f6b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;background:#2f5fe0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:900;color:#fff}
-#app{position:fixed;inset:0;max-width:480px;margin:0 auto;overflow:hidden;background:linear-gradient(#8fd3ff,#4a8cff 55%,#2f5fe0);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-.city{position:absolute;left:0;right:0;bottom:0;height:40%;opacity:.5;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='xMidYMax slice'%3E%3Cg%3E%3Crect x='6' y='96' width='54' height='104' rx='6' fill='%237a5cd6'/%3E%3Crect x='66' y='56' width='46' height='144' rx='6' fill='%235b8be8'/%3E%3Crect x='118' y='110' width='60' height='90' rx='6' fill='%23e86aa6'/%3E%3Crect x='184' y='70' width='48' height='130' rx='6' fill='%23f2a43a'/%3E%3Crect x='238' y='104' width='56' height='96' rx='6' fill='%2346b87a'/%3E%3Crect x='300' y='60' width='44' height='140' rx='6' fill='%237a5cd6'/%3E%3Crect x='350' y='100' width='50' height='100' rx='6' fill='%235b8be8'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 100% no-repeat}
-.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:14px;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-.screen.on{display:flex}
-.grow{flex:1}
-.logo{margin:0;text-align:center;font-size:58px;line-height:1;color:var(--gold);-webkit-text-stroke:7px #7a3a00;paint-order:stroke fill;text-shadow:0 6px 0 #7a3a00}
-.tag{text-align:center;font-size:21px;margin:14px 0;text-shadow:0 2px 0 #1d3fa8aa}
-.mascot{text-align:center;font-size:120px;line-height:1.1;filter:drop-shadow(0 8px 0 #0002)}
-.hi{text-align:center;margin:8px 0 14px;min-height:22px}
-.btn{display:block;width:100%;border:0;border-radius:18px;padding:15px 22px;font:inherit;font-size:22px;color:#fff;background:linear-gradient(var(--green),var(--green2));box-shadow:0 5px 0 #14702a,0 9px 14px #0004;margin-top:12px;text-shadow:0 2px 0 #0003}
-.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #14702a}
-.btn.blue{background:linear-gradient(#4f9bff,#1d56d6);box-shadow:0 5px 0 #12389a,0 9px 14px #0004}
-.btn.gold{background:linear-gradient(var(--gold),var(--gold2));box-shadow:0 5px 0 #b86a00,0 9px 14px #0004;color:#5a2d00;text-shadow:none}
-.btn[disabled]{filter:grayscale(1);opacity:.6}
-.bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.bar h2{flex:1;margin:0;text-align:center;font-size:24px;background:#1d3fa855;border-radius:16px;padding:8px}
-.ib{width:46px;height:46px;border:0;border-radius:50%;font-size:22px;color:#fff;background:linear-gradient(#4f9bff,#1d56d6);box-shadow:0 4px 0 #12389a,0 6px 10px #0004;flex:none}
-.ib:active{transform:translateY(2px)}
-.pill{background:#1d3fa8cc;border-radius:18px;padding:9px 14px;font-size:19px;box-shadow:inset 0 0 0 2px #ffffff33}
-.pill.cn{margin-left:auto}
-.tabs{display:flex;gap:10px;margin-bottom:12px}
-.tab{flex:1;border:0;border-radius:16px;padding:11px;font:inherit;font-size:19px;color:#fff;background:#1d3fa8cc}
-.tab.on{background:#fff;color:var(--ink)}
-.pager{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:20px}.pager .ib{width:38px;height:38px;font-size:22px}.langs{display:flex;gap:8px;margin:10px 0 4px}.langs .tab{font-size:16px;padding:10px 4px}
-.lvgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
-.lv{aspect-ratio:1;border:0;border-radius:14px;font:inherit;font-size:24px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#cfe3ff,#9fc3f5);box-shadow:0 4px 0 #6d96d6;color:var(--ink)}
-.lv em{font-style:normal;font-size:12px;color:#e8a100;letter-spacing:1px;line-height:1}
-.lv.cur{background:linear-gradient(#ffe066,#ffb300);box-shadow:0 4px 0 #b86a00}
-.lv.lock{background:#5a78b8;box-shadow:0 4px 0 #3b5896;font-size:20px;opacity:.85}
-.daily{margin-top:auto;display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;padding:12px 14px;font:inherit;color:var(--ink);text-align:left;background:linear-gradient(#fff4e0,#ffd9a0);box-shadow:0 5px 0 #c98d3c,0 8px 14px #0004}
-.daily b{display:block;font-size:19px}.daily small{font-size:15px;color:#7a5a2a}
-.di{font-size:34px}.go{margin-left:auto;background:var(--gold2);color:#fff;border-radius:10px;padding:7px 11px}
-#gridwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-#grid{display:grid;gap:4px}
-#grid i{display:block}
-.c{width:var(--cs);height:var(--cs);border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:calc(var(--cs)*.62);color:transparent;background:#d6ebff;box-shadow:0 3px 0 #8fb8ea}
-.c.on{color:var(--ink);background:var(--tile);box-shadow:0 3px 0 #c9b48f}
-.c.pop{animation:pop .35s}
-@keyframes pop{50%{transform:scale(1.18)}}
-#cur{height:46px;margin:6px auto;min-width:90px;padding:0 22px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:28px;letter-spacing:3px;background:#1d3fa8cc;opacity:0;transition:opacity .15s}
-#cur.v{opacity:1}#cur.ok{background:var(--green2)}#cur.shake{animation:sh .3s;background:#d63c3c}
-@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-#wheelbox{position:relative;height:290px;display:flex;justify-content:center;align-items:center}
-#wheel{position:relative;width:270px;height:270px;border-radius:50%;background:radial-gradient(#fffaf0,#f1dfc0);box-shadow:0 7px 0 #b99b68,0 12px 20px #0005;touch-action:none}
-#trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#trail polyline{fill:none;stroke:#43d25acc;stroke-width:14;stroke-linecap:round;stroke-linejoin:round}
-.wl{position:absolute;width:56px;height:56px;display:grid;place-items:center;border-radius:50%;font-size:34px;color:var(--ink);pointer-events:none;transition:background .1s,color .1s}
-.wl.on{background:var(--green2);color:#fff}
-.sh,.hint{position:absolute;bottom:6px}.sh{left:0}.hint{right:0}
-.hint small{position:absolute;right:-4px;bottom:-4px;font-size:12px;background:var(--gold);color:#5a2d00;border-radius:9px;padding:2px 6px}
-.modal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0a1a5588;padding:20px;z-index:5}
-.modal.on{display:flex}
-.card{width:100%;max-height:100%;overflow:auto;text-align:center;border-radius:26px;padding:22px 18px;background:linear-gradient(#2d6bff,#1d3fa8);box-shadow:0 0 0 4px #ffffff55,0 14px 30px #000a}
-.card h3{margin:0 0 10px;font-size:30px;color:var(--gold);text-shadow:0 3px 0 #7a3a00}
-.stars{font-size:54px;letter-spacing:4px;color:#ffd21f;text-shadow:0 4px 0 #b86a00}
-.stars s{color:#ffffff55;text-decoration:none}
-.row{display:flex;align-items:center;gap:10px;background:#fff4e0;color:var(--ink);border-radius:16px;padding:10px 12px;margin-top:10px;text-align:left}
-.row span{font-size:30px}.row b{flex:1;font-size:19px}
-.row button{border:0;border-radius:12px;padding:9px 12px;font:inherit;font-size:17px;color:#fff;background:linear-gradient(var(--green),var(--green2));box-shadow:0 3px 0 #14702a}
-.stat{font-size:21px;margin:6px 0}
-.coin{color:var(--gold)}
-#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#000c;border-radius:14px;padding:10px 16px;font-size:17px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;white-space:nowrap}
-#toast.on{opacity:1}
-
-/* VISUAL REDESIGN */
-:root{--deep:#0755c8;--gold:#ffd52e;--gold2:#ff9b08;--green:#55e34c;--green2:#19a936;--tile:#fff7e9;--ink:#183b79;--sky:#55baf7}
-html,body{background:#2687e8}
-#app{max-width:520px;background:linear-gradient(180deg,#39a8f5 0%,#75c8ff 34%,#527bdc 72%,#3152b6 100%);isolation:isolate}
-#app:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.38;background:
-radial-gradient(ellipse at 14% 13%,#fff 0 3%,transparent 3.5%),
-radial-gradient(ellipse at 24% 18%,#fff 0 2%,transparent 2.5%),
-radial-gradient(ellipse at 78% 12%,#fff 0 4%,transparent 4.5%),
-linear-gradient(160deg,transparent 45%,#3250a6 45% 100%)}
-.city{height:52%;opacity:.72;filter:drop-shadow(0 -4px 4px #ffffff44)}
-.screen{padding:14px 16px calc(16px + env(safe-area-inset-bottom));gap:8px}
-.logo{font-size:clamp(48px,13vw,68px);letter-spacing:-2px;color:#ffcf22;-webkit-text-stroke:5px #873b12;text-shadow:0 5px 0 #77320d,0 9px 0 #4c2b4e,0 12px 18px #12265b99;filter:drop-shadow(0 3px 0 #fff5)}
-.tag{font-size:21px;line-height:1.25;color:#fff;text-shadow:0 3px 0 #153f9b,0 0 8px #153f9b}
-.mascot{font-size:clamp(112px,30vw,160px);line-height:1.15;margin:0 auto;filter:drop-shadow(0 9px 0 #5d3a2c66);text-shadow:0 4px 0 #fff3}
-.btn{border:3px solid #ffffffaa;border-radius:23px;padding:14px 18px;font-size:22px;background:linear-gradient(#75f45a,#20bd38 58%,#07932a);box-shadow:0 5px 0 #08742b,0 9px 16px #092c6a77,inset 0 2px 0 #ffffff99;text-shadow:0 2px 1px #17621c}
-.btn.blue{background:linear-gradient(#70c6ff,#3286f4 55%,#1551c7);box-shadow:0 5px 0 #123c91,0 9px 16px #092c6a77,inset 0 2px 0 #ffffff99}
-.btn.gold{background:linear-gradient(#ffe66c,#ffb51c 60%,#f18a00);color:#754000;box-shadow:0 5px 0 #a95a00,0 9px 16px #092c6a77}
-.bar{gap:9px}.bar h2{background:linear-gradient(#1475e8,#0648b7);border:2px solid #ffffff88;box-shadow:0 4px 0 #093a91,inset 0 2px 0 #ffffff55;text-shadow:0 2px 2px #123b83;font-size:22px}
-.ib{border:2px solid #ffffff99;background:linear-gradient(#79caff,#2376e9 60%,#104ab6);box-shadow:0 4px 0 #103b91,0 6px 10px #0004,inset 0 2px 0 #fff8}
-.pill{border:2px solid #ffffff88;background:linear-gradient(#1268d8,#0644a9);box-shadow:0 3px 0 #103783,inset 0 2px 0 #ffffff44}
-.tabs{gap:8px}.tab{border:2px solid #ffffff66;background:linear-gradient(#0d67d5,#0645a6);box-shadow:0 4px 0 #10377e;text-shadow:0 2px 2px #092b68}
-.tab.on{background:linear-gradient(#fff,#ffe8ca);color:#173d7c;box-shadow:0 4px 0 #c79b58;text-shadow:none}
-.lvgrid{gap:8px}.lv{border:2px solid #ffffffa8;border-radius:16px;background:linear-gradient(#f4fbff,#a9d1ff 68%,#7eb3f4);box-shadow:0 4px 0 #4c83c9,0 5px 9px #123a7c55;color:#17417f;text-shadow:0 1px #fff}
-.lv.cur{background:linear-gradient(#fff18a,#ffc22a 65%,#f29b08);box-shadow:0 4px 0 #a96500,0 0 15px #ffed69;color:#814000}
-.lv.lock{background:linear-gradient(#9eb7d9,#6388c4);box-shadow:0 4px 0 #3d5f99;color:#eaf4ff}
-.daily{border:3px solid #fff9;border-radius:20px;background:linear-gradient(#fff5e7,#ffd4a3);box-shadow:0 5px 0 #bd8038,0 8px 14px #0004}
-#gridwrap{background:#ffffff16;border:2px solid #ffffff33;border-radius:22px;padding:8px;box-shadow:inset 0 0 22px #1748a533}
-.c{border:2px solid #ffffff;background:linear-gradient(#fff,#d9edff);box-shadow:0 3px 0 #82a9d5,0 3px 7px #143a7455}
-.c.on{background:linear-gradient(#fffdf4,#ffe9c4);border-color:#fff;box-shadow:0 3px 0 #b9a17b,0 3px 7px #143a7455}
-#wheel{border:5px solid #ffffffaa;background:radial-gradient(circle at 35% 28%,#fff,#f5e8ff 65%,#d8c8f1);box-shadow:0 7px 0 #8e79b5,0 12px 20px #10275c66,inset 0 2px 12px #fff}
-.wl{font-weight:1000;text-shadow:0 1px #fff}
-.modal{backdrop-filter:blur(5px);background:#09265c99}
-.card{border:3px solid #ffffffaa;background:linear-gradient(155deg,#368eff,#1051c5 68%,#173d9c);box-shadow:0 0 0 3px #ffd56e66,0 14px 30px #0009}
-.row{border:2px solid #fff;background:linear-gradient(#fff9f1,#ffdfbd);box-shadow:0 3px 0 #c48b4b}
-#toast{border:2px solid #fff8;box-shadow:0 5px 15px #09265c88}
-.panel{border:2px solid #ffffffa8;border-radius:22px;padding:13px;background:linear-gradient(155deg,#fff8f0,#d8e8ff);color:#173d79;box-shadow:0 5px 0 #3e65aa,0 8px 15px #09265c55}
-.panel h3{margin:0 0 10px;text-align:center;font-size:22px;color:#174c9a}
-.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.menu-tile{border:2px solid #ffffffa8;border-radius:17px;padding:12px 8px;background:linear-gradient(#77c5ff,#2779e8);color:#fff;font:inherit;font-size:17px;box-shadow:0 4px 0 #174b9b;text-shadow:0 2px 2px #123b83}
-.menu-tile b{display:block;font-size:30px;margin-bottom:3px}
-.setting-line{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid #789bd455;font-size:17px}
-.switch{width:48px;height:27px;border:0;border-radius:20px;background:#9aa9c3;padding:3px}
-.switch:after{content:"";display:block;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .15s}
-.switch.on{background:#19bb68}.switch.on:after{transform:translateX(21px)}
-.rankline{display:flex;align-items:center;gap:9px;padding:9px 10px;margin:6px 0;border-radius:14px;background:linear-gradient(#fff,#d9e9ff);color:#173d79;font-size:16px;box-shadow:0 2px 0 #91b4df}
-.rankline:first-of-type{background:linear-gradient(#ffe77b,#ffbd31);box-shadow:0 3px 0 #b87908}
-.rankline strong{margin-left:auto}
-.screen-foot{margin-top:auto;display:flex;gap:9px}
-.screen-foot .btn{flex:1;font-size:18px;padding:11px 8px}
-@media(max-height:720px){.mascot{font-size:100px}.logo{font-size:48px}.tag{margin:5px 0}.screen{gap:4px}.btn{padding:11px 14px}}
-
-
-/* REFERENCE MATCH: storybook city, glossy blue panels and mascot */
-#app{background:linear-gradient(180deg,#48b8ff 0%,#9bdcff 38%,#6379cf 75%,#354fae 100%)}
-.city{height:58%;opacity:.88;filter:saturate(1.22) drop-shadow(0 -5px 8px #fff5)}
-#app:before{opacity:.55;background:radial-gradient(ellipse at 12% 10%,#fff 0 3%,transparent 3.5%),radial-gradient(ellipse at 82% 16%,#fff 0 4%,transparent 4.5%),linear-gradient(180deg,transparent 45%,#1e3d9a22)}
-.mascot{font-size:0;line-height:0;width:min(58vw,255px);height:min(76vw,360px);margin:0 auto;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 9px 5px #17386a55)}
-.mascot img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
-#s-home{justify-content:flex-end;gap:8px;padding-bottom:22px}
-#s-home .grow{flex:0 0 1vh}
-#s-home .logo{font-size:clamp(47px,12vw,66px);margin-bottom:0}
-#s-home .tag{margin:0 0 2px;font-size:21px}
-#s-home .hi{margin:0;min-height:8px}
-#s-home .btn{margin-top:5px}#b-telegram{font-size:17px;padding:11px 14px}
-#s-home .menu-grid{margin-top:2px}
-.screen{background:linear-gradient(180deg,#0a63d5d9 0%,#0c4db6b8 13%,transparent 34%)}
-.bar h2{background:linear-gradient(180deg,#1479ed,#0645b2);border:2px solid #9bd7ff;box-shadow:0 4px 0 #073a91, inset 0 2px 0 #ffffff88}
-.panel{background:linear-gradient(155deg,#fff9f2,#f0dff3 58%,#d8e8ff);border:3px solid #fff;box-shadow:0 5px 0 #6c6caa,0 9px 18px #102c6b66}
-.panel h3{color:#173d79}
-.menu-tile{background:linear-gradient(#82d1ff,#287be8 60%,#1354bd);border:2px solid #fff;box-shadow:0 4px 0 #123c91}
-.btn{border:3px solid #fff;border-radius:24px;background:linear-gradient(#8aff62 0%,#31d442 52%,#0a9c2c 100%);box-shadow:0 6px 0 #08712b,0 9px 16px #092c6a66,inset 0 2px 0 #fff}
-.btn.blue{background:linear-gradient(#7dd3ff,#318cf5 55%,#1552c4);box-shadow:0 6px 0 #123b91,0 9px 16px #092c6a66,inset 0 2px 0 #fff}
-.btn.gold{background:linear-gradient(#fff17b,#ffc02b 60%,#ed8a00);box-shadow:0 6px 0 #a95a00,0 9px 16px #092c6a66}
-.lv{border:2px solid #fff;background:linear-gradient(#fff,#b9dcff 70%,#86b7ef);box-shadow:0 4px 0 #608ac5,0 5px 10px #163e7955}
-.lv.cur{background:linear-gradient(#fff17c,#ffb71c);box-shadow:0 4px 0 #a86600,0 0 16px #ffe66b}
-.lv.lock{background:linear-gradient(#b5c9e7,#7395c8);box-shadow:0 4px 0 #4c6798}
-#gridwrap{background:#fff2;border:2px solid #ffffff66;box-shadow:inset 0 0 24px #173c8b55}
-.c{border:2px solid #fff;background:linear-gradient(#fff,#d9eaff);box-shadow:0 3px 0 #83a8d7,0 3px 7px #153a7455}
-#wheel{border:5px solid #fff;background:radial-gradient(circle at 35% 25%,#fff,#f4e5f5 70%,#d8c5e6);box-shadow:0 7px 0 #8e79b5,0 12px 20px #10275c66}
-.card{background:linear-gradient(160deg,#4a9eff,#1357c8 70%,#183c99);border:3px solid #fff;box-shadow:0 0 0 3px #ffd45e,0 14px 30px #0009}
-@media(max-height:740px){#s-home .mascot{height:33vh;width:auto;max-width:48vw}.logo{font-size:48px}}
-
-/* FINAL REFERENCE ALIGNMENT */
-.city{
-  height:64%;
-  background:none!important;
-  opacity:1;
-  background:url("assets/city.svg") center bottom / 100% 100% no-repeat;
-  filter:saturate(1.12) drop-shadow(0 -5px 8px #fff5);
-}
-#s-home{justify-content:flex-end;gap:7px;padding-bottom:18px}
-#s-home .grow{flex:0 0 1vh}
-#s-home .logo{font-size:clamp(48px,12vw,66px);margin:0}
-#s-home .tag{margin:0 0 2px;font-size:21px}
-#s-home .mascot{
-  display:flex;align-items:center;justify-content:center;
-  width:auto;height:34vh;max-height:310px;min-height:190px;
-  max-width:66vw;margin:0 auto;
-}
-#s-home .mascot svg{
-  display:block;width:100%;height:100%;max-width:100%;
-  object-fit:contain;object-position:center bottom;
-}
-#s-home .hi{margin:0;min-height:8px}
-#s-home .btn{margin-top:5px}
-#s-home .menu-grid{margin-top:2px}
-#s-levels .lvgrid{overflow:auto;align-content:start}
-#s-game #gridwrap{min-height:210px}
-#s-ranking .panel,#s-shop .panel,#s-settings .panel{backdrop-filter:blur(3px)}
-@media(max-height:740px){
- #s-home .mascot{height:29vh;min-height:145px;max-height:220px}
- #s-home .logo{font-size:48px}
- #s-home .tag{font-size:18px}
-}
-
-
-/* REFERENCE SCREEN PASS — consistent blue storybook UI across all eight views */
-#app{max-width:100%;background:linear-gradient(180deg,#2199f1 0%,#80caff 42%,#3f64c5 100%)}
-.city{height:58%;opacity:.9;filter:saturate(1.18) drop-shadow(0 -5px 8px #fff4)}
-.screen{max-width:520px;width:100%;left:50%;right:auto;transform:translateX(-50%);padding:14px 16px calc(18px + env(safe-area-inset-bottom));}
-.screen .bar{flex-shrink:0}
-.bar h2{font-size:clamp(18px,5vw,23px);border-radius:18px}
-#s-levels .tabs{margin:2px 0 12px}
-#s-levels .pager{background:#ffffff22;border:1px solid #ffffff55;border-radius:15px;padding:5px 9px}
-#s-levels .lvgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;overflow:auto;align-content:start;padding:2px 2px 8px}
-#s-levels .lv{min-width:0;aspect-ratio:1/1;border-radius:15px;font-size:clamp(19px,5.5vw,26px)}
-#s-levels .daily{flex-shrink:0;margin-top:auto;min-height:74px}
-#s-game .bar{gap:7px}
-#s-game .pill{font-size:clamp(14px,4vw,19px);padding:8px 10px}
-#s-game #gridwrap{flex:1;min-height:180px;margin:6px 0;background:linear-gradient(#ffffff2b,#164da333);border:2px solid #ffffff55;border-radius:22px}
-#s-game #wheelbox{height:min(36vh,290px);min-height:220px;flex-shrink:0}
-#s-game #wheel{width:min(68vw,270px);height:min(68vw,270px);max-width:270px;max-height:270px}
-#s-shop .panel,#s-ranking .panel,#s-settings .panel{background:linear-gradient(145deg,#fffaf4,#dceaff);border:3px solid #fff;border-radius:22px;box-shadow:0 5px 0 #294f9e,0 10px 18px #102d6655;color:#183b79}
-#s-shop .row{min-height:72px}
-#s-shop .row span{font-size:32px}
-#s-shop .row button{white-space:nowrap}
-#s-ranking .rankline{min-height:48px;border:1px solid #fff;border-radius:13px}
-#s-ranking .rankline:first-of-type{border:2px solid #ffe27b}
-#s-settings .setting-line{min-height:54px}
-#s-settings .langs .tab{min-width:44px}
-#s-home{justify-content:flex-end;gap:7px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-#s-home .grow{flex:0 0 1vh}
-#s-home .logo{font-size:clamp(46px,12vw,66px)}
-#s-home .mascot{height:32vh;min-height:175px;max-height:290px}
-#s-home .hi{min-height:20px}
-#s-home .btn{min-height:66px;border-radius:25px;font-size:clamp(19px,5.5vw,25px)}
-#s-home .menu-grid{gap:10px}
-#s-home .menu-tile{min-height:108px;border-radius:22px;font-size:clamp(14px,4vw,19px)}
-#s-home .menu-tile b{font-size:34px}
-#s-language .language-card{width:100%;max-width:360px;margin:auto;padding:22px 18px;border-radius:26px;background:linear-gradient(#fff,#e5edff);border:4px solid #fff;box-shadow:0 8px 0 #344f9e,0 16px 30px #081d5588;color:#173d79}
-#s-language .language-card h2{text-align:center;margin:0 0 18px;font-size:23px}
-#s-language .language-choice{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:16px;padding:12px 16px;margin:8px 0;background:linear-gradient(#e9f3ff,#c9dcff);color:#173d79;font:inherit;font-size:19px;text-align:left;box-shadow:0 3px 0 #a4bde3}
-#s-language .language-choice:active{transform:translateY(2px)}
-#s-language .language-choice span{font-size:25px}
-#s-language .language-choice b{flex:1}
-#s-language .language-choice.selected{background:linear-gradient(#d9ebff,#a8caff);outline:2px solid #4e8be8}
-#s-language .btn{margin-top:18px}
-@media(max-height:740px){
- #s-home .mascot{height:27vh;min-height:140px}
- #s-home .logo{font-size:46px}
- #s-home .tag{font-size:18px}
- #s-home .btn{min-height:56px;padding:10px 14px}
- #s-home .menu-tile{min-height:88px;padding:8px}
- #s-game #wheelbox{height:230px;min-height:205px}
-}
-
-
-#s-win{justify-content:center;align-items:center;background:radial-gradient(circle at 50% 42%,#4aabff66,transparent 52%)}
-#s-win .win-content{width:100%;max-width:430px;text-align:center;padding:18px 14px;border-radius:28px;background:linear-gradient(180deg,#2389f2aa,#124bb8aa);border:3px solid #ffffff99;box-shadow:0 8px 0 #143b91,0 15px 28px #09275c88}
-#s-win .win-stars{font-size:clamp(52px,15vw,78px);letter-spacing:3px;color:#ffd42a;text-shadow:0 4px 0 #b56a08,0 8px 12px #173b79}
-#s-win .win-ribbon{margin:8px -10px 18px;padding:12px 8px;background:linear-gradient(#ffbd36,#f47b08);border:3px solid #ffe49b;border-radius:14px;color:#fff;font-size:clamp(21px,6vw,30px);text-shadow:0 3px 0 #9a4200;box-shadow:0 5px 0 #a64b09}
-#s-win .win-stat{font-size:21px;color:#44251b;margin:9px 0;text-shadow:0 1px #fff8}
-#s-win .win-reward{font-size:36px;color:#ffdc39;text-shadow:0 3px 0 #8b4c00;margin:12px 0}
-#s-win .win-chest{font-size:clamp(100px,28vw,150px);line-height:1.05;filter:drop-shadow(0 8px 5px #1a245766)}
-#s-win .btn{margin:12px auto 0;max-width:310px}
-#s-win .win-home{margin:12px auto 0;display:block;background:linear-gradient(#ba8bff,#7138d8);box-shadow:0 5px 0 #43208e;width:60px;height:60px;font-size:30px}
-
-
-/* Exact mascot extracted from the user's reference panel */
-#s-home .mascot{width:min(48vw,230px);height:min(62vw,285px);min-height:0;max-height:285px;margin:0 auto}
-#s-home .mascot img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 5px #17386a55)}
-
-/* Eight dedicated storybook backgrounds, one per screen */
-.screen{background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important}
-#s-home{background-image:linear-gradient(180deg,#0b58ad22 0%,#0b58ad12 55%,#153d9638 100%),url("assets/backgrounds/01-home.png")!important}
-#s-levels{background-image:linear-gradient(180deg,#0752b4a8 0%,#0752b45c 45%,#164c9a55 100%),url("assets/backgrounds/02-level-select.png")!important}
-#s-game{background-image:linear-gradient(180deg,#0752b466 0%,#0752b433 55%,#163b8655 100%),url("assets/backgrounds/03-gameplay.png")!important}
-#s-win{background-image:linear-gradient(180deg,#0752b433 0%,#0752b422 60%,#163b8655 100%),url("assets/backgrounds/04-level-complete.png")!important}
-#s-shop{background-image:linear-gradient(180deg,#0752b488 0%,#0752b444 55%,#163b8655 100%),url("assets/backgrounds/05-hint-shop.png")!important}
-#s-ranking{background-image:linear-gradient(180deg,#0752b488 0%,#0752b444 55%,#163b8655 100%),url("assets/backgrounds/06-chat-ranking.png")!important}
-#s-settings{background-image:linear-gradient(180deg,#0752b488 0%,#0752b444 55%,#163b8655 100%),url("assets/backgrounds/07-settings.png")!important}
-#s-language{background-image:linear-gradient(180deg,#0752b455 0%,#0752b422 55%,#163b8655 100%),url("assets/backgrounds/08-language.png")!important}
-
-
-/* FOREGROUND ART PASS — drawn UI components, layered above the eight backgrounds */
-.city{display:none!important}
-.screen{isolation:isolate;overflow-y:auto;overscroll-behavior:contain}
-.screen:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#0862ca25 0%,transparent 36%,#153b8a18 100%)}
-.screen>*{position:relative}
-button{cursor:pointer}
-.btn,.ib,.tab,.menu-tile,.lv,.daily,.language-choice{transition:filter .12s,transform .12s}
-.btn:active,.ib:active,.tab:active,.menu-tile:active,.lv:active,.daily:active,.language-choice:active{filter:brightness(1.08);transform:translateY(2px)}
-/* Home foreground */
-#s-home{gap:clamp(5px,1.1vh,12px);justify-content:flex-end;padding-top:clamp(20px,4vh,42px);padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-#s-home .grow{flex:0 0 clamp(3px,1vh,12px)}
-#s-home .logo{font-size:clamp(48px,13vw,68px);letter-spacing:-2px;line-height:1.05;color:#ffd02a;-webkit-text-stroke:5px #71300e;text-shadow:0 5px 0 #78330e,0 9px 0 #42245a,0 13px 14px #09285c99}
-#s-home .tag{font-size:clamp(17px,4.8vw,22px);line-height:1.2;margin:0 0 2px;text-shadow:0 3px 0 #173c91,0 0 8px #173c91}
-#s-home .home-letters{position:absolute;top:31%;left:0;right:0;height:70px;pointer-events:none;z-index:2}
-#s-home .home-letters span{position:absolute;display:grid;place-items:center;width:48px;height:52px;border:4px solid #fff;border-radius:13px;font-size:34px;font-weight:1000;color:#fff;text-shadow:0 2px 0 #16458c;box-shadow:0 5px 0 #16458c,0 8px 12px #09265c66}
-#s-home .home-letters span:first-child{left:23%;top:0;background:linear-gradient(#ffb1c6,#e85c8b);transform:rotate(-7deg)}
-#s-home .home-letters span:last-child{right:18%;top:24px;background:linear-gradient(#a9f56e,#18b44c);transform:rotate(9deg)}
-#s-home .mascot{width:min(58vw,245px);height:clamp(190px,31vh,320px);max-height:320px;min-height:0;margin:0 auto;z-index:1}
-#s-home .mascot img{object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 5px #142d5f66)}
-#s-home .hi{font-size:clamp(16px,5vw,22px);line-height:1.2;min-height:22px;margin:0 0 3px;text-shadow:0 2px 0 #16418f}
-#s-home>.btn{min-height:clamp(58px,7.5vh,76px);font-size:clamp(20px,5.8vw,27px);border-radius:28px;margin-top:2px}
-#s-home #b-telegram{font-size:clamp(16px,4.8vw,22px)}
-#s-home .menu-grid{gap:12px;margin-top:2px}
-#s-home .menu-tile{min-height:clamp(100px,13vh,132px);border-radius:24px;border:3px solid #fff;padding:9px 5px;background:linear-gradient(180deg,#76ceff,#398ef0 55%,#1552bd);box-shadow:0 6px 0 #143d91,0 9px 15px #0a2d6a66,inset 0 2px 0 #fff9;font-size:clamp(14px,4.2vw,20px)}
-#s-home .menu-tile b{font-size:clamp(30px,8vw,42px);line-height:1.1}
-/* Reusable glossy blue headers, buttons, cards and tiles */
-.bar{gap:8px;margin-bottom:10px}
-.bar h2{min-height:48px;display:flex;align-items:center;justify-content:center;font-size:clamp(17px,4.8vw,23px);border:2px solid #9cdbff;border-radius:18px;background:linear-gradient(#2389f7,#0750b9);box-shadow:0 4px 0 #063984,inset 0 2px 0 #fff9}
-.ib{width:46px;height:46px;border:2px solid #b7e6ff;background:linear-gradient(#83d4ff,#2781ed 58%,#1049b5);box-shadow:0 4px 0 #0b3788,0 6px 10px #06295b66,inset 0 2px 0 #fff9}
-.pill{border:2px solid #a8ddff;background:linear-gradient(#1678e6,#0646a8);box-shadow:0 4px 0 #073985,inset 0 2px 0 #ffffff55;border-radius:18px;font-size:clamp(14px,4vw,19px)}
-.tab{border:2px solid #8bcaff;background:linear-gradient(#0d6fdc,#08449e);box-shadow:0 4px 0 #09377e;border-radius:17px}
-.tab.on{border-color:#fff;background:linear-gradient(#fff,#ffe8d6);box-shadow:0 4px 0 #c68f58;color:#173d79}
-.lv{border:2px solid #fff;border-radius:15px;background:linear-gradient(#fff,#c7e4ff 65%,#8bbaf0);box-shadow:0 4px 0 #5788c5,0 6px 10px #123b7855;color:#123e7e;font-size:clamp(20px,5.5vw,27px)}
-.lv em{font-size:12px;color:#2e5790;text-shadow:0 1px #fff}
-.lv.cur{background:linear-gradient(#fff28b,#ffc02a 70%,#f18d05);box-shadow:0 4px 0 #a85d00,0 0 15px #ffe86c;color:#754000}
-.lv.lock{background:linear-gradient(#b9d0ed,#7e9fcd);box-shadow:0 4px 0 #4a6898;color:#e9f3ff}
-.daily{border:3px solid #fff;border-radius:19px;background:linear-gradient(#fff5e8,#ffd7ad);box-shadow:0 5px 0 #b97d38,0 8px 14px #0b2d6855;color:#173d79}
-.daily .go{background:linear-gradient(#ffe66d,#ff9b00);border:2px solid #fff;border-radius:12px;box-shadow:0 3px 0 #a75a00;color:white}
-.panel{border:3px solid #fff;border-radius:22px;background:linear-gradient(145deg,#fffaf5,#e7e9ff 70%,#d6eaff);box-shadow:0 6px 0 #536eb0,0 10px 18px #09275c66;color:#173d79;padding:13px}
-.panel h3{font-size:clamp(19px,5vw,23px);color:#17427e}
-.row{min-height:72px;border:2px solid #fff;border-radius:17px;background:linear-gradient(#fff8f0,#ffdfc2);box-shadow:0 4px 0 #c38c55;color:#183d7c;padding:9px 11px}
-.row span{font-size:clamp(29px,8vw,38px)}
-.row b{font-size:clamp(15px,4vw,19px)}
-.row button{border:2px solid #b7ff8d;border-radius:14px;background:linear-gradient(#8bfa56,#28c13c 60%,#078d2b);box-shadow:0 4px 0 #08712b;color:white;text-shadow:0 1px #17621c;padding:8px 10px;font-size:clamp(14px,3.7vw,17px)}
-/* Level selection — 5-column glossy tiles and daily level card */
-#s-levels .tabs{flex-shrink:0}
-#s-levels .pager{flex-shrink:0;background:#0a54b866;border:1px solid #ffffff66;border-radius:13px;padding:3px 7px}
-#s-levels .pager .ib{width:34px;height:34px;font-size:20px}
-#s-levels #lv-grid{flex:1;min-height:0;align-content:start;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:2px 2px 8px}
-#s-levels .daily{margin-top:auto;flex-shrink:0;min-height:76px}
-/* Gameplay — crossword board and circular letter wheel */
-#s-game .bar{margin-bottom:5px}
-#s-game #gridwrap{flex:1;min-height:220px;background:linear-gradient(#d5eaff55,#184d9c33);border:2px solid #ffffffaa;border-radius:18px;box-shadow:inset 0 0 20px #123e8c44;padding:8px}
-#s-game #grid{filter:drop-shadow(0 3px 3px #0c347b55)}
-#s-game .c{border:2px solid #fff;border-radius:8px;background:linear-gradient(#fff,#dcecff);box-shadow:0 3px 0 #8aa9d4,0 3px 7px #143a7455;color:transparent}
-#s-game .c.on{background:linear-gradient(#fff,#f4e6ff);color:#163d7b;border-color:#fff;box-shadow:0 3px 0 #9d9bc5}
-#s-game #cur{color:#fff;background:#104cae;border:2px solid #fff;box-shadow:0 3px 0 #083783}
-#s-game #wheelbox{height:min(36vh,300px);min-height:220px;flex-shrink:0}
-#s-game #wheel{width:min(68vw,275px);height:min(68vw,275px);max-width:275px;max-height:275px;border:5px solid #fff;background:radial-gradient(circle at 34% 25%,#fff,#f9e9fa 72%,#ddc6e7);box-shadow:0 7px 0 #8d77b4,0 12px 20px #10275c77,inset 0 2px 12px #fff}
-#s-game .wl{font-size:clamp(28px,8vw,36px);color:#173d79}
-#s-game .wl.on{background:#1fba59;color:#fff}
-#s-game .sh,#s-game .hint{bottom:0}
-/* Completion screen — three gold stars, orange ribbon and illustrated treasure chest */
-#s-win{justify-content:center;align-items:center;padding:20px 16px;background-color:#0755bd}
-#s-win .win-content{width:100%;max-width:410px;padding:16px 14px 18px;border:3px solid #fff;border-radius:28px;background:linear-gradient(180deg,#2489f5eF,#0c4eb8ed);box-shadow:0 8px 0 #123b8d,0 15px 28px #09275c88;text-align:center}
-#s-win .win-stars{font-size:clamp(55px,16vw,82px);letter-spacing:2px;color:#ffdc38;-webkit-text-stroke:1px #9a4b00;text-shadow:0 4px 0 #a95d00,0 8px 12px #173b79}
-#s-win .win-ribbon{margin:8px -10px 16px;padding:12px 6px;border:3px solid #ffe6a3;border-radius:12px;background:linear-gradient(#ffca4c,#ff7900);box-shadow:0 5px 0 #a84900;color:#fff;font-size:clamp(20px,6vw,29px);text-shadow:0 3px 0 #9b4300}
-#s-win .win-stat{margin:8px 0;color:#49291d;font-size:clamp(18px,5vw,22px);text-shadow:0 1px #fff}
-#s-win .win-reward{margin:10px 0;color:#ffdf3c;font-size:clamp(30px,9vw,40px);text-shadow:0 3px 0 #925000}
-#s-win .win-chest{width:min(60vw,225px);height:min(45vw,175px);margin:0 auto;background:url("assets/treasure-chest.svg") center/contain no-repeat;font-size:0;filter:drop-shadow(0 8px 5px #17265d77)}
-#s-win .btn{max-width:290px;margin:10px auto 0}
-#s-win .win-home{margin:12px auto 0;display:block;width:58px;height:58px;border:2px solid #fff;background:linear-gradient(#c7a0ff,#7139d8);box-shadow:0 5px 0 #43208e;font-size:30px}
-/* Hint shop, chat rating and settings foreground cards */
-#s-shop .panel,#s-ranking .panel,#s-settings .panel{width:100%;background:linear-gradient(145deg,#fffaf4,#e5e9ff 72%,#d5eaff);border:3px solid #fff;border-radius:22px;box-shadow:0 6px 0 #526eae,0 10px 18px #09275c66;color:#173d79}
-#s-shop .panel .row{margin-top:9px}
-#s-shop .screen-foot{margin-top:auto}
-#s-shop .btn.blue{margin-top:auto}
-#s-ranking .rankline{min-height:48px;margin:6px 0;padding:8px 10px;border:1px solid #fff;border-radius:13px;background:linear-gradient(#fff,#d8e9ff);box-shadow:0 3px 0 #8aaad7;color:#153d7a}
-#s-ranking .rankline:first-of-type{background:linear-gradient(#fff07a,#ffbd2d);border:2px solid #ffe7a0;box-shadow:0 4px 0 #b87908}
-#s-ranking .rankline span{font-size:17px}
-#s-ranking .rankline b{font-size:clamp(14px,3.7vw,17px)}
-#s-ranking .rankline strong{font-size:17px}
-#s-ranking .btn{margin-top:auto}
-#s-settings .panel{margin-top:8px}
-#s-settings .setting-line{min-height:53px;padding:7px 4px;font-size:clamp(15px,4vw,18px);border-bottom:1px solid #8199c655;color:#173d79}
-#s-settings .langs{gap:5px}
-#s-settings .langs .tab{min-width:42px;padding:7px 3px;font-size:14px;border-radius:13px}
-#s-settings button[data-act="export"],#s-settings button[data-act="import"],#s-settings #b-language,#s-settings button[data-act="reset"]{display:none!important}
-#s-settings .settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
-#s-settings .settings-actions .btn{width:100%;min-height:56px;margin:0;padding:10px 6px;font-size:clamp(14px,3.8vw,17px)}
-/* Language picker */
-#s-language .language-card{width:100%;max-width:360px;margin:auto;padding:22px 18px;border:4px solid #fff;border-radius:27px;background:linear-gradient(#fff,#e8edff);box-shadow:0 8px 0 #344f9e,0 16px 30px #081d5588;color:#173d79}
-#s-language .language-card h2{text-align:center;margin:0 0 18px;font-size:clamp(20px,5.5vw,25px)}
-#s-language .language-choice{display:flex;align-items:center;gap:12px;width:100%;margin:9px 0;padding:12px 16px;border:0;border-radius:16px;background:linear-gradient(#eaf4ff,#cbdfff);box-shadow:0 3px 0 #a3bce4;color:#173d79;text-align:left;font:inherit;font-size:clamp(17px,4.6vw,20px)}
-#s-language .language-choice span{font-size:27px}
-#s-language .language-choice.selected{outline:2px solid #4e8be8;background:linear-gradient(#d9ebff,#a8caff)}
-#s-language .btn{margin-top:18px}
-@media(max-height:760px){
- #s-home .mascot{height:25vh;max-height:215px}
- #s-home .logo{font-size:46px}
- #s-home .tag{font-size:18px}
- #s-home>.btn{min-height:53px;padding:9px 12px}
- #s-home .menu-tile{min-height:82px}
- #s-game #wheelbox{height:215px;min-height:200px}
- #s-game #wheel{width:205px;height:205px}
-}
-
-
-/* REFERENCE LAYOUT OVERRIDE — proportional placement for the supplied 4x2 reference */
-.screen{overflow:hidden;gap:0}
-#s-home{display:none;position:absolute;inset:0;padding:0;max-width:520px}
-#s-home.on{display:block}
-#s-home .grow,#s-home .hi,#s-home #b-set0,#s-home .menu-grid{display:none!important}
-#s-home .logo{position:absolute;top:13.5%;left:3%;width:94%;margin:0;font-size:clamp(40px,12vw,64px);line-height:1.05;text-align:center;letter-spacing:-1.5px}
-#s-home .tag{position:absolute;top:28.5%;left:5%;width:90%;margin:0;font-size:clamp(16px,4.7vw,22px);line-height:1.2}
-#s-home .home-letters{position:absolute;top:39%;left:0;right:0;height:72px}
-#s-home .home-letters span{width:clamp(42px,14vw,58px);height:clamp(45px,15vw,62px);font-size:clamp(28px,9vw,38px)}
-#s-home .home-letters span:first-child{left:29%;top:0}
-#s-home .home-letters span:last-child{right:17%;top:30px}
-#s-home .mascot{position:absolute;left:50%;top:38%;transform:translateX(-50%);width:min(66vw,260px);height:38%;max-height:none;min-height:0;margin:0}
-#s-home .mascot img{object-fit:contain;object-position:center center}
-#s-home #b-play{position:absolute;left:12%;top:72%;width:76%;height:10%;min-height:52px;margin:0;padding:8px;font-size:clamp(19px,5.4vw,26px)}
-#s-home #b-telegram{position:absolute;left:12%;top:84%;width:76%;height:9%;min-height:48px;margin:0;padding:8px;font-size:clamp(14px,4vw,19px)}
-/* Level selection: header, mode tabs, 5-column level matrix, daily tile */
-#s-levels{padding:4% 4% calc(4% + env(safe-area-inset-bottom));gap:clamp(7px,1.5vh,13px)}
-#s-levels .bar{margin:0;min-height:8%;gap:8px}
-#s-levels .tabs{margin:0;min-height:8%;gap:8px}
-#s-levels .pager{display:none!important}
-#s-levels #lv-grid{flex:1;min-height:0;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(6px,1.5vw,10px);overflow:hidden;padding:0 2px}
-#s-levels .lv{aspect-ratio:1/1;min-height:0;border-radius:13px;font-size:clamp(18px,5vw,25px)}
-#s-levels .lv em{font-size:clamp(9px,2.5vw,12px)}
-#s-levels .daily{min-height:12%;margin:0;padding:8px 10px}
-#s-levels .daily b{font-size:clamp(14px,4vw,18px)}
-#s-levels .daily small{font-size:clamp(11px,3.2vw,14px)}
-/* Gameplay: compact HUD, crossword, letter wheel and side actions */
-#s-game{padding:4% 4% calc(4% + env(safe-area-inset-bottom));gap:8px}
-#s-game .bar{margin:0;min-height:9%;gap:6px}
-#s-game .bar .ib{width:clamp(38px,12vw,48px);height:clamp(38px,12vw,48px)}
-#s-game .pill{padding:7px 9px;font-size:clamp(13px,3.8vw,18px)}
-#s-game #gridwrap{flex:1;min-height:0;margin:0;border-radius:14px;padding:5px}
-#s-game #wheelbox{height:34%;min-height:190px;max-height:290px;flex-shrink:0}
-#s-game #wheel{width:min(58vw,245px);height:min(58vw,245px)}
-#s-game .wl{width:48px;height:48px;font-size:clamp(27px,8vw,34px)}
-#s-game .sh,#s-game .hint{bottom:3px}
-/* Level complete: full-height reward composition */
-#s-win{padding:5% 4% calc(5% + env(safe-area-inset-bottom));justify-content:center}
-#s-win .win-content{max-width:100%;width:100%;padding:12px 12px 14px;border-radius:23px}
-#s-win .win-stars{font-size:clamp(48px,15vw,74px)}
-#s-win .win-ribbon{font-size:clamp(19px,5.8vw,27px);margin:5px -8px 10px;padding:9px 5px}
-#s-win .win-stat{font-size:clamp(17px,4.8vw,21px);margin:6px 0}
-#s-win .win-reward{font-size:clamp(29px,8.5vw,38px);margin:7px 0}
-#s-win .win-chest{width:min(60vw,220px);height:min(36vw,150px)}
-#s-win .btn{margin:8px auto 0;min-height:52px}
-#s-win .win-home{margin:9px auto 0;width:52px;height:52px}
-/* Shop and ranking: cards sized to the reference panel */
-#s-shop,#s-ranking,#s-settings{padding:4% 4% calc(4% + env(safe-area-inset-bottom));gap:10px}
-#s-shop .bar,#s-ranking .bar,#s-settings .bar{min-height:9%;margin:0}
-#s-shop .panel,#s-ranking .panel,#s-settings .panel{margin:0;padding:10px;border-radius:18px}
-#s-shop .panel .row{min-height:clamp(64px,12vh,82px);margin-top:8px;padding:7px 9px}
-#s-shop .row span{font-size:clamp(26px,8vw,36px)}
-#s-shop .row b{font-size:clamp(14px,3.8vw,18px)}
-#s-shop .row button{padding:7px 8px;font-size:clamp(13px,3.5vw,16px)}
-#s-shop>.btn{margin-top:auto;min-height:54px}
-#s-ranking .panel{padding:10px}
-#s-ranking .rankline{min-height:clamp(38px,6.8vh,50px);margin:5px 0;padding:6px 8px}
-#s-ranking .rankline b,#s-ranking .rankline strong{font-size:clamp(13px,3.7vw,16px)}
-#s-ranking .panel p{margin-top:8px!important}
-#s-ranking>.btn{margin-top:auto;min-height:54px}
-/* Settings: language flags, toggles and two bottom actions */
-#s-settings .panel{padding:10px}
-#s-settings .setting-line{min-height:clamp(45px,8vh,58px);padding:6px 3px;font-size:clamp(14px,3.8vw,17px)}
-#s-settings .langs .tab{min-width:36px;padding:6px 3px;font-size:12px}
-#s-settings .settings-actions{margin-top:auto;gap:8px}
-#s-settings .settings-actions .btn{min-height:52px;font-size:clamp(13px,3.6vw,16px)}
-/* Language dialog remains centered over its own scene */
-#s-language{padding:4%;justify-content:center}
-#s-language .language-card{width:86%;max-width:330px;padding:18px 14px;border-radius:23px}
-#s-language .language-card h2{font-size:clamp(19px,5vw,23px);margin-bottom:13px}
-#s-language .language-choice{margin:7px 0;padding:10px 13px;font-size:clamp(16px,4.2vw,19px)}
-#s-language .language-choice span{font-size:24px}
-#s-language .btn{margin-top:13px;min-height:50px}
-@media(max-height:700px){
- #s-home .logo{top:10%}
- #s-home .tag{top:24%}
- #s-home .mascot{top:34%;height:35%}
- #s-home #b-play{top:70%}
- #s-home #b-telegram{top:82%}
- #s-levels #lv-grid{gap:5px}
- #s-game #wheelbox{height:30%;min-height:175px}
-}
-
-
-/* Actual SVG foreground art assets */
-.ui-icon{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.22em;flex:none;overflow:visible}
-.ib .ui-icon{width:62%;height:62%;vertical-align:middle}
-.daily .di .ui-icon{width:38px;height:38px}
-#b-telegram .ui-icon{width:1.25em;height:1.25em;margin-right:.25em}
-.menu-tile .ui-icon{width:1.55em;height:1.55em}
-#s-shop .row .ui-icon{width:1.45em;height:1.45em}
-#s-win .win-reward .ui-icon{width:1.05em;height:1.05em}
-#s-settings .langs .ui-icon{width:25px;height:19px;vertical-align:middle;margin-right:3px}
-#s-language .language-choice .ui-icon{width:32px;height:24px}
-#s-language .language-choice span{font-size:0}
-#s-game .pill.coin-pill{display:flex;align-items:center;gap:5px}
-#s-game .coin-pill .ui-icon{width:27px;height:27px}
-#s-game .coin-pill span{display:inline-block}
-.avatar{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff,#f4c8a7 48%,#b87555);border:2px solid #fff;box-shadow:0 2px 0 #8aa8d6;color:#17427d;font-size:13px!important;font-weight:1000}
-#s-home .mascot img{object-fit:contain}
-#s-home .home-letters span{font-family:system-ui,sans-serif}
-#s-win .win-stars{display:flex;justify-content:center;gap:4px}
-#s-win .win-stars::before{content:"";display:block;width:0}
-#s-win .win-chest{background-image:url("assets/treasure-chest.svg")}
-
-
-/* SVG icon rendering refinements */
-.ui-icon{width:1.3em;height:1.3em;vertical-align:-.22em}
-#s-game .coin-pill .ui-icon{width:26px;height:26px}
-#s-win .win-stars .win-star{width:1em;height:1em;filter:drop-shadow(0 4px 2px #713b00aa)}
-#s-win .win-reward .ui-icon{width:1.05em;height:1.05em;vertical-align:-.15em}
-#s-shop .bar .pill .ui-icon{width:23px;height:23px;vertical-align:middle}
-#s-shop .row span .ui-icon{width:42px;height:42px;vertical-align:middle}
-#s-ranking .avatar{background:linear-gradient(145deg,#ffd6b3,#d98e66);border:2px solid #fff;box-shadow:0 2px 0 #7e9ac7;color:#163e7a}
-#s-settings .langs .tab{display:flex;align-items:center;justify-content:center;gap:3px}
-#s-language .language-choice .ui-icon{width:32px;height:24px;flex:none}
-#s-home .mascot{z-index:1}
-#s-home .mascot img{width:100%;height:100%;object-fit:contain}
-#s-home #b-telegram .ui-icon{width:1.2em;height:1.2em}
-
-
-#s-home .logo{display:flex;align-items:center;justify-content:center}
-#s-home .logo img{display:block;width:100%;max-width:100%;height:auto;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 2px #17386a66)}
-
-
-#s-ranking .avatar{width:34px;height:34px;overflow:hidden;padding:0;border:0;background:none;box-shadow:none}
-#s-ranking .avatar .ui-icon{width:100%;height:100%;vertical-align:middle}
-#s-levels .level-stars{display:flex;align-items:center;justify-content:center;gap:1px}
-#s-levels .level-star{width:13px;height:13px;vertical-align:middle;filter:drop-shadow(0 1px 1px #6a4b13)}
-#s-levels .lock-icon{width:28px;height:28px;vertical-align:middle}
-#s-shop .row button .ui-icon{width:17px;height:17px;vertical-align:-3px}
-
-#s-game .top-stars{display:inline-flex;gap:1px;vertical-align:middle}#s-game #lvl .ui-icon{width:18px;height:18px;vertical-align:middle}
-
-/* HOTFIX: the home screen has its own inset positioning; cancel the shared
-   centered-screen translate so it fills the complete Telegram viewport. */
-#s-home{
-  left:0!important;
-  right:0!important;
-  width:auto!important;
-  max-width:none!important;
-  transform:none!important;
-}
-
-
-
-/* FINAL PIXEL-ALIGNMENT PASS — based only on the supplied 4×2 reference */
-#app{max-width:100%;background:#58b9f5}
-.screen{
-  max-width:520px;width:100%;
-  background-size:100% 100%!important;
-  background-position:center center!important;
-  background-repeat:no-repeat!important;
-}
-.screen:before{background:none!important}
-#app:before{opacity:0!important}
-.city{display:none!important}
-
-/* Home: title, subtitle, letter tiles, mascot and two actions */
-#s-home{overflow:hidden!important}
-#s-home .logo{top:16.5%!important;left:3%!important;width:94%!important}
-#s-home .tag{top:30.5%!important;left:5%!important;width:90%!important}
-#s-home .home-letters{top:40%!important}
-#s-home .mascot{top:42%!important;width:min(66vw,260px)!important;height:38%!important}
-#s-home #b-play{left:21%!important;top:70.5%!important;width:58%!important;height:10%!important}
-#s-home #b-telegram{left:9%!important;top:84%!important;width:82%!important;height:9%!important}
-
-/* Level picker: compact top controls, five columns and daily card */
-#s-levels{gap:clamp(7px,1.35vh,12px)!important}
-#s-levels .bar{min-height:8%!important}
-#s-levels .tabs{min-height:8%!important}
-#s-levels #lv-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;overflow:hidden!important}
-#s-levels .daily{min-height:12%!important}
-
-/* Gameplay: board above a large circular letter wheel */
-#s-game{gap:7px!important}
-#s-game .bar{min-height:9%!important}
-#s-game #gridwrap{flex:1 1 0!important;min-height:0!important}
-#s-game #wheelbox{height:34%!important;min-height:180px!important;max-height:290px!important}
-#s-game #wheel{width:min(58vw,245px)!important;height:min(58vw,245px)!important}
-
-/* Win screen: stars, orange ribbon, stats, reward chest and actions */
-#s-win{justify-content:center!important}
-#s-win .win-content{max-width:100%!important;width:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0 8px!important}
-#s-win .win-stars{margin:0 0 3px!important}
-#s-win .win-ribbon{margin:5px -8px 10px!important}
-#s-win .win-chest{width:min(60vw,220px)!important;height:min(36vw,150px)!important}
-
-/* Shop, ranking and settings: same compact pale cards as the reference */
-#s-shop,#s-ranking,#s-settings{gap:10px!important}
-#s-shop .panel,#s-ranking .panel,#s-settings .panel{margin:0!important;padding:10px!important}
-#s-shop .panel .row{min-height:clamp(64px,12vh,82px)!important}
-#s-ranking .rankline{min-height:clamp(38px,6.8vh,50px)!important}
-#s-settings .setting-line{min-height:clamp(45px,8vh,58px)!important}
-#s-settings .settings-actions{margin-top:auto!important}
-
-/* Language chooser stays centered over its own illustrated scene */
-#s-language{justify-content:center!important;padding:4%!important}
-#s-language .language-card{width:86%!important;max-width:330px!important}
-
-@media(max-height:700px){
-  #s-home .logo{top:13%!important}
-  #s-home .tag{top:25%!important}
-  #s-home .mascot{top:37%!important;height:35%!important}
-  #s-home #b-play{top:69%!important}
-  #s-home #b-telegram{top:82%!important}
-  #s-game #wheelbox{height:30%!important;min-height:165px!important}
-}
-
-
-
-/* HOME SCREEN — exact composition from reference panel 1 */
-#s-home{
-  display:none!important;
-  position:absolute!important;inset:0!important;
-  width:100%!important;max-width:none!important;
-  padding:0!important;margin:0!important;
-  overflow:hidden!important;
-}
-#s-home.on{display:block!important}
-#s-home .grow,#s-home .hi,#s-home #b-set0,#s-home .menu-grid{display:none!important}
-#s-home .logo{
-  position:absolute!important;top:16.5%!important;left:3%!important;width:94%!important;
-  margin:0!important;font-size:clamp(43px,12vw,66px)!important;
-  line-height:1.05!important;z-index:5!important;
-}
-#s-home .tag{
-  position:absolute!important;top:30.5%!important;left:5%!important;width:90%!important;
-  margin:0!important;font-size:clamp(16px,4.8vw,22px)!important;line-height:1.2!important;z-index:5!important;
-}
-#s-home .home-letters{position:absolute!important;top:40%!important;left:0!important;right:0!important;height:75px!important;z-index:3!important}
-#s-home .home-letters span{position:absolute!important;width:clamp(42px,14vw,58px)!important;height:clamp(45px,15vw,62px)!important}
-#s-home .home-letters span:first-child{left:44%!important;top:0!important}
-#s-home .home-letters span:last-child{right:18%!important;top:24px!important}
-#s-home .mascot{
-  display:block!important;position:absolute!important;
-  left:0!important;right:auto!important;top:42%!important;
-  transform:none!important;width:min(62vw,285px)!important;height:42%!important;
-  max-width:none!important;max-height:none!important;min-height:0!important;
-  margin:0!important;z-index:2!important;
-}
-#s-home .mascot img{
-  display:block!important;width:100%!important;height:100%!important;
-  object-fit:contain!important;object-position:left bottom!important;
-}
-#s-home #b-play{
-  display:block!important;position:absolute!important;
-  left:39%!important;top:70.5%!important;width:57%!important;height:10.5%!important;
-  min-height:54px!important;margin:0!important;padding:8px!important;
-  z-index:4!important;font-size:clamp(18px,5.5vw,26px)!important;
-}
-#s-home #b-telegram{
-  display:block!important;position:absolute!important;
-  left:9%!important;top:84%!important;width:82%!important;height:9%!important;
-  min-height:48px!important;margin:0!important;padding:8px!important;
-  z-index:5!important;font-size:clamp(15px,4.7vw,21px)!important;
-}
-@media(max-height:700px){
-  #s-home .logo{top:15%!important}
-  #s-home .tag{top:28.5%!important}
-  #s-home .mascot{top:40%!important;height:41%!important}
-  #s-home #b-play{top:69%!important}
-  #s-home #b-telegram{top:83%!important}
-}
-
-
-
-/* REFERENCE ART + TYPOGRAPHY PASS */
-
-html,body,#app,button,input,select,textarea{
-  font-family:"Roboto Condensed","Arial Narrow",Roboto,system-ui,sans-serif!important;
-  font-weight:800;
-}
-.logo img{
-  display:block!important;
-  width:100%!important;
-  height:auto!important;
-  max-height:100%!important;
-  object-fit:contain!important;
-}
-#s-home .logo{
-  position:absolute!important;top:16.5%!important;left:3%!important;width:94%!important;
-  margin:0!important;line-height:1!important;z-index:6!important;
-}
-#s-home .tag{
-  position:absolute!important;top:30.5%!important;left:5%!important;width:90%!important;
-  margin:0!important;font-family:"Roboto Condensed","Arial Narrow",Roboto,sans-serif!important;
-  font-weight:900!important;font-size:clamp(18px,5vw,23px)!important;
-  line-height:1.16!important;text-align:center!important;color:#fff!important;
-  text-shadow:0 3px 0 #173c91,0 0 7px #173c91!important;z-index:6!important;
-}
-#s-home .home-letters{
-  position:absolute!important;top:40%!important;left:0!important;right:0!important;
-  height:75px!important;z-index:4!important;
-}
-#s-home .home-letters span:first-child{left:29%!important;top:0!important}
-#s-home .home-letters span:last-child{right:18%!important;top:24px!important}
-#s-home .mascot{
-  display:block!important;position:absolute!important;left:0!important;right:auto!important;
-  top:42%!important;transform:none!important;width:min(62vw,285px)!important;height:42%!important;
-  max-width:none!important;max-height:none!important;min-height:0!important;
-  margin:0!important;z-index:3!important;filter:drop-shadow(0 8px 5px #142d5f66)!important;
-}
-#s-home .mascot img{
-  display:block!important;width:100%!important;height:100%!important;
-  object-fit:contain!important;object-position:left bottom!important;
-}
-#s-home #b-play{
-  display:block!important;position:absolute!important;left:39%!important;top:70.5%!important;
-  width:57%!important;height:10.5%!important;min-height:54px!important;
-  margin:0!important;padding:8px!important;z-index:5!important;
-  font-family:"Roboto Condensed","Arial Narrow",Roboto,sans-serif!important;
-  font-size:clamp(19px,5.5vw,27px)!important;font-weight:900!important;
-}
-#s-home #b-telegram{
-  display:block!important;position:absolute!important;left:9%!important;top:84%!important;
-  width:82%!important;height:9%!important;min-height:48px!important;
-  margin:0!important;padding:8px!important;z-index:6!important;
-  font-family:"Roboto Condensed","Arial Narrow",Roboto,sans-serif!important;
-  font-size:clamp(16px,4.8vw,22px)!important;font-weight:900!important;
-}
-#s-home .btn{border-radius:26px!important;border:3px solid #fff!important}
-#s-home #b-play{background:linear-gradient(#8aff62 0%,#31d442 52%,#0a9c2c 100%)!important;box-shadow:0 6px 0 #08712b,0 9px 16px #092c6a66,inset 0 2px 0 #fff!important}
-#s-home #b-telegram{background:linear-gradient(#7dd3ff,#318cf5 55%,#1552c4)!important;box-shadow:0 6px 0 #123b91,0 9px 16px #092c6a66,inset 0 2px 0 #fff!important}
-@media(max-height:700px){
-  #s-home .logo{top:14%!important}
-  #s-home .tag{top:27.5%!important}
-  #s-home .mascot{top:39%!important;height:41%!important}
-  #s-home #b-play{top:69%!important}
-  #s-home #b-telegram{top:82%!important}
-}
-
-
-
-/* Exact supplied home artwork. Original pixels are loaded from the checked-in ZIP. */
-#s-home{padding:0!important;overflow:hidden!important;background:#72c8f5!important}
-#s-home>#home-reference-art{
-  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-  z-index:1!important;overflow:hidden!important;pointer-events:none!important;
-}
-#home-reference-image{
-  display:block!important;width:100%!important;height:100%!important;
-  object-fit:fill!important;object-position:center!important;
-}
-#s-home>:not(#home-reference-art):not(#b-play):not(#b-telegram){display:none!important}
-#s-home #b-play,#s-home #b-telegram{
-  position:absolute!important;display:block!important;z-index:3!important;
-  margin:0!important;padding:0!important;min-height:0!important;
-  border:0!important;border-radius:0!important;background:transparent!important;
-  box-shadow:none!important;color:transparent!important;text-shadow:none!important;
-  font-size:0!important;line-height:0!important;opacity:0!important;
-  overflow:hidden!important;
-}
-#s-home #b-play{
-  left:38.4%!important;top:64.2%!important;width:60.5%!important;height:11.2%!important;
-}
-#s-home #b-telegram{
-  left:13%!important;top:75%!important;width:79%!important;height:10%!important;
-}
-#s-home #b-play:focus-visible,#s-home #b-telegram:focus-visible{
-  opacity:.18!important;outline:3px solid #fff!important;background:#fff!important;
-}
-
-
-
-/* New SVG title screen: image supplies all art; invisible hit areas preserve game actions. */
-#s-home{position:relative!important;padding:0!important;overflow:hidden!important;background:#168fe9!important}
-#s-home>#home-reference-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:1!important;overflow:hidden!important;pointer-events:none!important}
-#home-reference-image{display:block!important;width:100%!important;height:100%!important;object-fit:fill!important;object-position:center!important}
-#s-home>:not(#home-reference-art):not(#b-play):not(#b-telegram){display:none!important}
-#s-home #b-play,#s-home #b-telegram{position:absolute!important;display:block!important;z-index:4!important;margin:0!important;padding:0!important;min-height:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:transparent!important;font-size:0!important;opacity:0!important;overflow:hidden!important}
-#s-home #b-play{left:44.5%!important;top:67.0%!important;width:53%!important;height:9.5%!important}
-#s-home #b-telegram{left:10.5%!important;top:79.0%!important;width:79%!important;height:9.0%!important}
-#s-home #b-play:focus-visible,#s-home #b-telegram:focus-visible{opacity:.15!important;outline:3px solid #fff!important;background:#fff!important}
-
-
-/* RESTORE: exact original home artwork from the repository ZIP + supplied screen backgrounds */
-#app{background:#178fe9!important}
-.screen{background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}
-#s-home{padding:0!important;gap:0!important;overflow:hidden!important;background:#178fe9!important}
-#s-home>#home-reference-art{position:absolute!important;inset:0!important;z-index:1!important;display:block!important;pointer-events:none!important;overflow:hidden!important}
-#home-reference-image{display:block!important;width:100%!important;height:100%!important;object-fit:fill!important}
-#s-home>:not(#home-reference-art):not(#b-play):not(#b-telegram){display:none!important}
-#s-home #b-play,#s-home #b-telegram{position:absolute!important;display:block!important;z-index:3!important;margin:0!important;padding:0!important;min-height:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:transparent!important;text-shadow:none!important;font-size:0!important;line-height:0!important;opacity:0!important;overflow:hidden!important}
-#s-home #b-play{left:38.05%!important;top:63.63%!important;width:58.86%!important;height:10.70%!important}
-#s-home #b-telegram{left:13.08%!important;top:74.33%!important;width:77.29%!important;height:9.09%!important}
-#s-home #b-play:focus-visible,#s-home #b-telegram:focus-visible{opacity:.18!important;outline:3px solid white!important;background:white!important}
-#s-home.home-art-fallback{background-image:url('assets/backgrounds/01-home.png')!important}
-#s-levels{background-image:url('assets/backgrounds/02-level-select.png')!important}
-#s-game{background-image:url('assets/backgrounds/03-gameplay.png')!important}
-#s-win{background-image:url('assets/backgrounds/04-level-complete.png')!important}
-#s-shop{background-image:url('assets/backgrounds/05-hint-shop.png')!important}
-#s-ranking{background-image:url('assets/backgrounds/06-chat-ranking.png')!important}
-#s-settings{background-image:url('assets/backgrounds/07-settings.png')!important}
-#s-language{background-image:url('assets/backgrounds/08-language.png')!important}
-#s-home .city,#s-levels .city,#s-game .city,#s-win .city,#s-shop .city,#s-ranking .city,#s-settings .city,#s-language .city{display:none!important}
-
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#3e9e3a}
+#app{position:relative;max-width:480px;height:100dvh;margin:0 auto;overflow:hidden;background:#5aaaf0}
+.scr{position:relative;z-index:1;height:100%;padding:14px 14px 40px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.top,.bar,.hud{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bar{background:rgba(30,90,200,.55);border:2px solid #fff6;border-radius:22px;padding:8px 12px;color:#fff;font-size:19px}
+.ib{width:46px;height:46px;border-radius:50%;border:2px solid #fff8;background:linear-gradient(#4aa3ff,#2468d8);color:#fff;font-size:21px;box-shadow:0 3px 0 #1a4aa0;position:relative}
+.ib i{position:absolute;right:-4px;bottom:-4px;background:#ffb300;color:#4a2c00;font-style:normal;font-size:12px;font-weight:700;min-width:20px;height:20px;border-radius:10px;line-height:20px}
+.btn{border:0;border-radius:22px;padding:14px 22px;font-size:20px;font-weight:800;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25);text-shadow:0 2px 0 rgba(0,0,0,.2);cursor:pointer}
+.btn:active,.ib:active,.tile:active{transform:translateY(2px)}
+.btn.g{background:linear-gradient(#58d84a,#2fa52a)}.btn.b{background:linear-gradient(#4aa3ff,#2468d8)}.btn.p{background:linear-gradient(#a068ff,#6a3ad0)}
+.btn.big{font-size:26px;padding:16px 46px}
+.menu .logo{margin:10px 0 0;font-size:54px;color:#ffc933;-webkit-text-stroke:3px #8a3a00;paint-order:stroke fill;text-shadow:0 5px 0 #8a3a00;letter-spacing:1px}
+.tag{margin:0;text-align:center;color:#17407f;font-weight:700;font-size:20px;text-shadow:0 1px 0 #fff8}
+.btm{margin-top:auto;display:flex;flex-direction:column;gap:14px;width:80%;align-items:stretch;margin-bottom:30px}
+.tabs{display:flex;gap:10px;width:100%}.tab{flex:1;border:0;border-radius:20px;padding:11px;font-size:17px;font-weight:700;background:#2468d8;color:#fff}.tab.on{background:#fff;color:#1a4aa0}
+.lv{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;width:100%}
+.tile{aspect-ratio:1;border:2px solid #fff9;border-radius:16px;background:linear-gradient(#8fb9ff,#5a8be0);color:#fff;font-size:26px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 #3a63b0}
+.tile small{font-size:11px;color:#ffd84a;letter-spacing:1px}.tile.cur{background:linear-gradient(#ffd54a,#f0a010);box-shadow:0 3px 0 #b87000}
+.tile.lock{background:#8ea3c4aa;box-shadow:none;font-size:20px;opacity:.8}
+.daily{width:100%;margin-top:auto;margin-bottom:30px;display:flex;align-items:center;gap:12px;background:#fffd;border:0;border-radius:20px;padding:12px 16px;font-size:20px;color:#1a4aa0;text-align:left;box-shadow:0 4px 0 #0002}
+.daily span{flex:1;display:flex;flex-direction:column}.daily small{font-size:15px;color:#555}.daily em{font-style:normal;background:#ffa820;color:#fff;border-radius:8px;padding:4px 10px}
+.coin{display:flex;align-items:center;gap:6px;background:#fffd;border-radius:22px;padding:6px 8px 6px 12px;font-size:19px;color:#1a4aa0}
+.plus{width:26px;height:26px;border-radius:50%;border:0;background:#3fc43f;color:#fff;font-size:18px;font-weight:800;line-height:1}
+.lvb{background:#fffd;border-radius:18px;padding:8px 14px;font-weight:800;color:#1a4aa0}
+#gridw{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+#grid{position:relative}
+.cell{position:absolute;border-radius:9px;background:#ffffffc8;box-shadow:0 2px 0 #0003;display:flex;align-items:center;justify-content:center;font-weight:800;color:#18407f}
+.cell.op{background:linear-gradient(#fff,#e8f0ff);animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.2)}}
+#prev{height:36px;min-width:60px;padding:0 18px;border-radius:18px;background:#2468d8;color:#fff;font-size:24px;font-weight:800;line-height:36px;letter-spacing:4px;opacity:0;transition:.1s}#prev.show{opacity:1}
+.wheelw{position:relative;width:100%;height:270px;display:flex;justify-content:center;margin-bottom:30px}
+#wheel{position:relative;width:260px;height:260px;border-radius:50%;background:#fffe;box-shadow:0 6px 0 #0002;touch-action:none}
+#wheel.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#trail{position:absolute;inset:0;pointer-events:none}#trail polyline{fill:none;stroke:#2e8bff;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+.lt{position:absolute;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#18407f;pointer-events:none}
+.lt.on{background:#2e8bff;color:#fff}
+.sq{position:absolute;bottom:0}.sq.l{left:6px}.sq.r{right:6px}.sq.r2{right:6px;bottom:56px}
+.stars{font-size:62px;filter:drop-shadow(0 4px 0 #b07000);margin-top:20px}
+.rib{background:linear-gradient(#ff9a2a,#e8651a);color:#fff;font-size:28px;font-weight:800;padding:10px 30px;border-radius:10px;margin-top:-6px;box-shadow:0 5px 0 #a04010;text-shadow:0 2px 0 #0004}
+.res{text-align:center;font-size:22px;font-weight:800;color:#18407f;line-height:1.5;margin-top:10px}
+.reward{font-size:40px;font-weight:800;color:#ff9a00;text-shadow:0 2px 0 #fff}.chest{font-size:90px;filter:drop-shadow(0 6px 4px #0003)}
+.panel{width:100%;background:#fffe;border-radius:22px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:#fff;color:#18407f;font-size:19px;font-weight:700}
+.item .ic{font-size:36px}.item span{flex:1}.item .btn{padding:8px 14px;font-size:17px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:#fff;color:#18407f;font-weight:700;font-size:18px}
+.row.me,.row.first{background:linear-gradient(#ffd54a,#f0a010)}.row b{width:22px}.row span{flex:1}
+.demo{display:inline-block;background:#e84a4a;color:#fff;font-size:11px;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+#modal{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:#0007;padding:20px}#modal.on{display:flex}
+.mod{width:100%;background:linear-gradient(#fff,#e6efff);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px;color:#18407f;box-shadow:0 10px 30px #0006}
+.mh{display:flex;align-items:center;justify-content:space-between;font-size:22px}.mh b{flex:1;text-align:center}
+.x{width:36px;height:36px;border-radius:50%;border:0;background:#fff;font-size:18px;font-weight:800;color:#1a4aa0}
+.set{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:700;padding:6px 4px}
+.fl{width:46px;height:40px;border-radius:12px;border:2px solid transparent;background:#fff;font-size:24px;margin-left:6px}.fl.on{border-color:#2e8bff}
+.sw{width:56px;height:30px;border-radius:15px;background:#aab;position:relative;transition:.2s;display:inline-block}.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:#35c13a}.sw.on::after{left:29px}
+.two{display:flex;gap:10px}.two .btn{flex:1;padding:12px 8px;font-size:17px}
+.lrow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:#e3ecfb;font-size:20px;font-weight:700;border:2px solid transparent;width:100%;color:#18407f}.lrow.on{background:#cfe0ff;border-color:#2e8bff}.lrow i{font-style:normal;font-size:28px}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:30;background:#18407fee;color:#fff;padding:10px 18px;border-radius:16px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;text-align:center;max-width:90%}#toast.on{opacity:1}
 </style>
 </head>
 <body>
-<div id="app">
-<div class="city"><svg style="width:100%;height:100%;display:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520">
-<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8bd8ff"/><stop offset="1" stop-color="#f2d6ff"/></linearGradient><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#ffc6a5"/><stop offset="1" stop-color="#d47bb7"/></linearGradient><linearGradient id="blue" x2="0" y2="1"><stop stop-color="#a8dfff"/><stop offset="1" stop-color="#6585d9"/></linearGradient></defs>
-<rect width="900" height="520" fill="url(#sky)"/>
-<g fill="#fff" opacity=".75"><ellipse cx="110" cy="82" rx="80" ry="25"/><ellipse cx="150" cy="67" rx="44" ry="32"/><ellipse cx="745" cy="93" rx="95" ry="28"/><ellipse cx="790" cy="72" rx="52" ry="35"/></g>
-<path d="M0 390 Q180 310 330 380 T650 365 T900 350 V520 H0Z" fill="#73b96e"/>
-<g stroke="#7751a0" stroke-width="7">
-<path d="M15 520V245L90 170L165 245V520Z" fill="url(#wall)"/><path d="M48 245V105L90 48L132 105V245Z" fill="#f2ad63"/><path d="M40 105H140L90 48Z" fill="#e96b83"/>
-<path d="M185 520V295L255 225L325 295V520Z" fill="#9d9ce8"/><path d="M224 295V145L255 95L286 145V295Z" fill="#ffce72"/><path d="M215 145H295L255 95Z" fill="#ed7d98"/>
-<path d="M570 520V280L650 205L730 280V520Z" fill="#f3b1a3"/><path d="M613 280V125L650 73L687 125V280Z" fill="#79c5e9"/><path d="M600 125H700L650 73Z" fill="#ed7d98"/>
-<path d="M735 520V245L815 170L895 245V520Z" fill="#8bb8ed"/><path d="M775 245V100L815 48L855 100V245Z" fill="#f5c16d"/><path d="M765 100H865L815 48Z" fill="#e86c91"/>
-</g>
-<g fill="#fff4bd" stroke="#805b9b" stroke-width="5"><path d="M45 315h35v65H45zM105 315h35v65h-35zM45 410h35v65H45zM105 410h35v65h-35z"/><path d="M215 350h35v65h-35zM270 350h35v65h-35zM215 445h35v65h-35zM270 445h35v65h-35z"/><path d="M610 320h35v65h-35zM665 320h35v65h-35zM610 415h35v65h-35zM665 415h35v65h-35z"/><path d="M775 315h35v65h-35zM835 315h35v65h-35zM775 410h35v65h-35zM835 410h35v65h-35z"/></g>
-<path d="M0 500 Q220 455 440 495 T900 480 V520 H0Z" fill="#6d9fd9" opacity=".75"/>
-</svg></div>
-
-<section class="screen" id="s-home">
-  <div id="home-reference-art" aria-hidden="true"><img id="home-reference-image" alt="Оригинальный экран Буквограда"></div>
-  <div class="grow"></div>
-  <h1 class="logo" aria-label="Буквоград"><img src="assets/bukvograd-logo.svg" alt="Буквоград"></h1>
-  <p class="tag" data-i="tag"></p>
-  <div class="home-letters" aria-hidden="true"><span>Б</span><span>В</span></div><div class="mascot"><img src="assets/reference-mascot.svg" alt="Кот Буквограда"></div>
-  <p class="hi" id="hi"></p>
-  <button class="btn" id="b-play" data-i="play"></button>
-  <button class="btn blue" id="b-telegram"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#telegram"></use></svg> Войти через Telegram</button>
-  <button class="btn blue" id="b-set0" data-i="settings"></button>
-  <div class="menu-grid">
-    <button class="menu-tile" id="b-rank"><b><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#trophy"></use></svg></b><span data-i="rating"></span></button>
-    <button class="menu-tile" id="b-shop-home"><b><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#bulb"></use></svg></b><span data-i="shop"></span></button>
-  </div>
-</section>
-
-<section class="screen" id="s-levels">
-  <div class="bar"><button class="ib" data-go="home"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#home"></use></svg></button><h2 data-i="levels"></h2><button class="ib" id="b-set"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#gear"></use></svg></button></div>
-  <div class="tabs"><button class="tab on" data-i="tabN"></button><button class="tab" id="t-er" data-i="tabE"></button></div>
-  <div class="pager"><button class="ib" id="pg-prev">‹</button><span id="pgt"></span><button class="ib" id="pg-next">›</button></div>
-  <div id="lv-grid" class="lvgrid"></div>
-  <button class="daily" id="b-daily"><span class="di"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#calendar"></use></svg></span><span><b data-i="daily"></b><small id="dt"></small></span><span class="go">▶</span></button>
-</section>
-
-<section class="screen" id="s-game">
-  <div class="bar"><button class="ib" id="b-pause"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#pause"></use></svg></button><div class="pill coin-pill" id="coins"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#coin"></use></svg><span></span></div><div class="pill cn" id="lvl"></div><button class="ib" id="b-game-shop"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#bulb"></use></svg></button></div>
-  <div id="gridwrap"><div id="grid"></div></div>
-  <div id="cur"></div>
-  <div id="wheelbox">
-    <button class="ib sh" id="b-shuf"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#shuffle"></use></svg></button>
-    <div id="wheel"><svg id="trail"></svg></div>
-    <button class="ib hint" id="b-hint"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#bulb"></use></svg></button>
-  </div>
-</section>
-
-
-<section class="screen" id="s-shop">
-  <div class="bar"><button class="ib" data-go="game">←</button><h2 data-i="shop"></h2><div class="pill" id="shop-coins"></div></div>
-  <div class="panel"><h3 data-i="shop"></h3>
-    <div class="row"><span><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#bulb"></use></svg></span><b data-i="hL"></b><button data-buy="l">100 <svg class="ui-icon"><use href="assets/ui-kit.svg#coin"></use></svg></button></div>
-    <div class="row"><span><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#wand"></use></svg></span><b data-i="hW"></b><button data-buy="w">200 <svg class="ui-icon"><use href="assets/ui-kit.svg#coin"></use></svg></button></div>
-    <div class="row"><span><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#shuffle"></use></svg></span><b data-i="shuffle"></b><button data-buy="shuffle">150 <svg class="ui-icon"><use href="assets/ui-kit.svg#coin"></use></svg></button></div>
-    
-  </div>
-  <div class="grow"></div><button class="btn blue" data-go="game" data-i="back"></button>
-</section>
-<section class="screen" id="s-ranking">
-  <div class="bar"><button class="ib" data-go="home"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#home"></use></svg></button><h2 data-i="rating"></h2><button class="ib" data-go="settings"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#gear"></use></svg></button></div>
-  <div class="panel"><h3 data-i="rankTitle"></h3><div class="rankline"><span>1</span><span class="avatar"><svg class="ui-icon"><use href="assets/ui-kit.svg#avatar-1"></use></svg></span><b>Chat Warriors</b><strong>2450</strong></div>
-    <div class="rankline"><span>2</span><span class="avatar"><svg class="ui-icon"><use href="assets/ui-kit.svg#avatar-2"></use></svg></span><b>Буквоманы</b><strong>2310</strong></div>
-    <div class="rankline"><span>3</span><span class="avatar"><svg class="ui-icon"><use href="assets/ui-kit.svg#avatar-3"></use></svg></span><b>Умники</b><strong>2200</strong></div>
-    <div class="rankline"><span>4</span><span class="avatar"><svg class="ui-icon"><use href="assets/ui-kit.svg#avatar-4"></use></svg></span><b>Книжные</b><strong>2100</strong></div>
-    <div class="rankline"><span>5</span><span class="avatar"><svg class="ui-icon"><use href="assets/ui-kit.svg#avatar-5"></use></svg></span><b>Эрудиты</b><strong>1980</strong></div>
-    <p style="text-align:center;margin:12px 0 0;font-size:13px;color:#5574a7" data-i="rankDemo"></p>
-  </div>
-  <div class="grow"></div><button class="btn blue" data-go="home" data-i="back"></button>
-</section>
-<section class="screen" id="s-settings">
-  <div class="bar"><button class="ib" data-go="home">🏠</button><h2 data-i="settings"></h2><button class="ib" data-go="home">✕</button></div>
-  <div class="panel"><h3 data-i="settings"></h3>
-    <div class="setting-line"><b data-i="lang"></b><div class="langs" style="margin:0"><button class="tab" data-lang="ru"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#flag-ru"></use></svg> RU</button><button class="tab" data-lang="en"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#flag-uk"></use></svg> EN</button><button class="tab" data-lang="uk"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#flag-ua"></use></svg> UA</button></div></div>
-    <div class="setting-line"><span data-i="sound"></span><button class="switch on" data-switch="sound"></button></div>
-    <div class="setting-line"><span data-i="music"></span><button class="switch on" data-switch="music"></button></div>
-    <div class="setting-line"><span data-i="notify"></span><button class="switch on" data-switch="notify"></button></div>
-  </div>
-  <button class="btn blue" data-act="export" data-i="export"></button>
-  <button class="btn blue" data-act="import" data-i="import"></button>
-  <div class="settings-actions"><button class="btn blue" data-go="home" data-i="about"></button><button class="btn blue" data-go="home" data-i="support"></button></div>
-  <button class="btn blue" id="b-language">🌐 Выберите язык</button>
-  <button class="btn" data-act="reset" data-i="reset"></button>
-</section>
-<section class="screen" id="s-win">
-  <div class="win-content">
-    <div class="win-stars" id="win-stars">★★★</div>
-    <div class="win-ribbon" id="win-title">Уровень пройден!</div>
-    <div class="win-stat" id="win-time">Время: 00:42</div>
-    <div class="win-stat" id="win-words">Слова: 7</div>
-    <div class="win-reward" id="win-reward"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#coin"></use></svg> +30</div>
-    <div class="win-chest" aria-label="Сундук с монетами"></div>
-    <button class="btn" id="b-win-next">Следующий</button>
-    <button class="ib win-home" id="b-win-home">⌂</button>
-  </div>
-</section>
-<section class="screen" id="s-language">
-  <div class="language-card">
-    <h2>Выберите язык</h2>
-    <button class="language-choice" data-set-language="ru"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#flag-ru"></use></svg><b>Русский</b></button>
-    <button class="language-choice" data-set-language="en"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#flag-uk"></use></svg><b>English</b></button>
-    <button class="language-choice" data-set-language="uk"><svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#flag-ua"></use></svg><b>Українська</b></button>
-    <button class="btn" id="b-language-ok">OK</button>
-  </div>
-</section>
-<div class="modal" id="m"><div class="card" id="mc"></div></div>
-<input id="save-file" type="file" accept="application/json,.json" hidden><div id="toast"></div>
-</div>
-
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
 <script>
-//#PURE
-const RAW={
-ru:"КОТ ДОМ ЛЕС СОН НОС РОТ ЛУК МАК РАК БАК ЛОБ ЛЕВ ДУБ ЗУБ МЕД ХОР ШАР ЖУК СОК СЫН ДЫМ ЛЕД СЫР СОМ ТОК ТОН МИР ЛАК ГОД РОД ЛОТ КИТ ЛИС ШОК РОГ ДАР ОСА ФОН ЛЕН ТОП ПЕС ВОР РОВ ОКО АКТ БОТ ШАГ РОК РОМ МАРШ ШАРМ КАРМА КОРТ ДОМА МОДА НОТА ЛУНА ВОДА ИГРА РУКА НОГА ГОРА РЕКА ЗИМА ЛЕТО ПЕНА МОРЕ ПОЛЕ СТОЛ ЛИСА МИНА ШИНА ЛАПА ПЛАН ПЛЕН ПЛОТ КОРА РОТА КРОТ БОЛТ ТЕЛО ТАРА ВАТА ТИНА РАНА КОЛА МОСТ СТОП ПОСТ ПОРТ СОРТ ТОРС РЫБА ВОЛК ДВОР СЛОН СОЛЬ ЛЕНЬ ТЕНЬ ДЕНЬ ПАРК РОСА ТУЧА ДАЧА РЫБКА ПЕСОК ГОРОД ТРАВА СТОЛБ ШКОЛА ЛЕНТА ПЛАТА ПЛАТО ЛАПТА КАРТА НИТКА СМЕТА МЕСТО СПОРТ ВРАТА КОРОВА ЛОПАТА МАШИНА ДОРОГА ПАЛЬТО КАРТОН ПЛАНЕТА ТЕЛЕФОН САМОЛЕТ КАРТИНА РОМАШКА",
-uk:"КІТ ДІМ ЛІС СОН НІС ЛУК МАК РАК БАК ЛЕВ ДУБ ЗУБ МЕД ХОР ШАР ЖУК СІК СИН ДИМ ЛІД СИР СОМ ТОК ТОН МИР РІК ВІК ГІД КИТ ЛАК ДАР РОГ ОКО АКТ ПЕС ЛОТ ФОН ШОК ТОП ГРА МАРШ ШАРМ КАРМА КОРТ НОТА ЛУНА ВОДА РУКА НОГА ГОРА РІКА ЗИМА ЛІТО МОРЕ ПОЛЕ СТІЛ ЛИСА МІНА ШИНА ЛАПА ПЛАН КОРА РОТА КРОВ ТІЛО МІСТ ПОРТ СОРТ ТОРС СТОП ПОСТ ВАТА ТАРА ТИНА РАНА ШАНА КОЛА ВОВК СЛОН ДАЧА ТУЧА РОСА ПАРК ДЕНЬ ТІНЬ СІЛЬ РИБА РИБКА ЗІРКА ЛІТАК КНИГА ШКОЛА ТРАВА ЛЕНТА ПЛАТА ПЛАТО КАРТА НИТКА МІСТО СПОРТ СТОВП ТАЛАН СТІНА КОРОВА ЛОПАТА МАШИНА ДОРОГА ПАЛЬТО КАРТОН ПЛАНЕТА САМОЛІТ КАРТИНА РОМАШКА ТЕЛЕФОН",
-en:"CAT DOG SUN MAP HAT BAT RAT PEN TEN NET ANT ART ARM ASH BED BOX BUS CAR CUP EAR EGG EYE FAN FOX HEN ICE JAM KEY LEG LIP MAN MUG NUT OWL PIG RED RIB ROD SEA SIT TEA TIN TOE WET WIN ZOO AGE ARE ERA EAT ATE ONE OAR END AND OLD MET MAT PAT PAN TAN PET PEA TAP NAP DIG BIG BID RID GOD NOD RAN RAG TIE SET YEN MEN NEW WIT RIM TIME ITEM EMIT MITE LAKE LANE LATE PLAN PEAT LEAN TAKE MAKE MEAT TEAM MATE RATE TEAR NEAR EARN RAGE DRAG DEAR DARE READ GEAR OGRE GONE ROSE SORT SOFT REST FORT TIRE TIER RENT WENT WINE WIRE LIVE VILE EVIL VEIL SIRE RISE LIES BIRD RIDE GRID CASE CAST SALT LAST EAST SEAT STAR ARMS RATS ARTS STEM TERM ROAD MONEY RIDGE PLANE PLANT PLATE PANEL RANGE ANGER ORGAN GRAND STORE WRITE SCALE LEAST SLATE STALE STEAL TALES SMART TEAMS MATES STEAM TERMS TEARS LIVER MAKER MASTER STREAM PLANET GARDEN DANGER GANDER MARKET WINTER ORANGE BRIDGE CASTLE FOREST MONKEY DRAGON SILVER"
-};
-const DICT={};for(const l in RAW)DICT[l]=[...new Set(RAW[l].split(/\s+/).filter(Boolean))];
-function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function shuf(a,R){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function fits(w,root){const p=[...root];for(const ch of w){const k=p.indexOf(ch);if(k<0)return false;p.splice(k,1)}return true}
-// Бесконечные уровни: сложность растёт с номером n (размер колеса и число слов).
-function genLevel(lang,n,salt){
-  const D=DICT[lang],R=rng(hash(lang+'|'+n+'|'+salt));
-  if(!D||D.length<10)throw new Error('Словарь языка пока недостаточен для генерации уровней.');
-  let size=Math.min(7,3+Math.ceil(n/8));
-  if(n>8&&R()<0.35)size--;
-  const want=Math.min(10,3+Math.floor(n/3));
-  let roots=[];
-  for(let s=size;s>=4&&!roots.length;s--)roots=D.filter(w=>w.length===s);
-  const need=Math.max(3,Math.min(want-1,6)),good=[];let best=null;
-  for(const root of roots){
-    const subs=D.filter(w=>w!==root&&fits(w,root));
-    if(!best||subs.length>best.subs.length)best={root,subs};
-    if(subs.length>=need)good.push({root,subs});
-  }
-  const c=good.length?good[Math.floor(R()*good.length)]:best;
-  const pick=shuf(c.subs,R).slice(0,want-1);
-  return{letters:c.root,words:[c.root,...pick],valid:[c.root,...c.subs]};
-}
-function layoutOnce(order){
-  const cells=new Map(),placed=[],key=(r,c)=>r+','+c;
-  const ok=(w,r,c,d)=>{
-    const dr=d?1:0,dc=d?0:1;
-    if(cells.has(key(r-dr,c-dc))||cells.has(key(r+dr*w.length,c+dc*w.length)))return false;
-    let x=0;
-    for(let k=0;k<w.length;k++){
-      const rr=r+dr*k,cc=c+dc*k,e=cells.get(key(rr,cc));
-      if(e){if(e.ch!==w[k]||e.d.has(d))return false;x++}
-      else if(cells.has(key(rr+dc,cc+dr))||cells.has(key(rr-dc,cc-dr)))return false;
-    }
-    return x>0;
-  };
-  const put=(w,r,c,d)=>{for(let k=0;k<w.length;k++){const kk=key(r+(d?k:0),c+(d?0:k));let e=cells.get(kk);if(!e){e={ch:w[k],d:new Set()};cells.set(kk,e)}e.d.add(d)}placed.push({w,r,c,d})};
-  const area=(w,r,c,d)=>{let a=r,b=r,x=c,y=c;for(const p of placed){a=Math.min(a,p.r);b=Math.max(b,p.r+(p.d?p.w.length-1:0));x=Math.min(x,p.c);y=Math.max(y,p.c+(p.d?0:p.w.length-1))}
-    b=Math.max(b,r+(d?w.length-1:0));y=Math.max(y,c+(d?0:w.length-1));const h=b-a+1,wd=y-x+1;return h*wd+Math.abs(h-wd)*3};
-  put(order[0],0,0,0);
-  const extra=[];
-  for(const w of order.slice(1)){
-    let best=null,bs=1e9;
-    for(const p of placed)for(let i=0;i<p.w.length;i++)for(let j=0;j<w.length;j++){
-      if(p.w[i]!==w[j])continue;
-      const d=1-p.d,cr=p.r+(p.d?i:0),cc=p.c+(p.d?0:i),r=d?cr-j:cr,c=d?cc:cc-j;
-      if(!ok(w,r,c,d))continue;
-      const s=area(w,r,c,d);if(s<bs){bs=s;best=[r,c,d]}
-    }
-    best?put(w,...best):extra.push(w);
-  }
-  let r0=1e9,c0=1e9,r1=-1e9,c1=-1e9;
-  for(const p of placed){r0=Math.min(r0,p.r);c0=Math.min(c0,p.c);r1=Math.max(r1,p.r+(p.d?p.w.length-1:0));c1=Math.max(c1,p.c+(p.d?0:p.w.length-1))}
-  return{placed:placed.map(p=>({w:p.w,r:p.r-r0,c:p.c-c0,d:p.d})),rows:r1-r0+1,cols:c1-c0+1,extra,score:extra.length*1000+(Math.max(r1-r0+1,c1-c0+1)>9?500:0)+(r1-r0+1)*(c1-c0+1)};
-}
-function layout(words){
-  const base=[...words].sort((a,b)=>b.length-a.length),R=rng(hash(words.join('')));
-  let best=layoutOnce(base);
-  for(let t=0;t<40;t++){
-    const l=layoutOnce([base[0],...shuf(base.slice(1),R)]);if(l.score<best.score)best=l;
-  }
-  return best;
-}
-//#END
-
-const $=s=>document.querySelector(s);
 const tg=window.Telegram&&Telegram.WebApp;
-try{if(tg){tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor('#8fd3ff')}}catch(e){}
-const buzz=x=>{try{tg&&tg.HapticFeedback?tg.HapticFeedback.impactOccurred(x||'light'):navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
+if(tg){try{tg.ready();tg.expand();}catch(e){}}
+const $=s=>document.querySelector(s);
+const FLAG={ru:'🇷🇺',en:'🇬🇧',uk:'🇺🇦'},NAME={ru:'Русский',en:'English',uk:'Українська'};
 
-const LANGS=['ru','uk','en'],LN={ru:'🇷🇺 RU',uk:'🇺🇦 UA',en:'🇬🇧 EN'};
+/* ===== ТЕКСТЫ ===== */
 const T={
-ru:{rating:"Рейтинг чатов",rankTitle:"Таблица лидеров",rankDemo:"Демонстрационный рейтинг. Онлайн-рейтинг чатов подключим отдельно.",shuffle:"Перемешать буквы",sound:"Звуковые эффекты",music:"Музыка",notify:"Уведомления",about:"О игре",support:"Поддержка",watch:"Смотреть",back:"Назад",tag:'Собирай слова.<br>Прокачивай мозг!',play:'▶ Играть',settings:'Настройки',levels:'Выбор уровня',tabN:'Обычный',tabE:'Эрудит',erSoon:'Словарь «Эрудит» скоро',daily:'Ежедневный уровень',dReward:'Награда +50 монет',dNew:'Новый через ',dDone:'Сегодня уже пройден',dTag:'Ежедневный',lvl:'Уровень',noCoins:'Не хватает монет',dup:'Это слово уже найдено',bonus:'Бонусное слово! +2 монеты',shop:'Магазин подсказок',hL:'Показать букву',hW:'Открыть слово',adC:'+50 монет за рекламу',watch:'Смотреть',back:'Назад',close:'Закрыть',reset:'Сбросить прогресс',reset2:'Нажми ещё раз',resetOk:'Прогресс сброшен',winT:'Уровень пройден!',time:'Время',words:'Слова',coins:'монет',dbl:'🎬 x2 за рекламу',next:'Следующий',toLv:'К уровням',hi:'Привет, ',lang:'Язык',adTest:'Тест: реклама просмотрена',export:'⬇ Экспорт сохранения',import:'⬆ Импорт сохранения',adOff:'Реклама пока не подключена. Награда не начислена.',saveOk:'Сохранение импортировано',saveErr:'Файл сохранения не подходит или повреждён',saveFail:'Не удалось сохранить прогресс. Освободи место в браузере.'},
-uk:{rating:"Рейтинг чатів",rankTitle:"Таблиця лідерів",rankDemo:"Демонстраційний рейтинг. Онлайн-рейтинг чатів підключимо окремо.",shuffle:"Перемішати літери",sound:"Звукові ефекти",music:"Музика",notify:"Сповіщення",about:"Про гру",support:"Підтримка",watch:"Дивитися",back:"Назад",tag:'Збирай слова.<br>Прокачуй мозок!',play:'▶ Грати',settings:'Налаштування',levels:'Вибір рівня',tabN:'Звичайний',tabE:'Ерудит',erSoon:'Словник «Ерудит» незабаром',daily:'Щоденний рівень',dReward:'Нагорода +50 монет',dNew:'Новий через ',dDone:'Сьогодні вже пройдено',dTag:'Щоденний',lvl:'Рівень',noCoins:'Не вистачає монет',dup:'Це слово вже знайдено',bonus:'Бонусне слово! +2 монети',shop:'Магазин підказок',hL:'Показати літеру',hW:'Відкрити слово',adC:'+50 монет за рекламу',watch:'Дивитися',back:'Назад',close:'Закрити',reset:'Скинути прогрес',reset2:'Натисни ще раз',resetOk:'Прогрес скинуто',winT:'Рівень пройдено!',time:'Час',words:'Слова',coins:'монет',dbl:'🎬 x2 за рекламу',next:'Далі',toLv:'До рівнів',hi:'Привіт, ',lang:'Мова',adTest:'Тест: рекламу переглянуто',export:'⬇ Експорт збереження',import:'⬆ Імпорт збереження',adOff:'Рекламу ще не підключено. Нагороду не нараховано.',saveOk:'Збереження імпортовано',saveErr:'Файл збереження не підходить або пошкоджений',saveFail:'Не вдалося зберегти прогрес. Звільни місце в браузері.'},
-en:{rating:"Chat ranking",rankTitle:"Leaderboard",rankDemo:"Demo leaderboard. Live chat rankings will be connected separately.",shuffle:"Shuffle letters",sound:"Sound effects",music:"Music",notify:"Notifications",about:"About the game",support:"Support",watch:"Watch",back:"Back",tag:'Find words.<br>Train your brain!',play:'▶ Play',settings:'Settings',levels:'Levels',tabN:'Normal',tabE:'Expert',erSoon:'Expert dictionary coming soon',daily:'Daily level',dReward:'Reward +50 coins',dNew:'New in ',dDone:'Already done today',dTag:'Daily',lvl:'Level',noCoins:'Not enough coins',dup:'Already found',bonus:'Bonus word! +2 coins',shop:'Hint shop',hL:'Reveal a letter',hW:'Reveal a word',adC:'+50 coins for an ad',watch:'Watch',back:'Back',close:'Close',reset:'Reset progress',reset2:'Tap again',resetOk:'Progress reset',winT:'Level complete!',time:'Time',words:'Words',coins:'coins',dbl:'🎬 x2 for an ad',next:'Next',toLv:'To levels',hi:'Hi, ',lang:'Language',adTest:'Test: ad watched',export:'⬇ Export save',import:'⬆ Import save',adOff:'Ads are not connected yet. No reward was granted.',saveOk:'Save imported',saveErr:'Save file is invalid or damaged',saveFail:'Could not save progress. Free up browser storage.'}
+ru:{title:'Буквоград',tag:'Собирай слова.<br>Прокачивай мозг!',play:'Играть',tg:'Войти через Telegram',pick:'Выбор уровня',normal:'Обычный',erud:'Эрудит',daily:'Ежедневный уровень',lvl:'Уровень',done:'Уровень пройден!',time:'Время',words:'Слова',next:'Следующий',shop:'Магазин подсказок',bl:'Показать букву',bw:'Открыть слово',bp:'Перемешать буквы',buy:'Купить',back:'Назад',rate:'Рейтинг чата',your:'Твой результат',place:'место',chats:'К чатам',set:'Настройки',lang:'Язык:',sfx:'Звуковые эффекты',mus:'Музыка',ntf:'Уведомления',about:'О игре',sup:'Поддержка',chl:'Выберите язык',ok:'OK',poor:'Не хватает монет',found:'Уже найдено',soon:'Скоро',pause:'Пауза',cont:'Продолжить',tolv:'К уровням',noHint:'В режиме «Эрудит» подсказок нет',dailyDone:'Сегодня уже пройден',bonus:'бонус-слово',reset:'Сбросить прогресс',resetOk:'Нажми ещё раз',hi:'Привет',bought:'Куплено!',aboutT:'Буквоград v0.1',supT:'Поддержка появится позже',locked:'Сначала пройди предыдущий'},
+uk:{title:'Буквоград',tag:'Збирай слова.<br>Прокачуй мозок!',play:'Грати',tg:'Увійти через Telegram',pick:'Вибір рівня',normal:'Звичайний',erud:'Ерудит',daily:'Щоденний рівень',lvl:'Рівень',done:'Рівень пройдено!',time:'Час',words:'Слова',next:'Наступний',shop:'Магазин підказок',bl:'Показати літеру',bw:'Відкрити слово',bp:'Перемішати літери',buy:'Купити',back:'Назад',rate:'Рейтинг чату',your:'Твій результат',place:'місце',chats:'До чатів',set:'Налаштування',lang:'Мова:',sfx:'Звукові ефекти',mus:'Музика',ntf:'Сповіщення',about:'Про гру',sup:'Підтримка',chl:'Оберіть мову',ok:'OK',poor:'Не вистачає монет',found:'Вже знайдено',soon:'Скоро',pause:'Пауза',cont:'Продовжити',tolv:'До рівнів',noHint:'У режимі «Ерудит» підказок немає',dailyDone:'Сьогодні вже пройдено',bonus:'бонус-слово',reset:'Скинути прогрес',resetOk:'Натисни ще раз',hi:'Привіт',bought:'Куплено!',aboutT:'Буквоград v0.1',supT:'Підтримка з’явиться пізніше',locked:'Спочатку пройди попередній'},
+en:{title:'Wordville',tag:'Collect words.<br>Train your brain!',play:'Play',tg:'Sign in with Telegram',pick:'Select level',normal:'Normal',erud:'Genius',daily:'Daily level',lvl:'Level',done:'Level complete!',time:'Time',words:'Words',next:'Next',shop:'Hint shop',bl:'Show a letter',bw:'Reveal a word',bp:'Shuffle letters',buy:'Buy',back:'Back',rate:'Chat ranking',your:'Your result',place:'place',chats:'To chats',set:'Settings',lang:'Language:',sfx:'Sound effects',mus:'Music',ntf:'Notifications',about:'About',sup:'Support',chl:'Choose language',ok:'OK',poor:'Not enough coins',found:'Already found',soon:'Coming soon',pause:'Paused',cont:'Resume',tolv:'To levels',noHint:'No hints in Genius mode',dailyDone:'Already done today',bonus:'bonus word',reset:'Reset progress',resetOk:'Tap again to confirm',hi:'Hi',bought:'Purchased!',aboutT:'Wordville v0.1',supT:'Support is coming later',locked:'Beat the previous level first'}
 };
-let S={};
-const SAVE_KEY='bukvograd.save.v3';
-try{S=JSON.parse(localStorage.getItem(SAVE_KEY)||localStorage.getItem('wg2'))||{}}catch(e){}
 
-const detect=()=>{let c='';try{c=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||navigator.language||''}catch(e){}c=c.slice(0,2).toLowerCase();return c==='ru'||c==='uk'?c:'en'};
-const defaults=()=>({saveVersion:3,coins:100,lang:detect(),salt:String(Math.floor(Math.random()*1e9)),lv:{ru:1,uk:1,en:1},st:{ru:{},uk:{},en:{}},daily:''});
-S=Object.assign(defaults(),S);
-S.lv=Object.assign({ru:1,uk:1,en:1},S.lv||{});
-S.st=Object.assign({ru:{},uk:{},en:{}},S.st||{});
-for(const l of LANGS){S.st[l]=S.st[l]||{};S.lv[l]=Math.max(1,Math.floor(Number(S.lv[l])||1))}
-S.coins=Math.max(0,Math.floor(Number(S.coins)||0));
-if(!LANGS.includes(S.lang))S.lang=detect();
-S.saveVersion=3;
-const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){toast(T[S.lang].saveFail)}};
+/* ===== УРОВНИ (слова; буквы для колеса считаются автоматически) ===== */
+const LEVELS={
+ru:[["КОТ","ТОК"],["ДОМ","МОД"],["СОН","НОС"],["ПОРТ","РОТ","ТОР","ПОТ","ТОП"],["СЛОН","СОЛ","ЛОС","НОС","СОН"],["МАРТ","ТРАМ","РАМ","МАТ"],["ЛИСА","СИЛА","ЛИС"],["ВОДА","ДВОР","ВОР","ДАР","ОРДА"],["СТОЛ","СОЛ","ЛОТ"],["РОЗА","ЗОРА","РАЗ"]],
+uk:[["КІТ","ТІК"],["ДІМ","МІД"],["СОН","НОС"],["ПОРТ","ТОП","ПОТ"],["СЛОН","НОС","СОН"],["ВОДА","ДАР","ОРДА"],["ЛИСА","СИЛА"],["РОЗА","ЗОРА","РАЗ"],["СТІЛ","ЛІС"],["МІСТО","СІМ"]],
+en:[["CAT","ACT"],["DOG","GOD"],["STUN","SUN","NUT","NUTS"],["STAR","RATS","ART","RAT"],["LAKE","LEAK","KALE","ALE"],["PEAR","REAP","PARE","APE"],["BEAR","BARE","BAR","ARE"],["TIME","ITEM","MITE","EMIT"],["STONE","NOTES","TONE","NOTE","ONSET"],["PLANET","PLATE","PANEL","PLAN","LEAN"]]
+};
+
+/* ===== СОХРАНЕНИЕ ===== */
+let S;try{S=JSON.parse(localStorage.getItem('bukvograd1'))}catch(e){}
+S=Object.assign({lang:null,langSet:false,coins:125,open:0,stars:{},sfx:true,music:true,notif:true,inv:{l:1,w:0,p:0},openE:0,starsE:{},mode:'n',daily:''},S||{});
+if(!S.inv)S.inv={l:1,w:0};if(S.inv.s===undefined)S.inv.s=3;
+if(!S.lang){const c=((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||navigator.language||'ru').slice(0,2);S.lang=T[c]?c:'ru'}
+const save=()=>{try{localStorage.setItem('bukvograd1',JSON.stringify(S))}catch(e){}};
+const tu=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 const t=k=>T[S.lang][k];
-const toast=x=>{const e=$('#toast');e.textContent=x;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
-function applyLang(){document.documentElement.lang=S.lang;document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=t(e.dataset.i))}
+const LV=()=>LEVELS[S.lang];
+const E=()=>S.mode==='e',OP=()=>E()?S.openE:S.open,ST=()=>E()?S.starsE:S.stars,today=()=>new Date().toDateString();
+const ALPHA={ru:'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ',uk:'АБВГДЕЖЗИІКЛМНОПРСТУФХЦЧШЮЯ',en:'ABCDEFGHIJKLMNOPRSTUVWY'};
+const pad=n=>String(n).padStart(2,'0');
+const fmt=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
 
-// Реклама не подключена. Никакие монеты не начисляются за фиктивный просмотр.
-const Ads={rewarded:()=>Promise.resolve(false)};
+/* ===== ЗВУК ===== */
+let AC;function beep(f,d=.12,ty='sine',v=.07){if(!S.sfx)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+setInterval(()=>{if(S.music&&AC&&S.sfx!==undefined){try{const n=[262,294,330,392,440,523];const f=n[Math.random()*n.length|0];const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=.025;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.9);o.stop(AC.currentTime+.9)}catch(e){}}},1100);
 
-function go(id){
-  if(id==='shop'){const active=document.querySelector('.screen.on');shopReturn=active?active.id.replace('s-',''):'home'}
-  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
-  if(id==='levels')renderLevels(true);
-  if(id==='shop')$('#shop-coins').innerHTML='<svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#coin"></use></svg> '+S.coins;
-  if(id==='home')$('#hi').textContent=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)?t('hi')+tg.initDataUnsafe.user.first_name+'!':'';
-}
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-$('#b-play').onclick=()=>go('levels');
-$('#b-telegram').onclick=()=>{try{if(tg&&tg.openTelegramLink)tg.openTelegramLink('https://t.me/BukvogradGameBot');else location.href='https://t.me/BukvogradGameBot'}catch(e){location.href='https://t.me/BukvogradGameBot'}};
-$('#t-er').onclick=()=>toast(t('erSoon'));
-$('#b-set').onclick=$('#b-set0').onclick=()=>go('settings');
-
-const dayKey=()=>new Date().toLocaleDateString('sv');
-function tickDaily(){
-  const e=$('#dt');if(!e)return;
-  if(S.daily===dayKey()){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.floor((m-n)/1000),p=x=>String(x).padStart(2,'0');e.textContent=t('dNew')+p(Math.floor(s/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60)}
-  else e.textContent=t('dReward');
-}
-setInterval(tickDaily,1000);
-$('#b-daily').onclick=()=>S.daily===dayKey()?toast(t('dDone')):start(1,true);
-
-let pg=0;
-const curL=()=>S.lv[S.lang];
-function renderLevels(reset){
-  if(reset)pg=Math.floor((curL()-1)/20);
-  const g=$('#lv-grid');g.innerHTML='';const base=pg*20;
-  for(let i=1;i<=20;i++){
-    const n=base+i,b=document.createElement('button');
-    if(n<curL()){const s=S.st[S.lang][n]||1;b.className='lv';const stars=Array.from({length:3},(_,k)=>'<svg class="ui-icon level-star" style="opacity:'+(k<s?'1':'.28')+'"><use href="assets/ui-kit.svg#star"></use></svg>').join('');b.innerHTML=`<span>${n}</span><em class="level-stars">${stars}</em>`;b.onclick=()=>start(n)}
-    else if(n===curL()){b.className='lv cur';b.innerHTML=`<span>${n}</span><em>▶</em>`;b.onclick=()=>start(n)}
-    else{b.className='lv lock';b.textContent='🔒'}
-    g.append(b);
+/* ===== ГЕНЕРАЦИЯ КРОССВОРДА ===== */
+function build(words){
+  words=[...words].sort((a,b)=>b.length-a.length);
+  const g={},gd={},placed=[],skipped=[],key=(r,c)=>r+','+c;
+  const fits=(w,r,c,dr,dc)=>{
+    if(g[key(r-dr,c-dc)]||g[key(r+dr*w.length,c+dc*w.length)])return -1;
+    let x=0;
+    for(let i=0;i<w.length;i++){
+      const rr=r+dr*i,cc=c+dc*i,k=key(rr,cc),e=g[k];
+      if(e){if(e!==w[i]||gd[k].includes(dr+','+dc))return -1;x++}
+      else if(g[key(rr+dc,cc+dr)]||g[key(rr-dc,cc-dr)])return -1;
+    }
+    return x;
+  };
+  const put=(w,r,c,dr,dc)=>{
+    const cells=[];
+    for(let i=0;i<w.length;i++){const k=key(r+dr*i,c+dc*i);g[k]=w[i];(gd[k]=gd[k]||[]).push(dr+','+dc);cells.push(k)}
+    placed.push({w,keys:cells});
+  };
+  put(words[0],0,0,0,1);
+  for(let n=1;n<words.length;n++){
+    const w=words[n];let best=null,bx=0;
+    for(const k in g){
+      const [kr,kc]=k.split(',').map(Number);
+      for(let i=0;i<w.length;i++){
+        if(w[i]!==g[k])continue;
+        for(const [dr,dc] of [[0,1],[1,0]]){
+          const r=kr-dr*i,c=kc-dc*i,x=fits(w,r,c,dr,dc);
+          if(x>bx){bx=x;best=[r,c,dr,dc]}
+        }
+      }
+    }
+    if(best)put(w,...best);else skipped.push(w);
   }
-  $('#pgt').textContent=(base+1)+'–'+(base+20);
-  tickDaily();
+  let minR=1e9,minC=1e9,maxR=-1e9,maxC=-1e9;
+  for(const k in g){const [r,c]=k.split(',').map(Number);minR=Math.min(minR,r);minC=Math.min(minC,c);maxR=Math.max(maxR,r);maxC=Math.max(maxC,c)}
+  const cells={};
+  for(const k in g){const [r,c]=k.split(',').map(Number);cells[k]={r:r-minR,c:c-minC,ch:g[k],open:false}}
+  const ws=placed.map(p=>({w:p.w,cells:p.keys.map(k=>cells[k]),found:false}));
+  const cnt={};
+  words.forEach(w0=>{const m={};[...w0].forEach(ch=>m[ch]=(m[ch]||0)+1);for(const ch in m)cnt[ch]=Math.max(cnt[ch]||0,m[ch])});
+  const letters=[];for(const ch in cnt)for(let i=0;i<cnt[ch];i++)letters.push(ch);
+  return{words:ws,cells,rows:maxR-minR+1,cols:maxC-minC+1,letters,skipped};
 }
-$('#pg-prev').onclick=()=>{if(pg>0){pg--;renderLevels()}};
-$('#pg-next').onclick=()=>{if(pg<Math.floor((curL()-1)/20)){pg++;renderLevels()}};
 
-let G=null,wl=[],ctr=[],path=[],drag=false,shopReturn='home';
-function start(n,daily){
-  // Один язык + номер уровня = один и тот же уровень на любом запуске.
-  // Генерация выполняется только внутри этого index.html; номер не ограничен.
-  const g=daily?genLevel(S.lang,12,'daily-'+dayKey()):genLevel(S.lang,n,'bukvograd-level-v1');
-  const lay=layout(g.words);
-  const playable=lay.placed.map(p=>p.w);
-  G={n,daily:!!daily,letters:g.letters,words:playable,valid:new Set([...g.valid,...playable]),lay,found:new Set(),bonus:new Set(),vis:new Set(),hints:0,t0:Date.now(),over:false};
-  wl=[...g.letters];shuffle();
-  go('game');renderTop();renderGrid();renderWheel();setCur('');
-}
-function renderTop(){
-  const s=G.daily?0:(S.st[S.lang][G.n]||0);
-  $('#lvl').innerHTML=(G.daily?'<svg class="ui-icon"><use href="assets/ui-kit.svg#calendar"></use></svg> '+t('dTag'):t('lvl')+' '+G.n)+' <span class="top-stars">'+Array.from({length:3},(_,k)=>'<svg class="ui-icon" style="width:16px;height:16px;opacity:'+(k<s?'1':'.28')+'"><use href="assets/ui-kit.svg#star"></use></svg>').join('')+'</span>';
-  $('#coins').innerHTML='<svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#coin"></use></svg><span>'+S.coins+'</span>';
-}
-function renderGrid(fresh){
-  const {rows,cols}=G.lay,w=$('#gridwrap'),cs=Math.max(22,Math.min(50,Math.floor((w.clientWidth-8-(cols-1)*4)/cols),Math.floor((w.clientHeight-8-(rows-1)*4)/rows)));
-  const g=$('#grid');g.style.setProperty('--cs',cs+'px');g.style.gridTemplateColumns=`repeat(${cols},${cs}px)`;
-  const L=new Map();for(const p of G.lay.placed)for(let k=0;k<p.w.length;k++)L.set((p.r+(p.d?k:0))+','+(p.c+(p.d?0:k)),p.w[k]);
-  let h='';
-  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=r+','+c,ch=L.get(k);
-    h+=ch?`<b class="c${G.vis.has(k)?' on':''}${fresh&&fresh.has(k)?' pop':''}">${ch}</b>`:'<i></i>'}
-  g.innerHTML=h;
-}
-function cells(p){const a=[];for(let k=0;k<p.w.length;k++)a.push((p.r+(p.d?k:0))+','+(p.c+(p.d?0:k)));return a}
-function reveal(keys){
-  const fresh=new Set();keys.forEach(k=>{if(!G.vis.has(k)){G.vis.add(k);fresh.add(k)}});
-  for(const p of G.lay.placed)if(!G.found.has(p.w)&&cells(p).every(k=>G.vis.has(k)))G.found.add(p.w);
-  renderGrid(fresh);
-  if(G.lay.placed.every(p=>G.found.has(p.w)))setTimeout(win,450);
-}
-function shuffle(){wl=shuf(wl,Math.random)}
-function renderWheel(){
-  const w=$('#wheel'),n=wl.length,R=92,C=135;ctr=[];
-  w.querySelectorAll('.wl').forEach(e=>e.remove());
-  wl.forEach((ch,k)=>{const a=-Math.PI/2+2*Math.PI*k/n,x=C+R*Math.cos(a),y=C+R*Math.sin(a);ctr.push([x,y]);
-    const e=document.createElement('div');e.className='wl';e.textContent=ch;e.style.left=(x-28)+'px';e.style.top=(y-28)+'px';w.append(e)});
-  $('#trail').innerHTML='';
-}
-$('#b-shuf').onclick=()=>{if(!G||G.over)return;shuffle();renderWheel();buzz()};
-function setCur(x,cls){const e=$('#cur');e.textContent=x;e.className=(x?'v ':'')+(cls||'')}
-function draw(x,y){
-  $('#wheel').querySelectorAll('.wl').forEach((e,k)=>e.classList.toggle('on',path.includes(k)));
-  setCur(path.map(k=>wl[k]).join(''));
-  const pts=path.map(k=>ctr[k].join(','));if(path.length&&x!=null)pts.push(x+','+y);
-  $('#trail').innerHTML=path.length?`<polyline points="${pts.join(' ')}"/>`:'';
-}
-function hit(e){
-  const r=$('#wheel').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  for(let k=0;k<ctr.length;k++)if(Math.hypot(x-ctr[k][0],y-ctr[k][1])<32){
-    if(path[path.length-1]===k)break;
-    if(path.length>1&&path[path.length-2]===k)path.pop();
-    else if(!path.includes(k)){path.push(k);buzz()}
-    break;
+/* ===== ЭКРАНЫ ===== */
+let cur='menu',G=null,back='levels';
+const V={},A={};
+function go(n){cur=n;render()}
+function render(){$('#app').innerHTML=V[cur]();A[cur]&&A[cur]()}
+
+V.menu=()=>`<div class="scr menu">
+<h1 class="logo">${t('title')}</h1><p class="tag">${t('tag')}</p>
+<div class="btm"><button class="btn g big" data-a="play">▶ ${t('play')}</button>
+<button class="btn b" data-a="rating">🏆 ${t('rate')}</button>
+<button class="btn p" data-a="shop">🛒 ${t('shop')}</button></div></div>`;
+
+V.levels=()=>{
+  const n=LV().length;let h=`<div class="scr"><div class="bar"><button class="ib" data-a="menu">🏠</button><b>${t('pick')}</b><button class="ib" data-a="settings">⚙️</button></div>
+  <div class="hud"><div class="coin">🪙 <b>${S.coins}</b><button class="plus" data-a="shop">+</button></div><button class="btn b" style="padding:8px 16px;font-size:16px" data-a="shop">🛒 ${t('shop')}</button></div>
+  <div class="tabs"><button class="tab ${E()?'':'on'}" data-a="mode" data-m="n">${t('normal')}</button><button class="tab ${E()?'on':''}" data-a="mode" data-m="e">${t('erud')}</button></div><div class="lv">`;
+  for(let i=0;i<20;i++){
+    if(i<n&&i<=OP()){const s=ST()[i]||0;h+=`<button class="tile${i===OP()?' cur':''}" data-a="start" data-i="${i}">${i+1}<small>${'★'.repeat(s)}${'☆'.repeat(3-s)}</small></button>`}
+    else h+=`<div class="tile lock" data-a="locked">🔒</div>`;
   }
-  draw(x,y);
-}
-const W=$('#wheel');
-W.onpointerdown=e=>{if(!G||G.over)return;e.preventDefault();W.setPointerCapture(e.pointerId);drag=true;path=[];hit(e)};
-W.onpointermove=e=>{if(drag)hit(e)};
-W.onpointerup=W.onpointercancel=()=>{if(!drag)return;drag=false;submit()};
-function submit(){
-  const word=path.map(k=>wl[k]).join('');path=[];
-  $('#trail').innerHTML='';W.querySelectorAll('.wl').forEach(e=>e.classList.remove('on'));
-  if(word.length<2){setCur('');return}
-  const pl=G.lay.placed.find(p=>p.w===word);
-  if(pl&&!G.found.has(word)){G.found.add(word);setCur(word,'ok');buzz('medium');reveal(cells(pl))}
-  else if(G.found.has(word)||G.bonus.has(word)){setCur(word,'shake');toast(t('dup'))}
-  else if(G.valid.has(word)){G.bonus.add(word);S.coins+=2;save();renderTop();setCur(word,'ok');toast(t('bonus'))}
-  else{setCur(word,'shake');buzz('heavy')}
-  setTimeout(()=>{if(!drag)setCur('')},700);
-}
-
-function hint(kind){
-  if(!G||G.over)return;
-  const cost=kind==='w'?200:100;
-  if(S.coins<cost){toast(t('noCoins'));return}
-  const hidden=G.lay.placed.filter(p=>!G.found.has(p.w));
-  if(!hidden.length)return;
-  let keys;
-  if(kind==='w')keys=cells(hidden[Math.floor(Math.random()*hidden.length)]);
-  else{const all=[];hidden.forEach(p=>cells(p).forEach(k=>{if(!G.vis.has(k))all.push(k)}));keys=[all[Math.floor(Math.random()*all.length)]]}
-  S.coins-=cost;G.hints++;save();renderTop();closeModal();reveal(keys);
-}
-$('#b-hint').onclick=()=>{if(!G||G.over)return;modal(`<h3>${t('shop')}</h3>
-<div class="row"><span>💡</span><b>${t('hL')}</b><button data-act="hl">30 ●</button></div>
-<div class="row"><span>🪄</span><b>${t('hW')}</b><button data-act="hw">80 ●</button></div>
-<div class="row"><span>🎬</span><b>${t('adC')}</b><button data-act="ad">${t('watch')}</button></div>
-<button class="btn blue" data-act="close">${t('back')}</button>`)};
-
-function win(){
-  if(G.over)return;G.over=true;
-  const sec=Math.round((Date.now()-G.t0)/1000),stars=G.hints===0&&sec<=120?3:G.hints<=1?2:1;
-  const reward=20+Math.floor(G.n/5)+G.bonus.size*2+(stars===3?10:0)+(G.daily?50:0);
-  S.coins+=reward;
-  if(G.daily)S.daily=dayKey();
-  else{const st=S.st[S.lang];st[G.n]=Math.max(st[G.n]||0,stars);if(G.n>=S.lv[S.lang])S.lv[S.lang]=G.n+1}
-  save();renderTop();G.reward=reward;
-  const tm=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
-  $('#win-stars').innerHTML=Array.from({length:3},(_,i)=>'<svg class="ui-icon win-star" aria-hidden="true" style="width:1em;height:1em;opacity:'+(i<stars?'1':'.35')+'"><use href="assets/ui-kit.svg#star"></use></svg>').join('');
-  $('#win-title').textContent=t('winT');
-  $('#win-time').textContent=t('time')+': '+tm;
-  $('#win-words').textContent=t('words')+': '+(G.lay.placed.length+G.bonus.size);
-  $('#win-reward').innerHTML='<svg class="ui-icon" aria-hidden="true"><use href="assets/ui-kit.svg#coin"></use></svg> +'+reward+' '+t('coins');
-  go('win');
-  buzz('heavy');
-}
-
-function modal(h){$('#mc').innerHTML=h;$('#m').classList.add('on')}
-function closeModal(){$('#m').classList.remove('on')}
-$('#mc').onclick=e=>{
-  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='close'||a==='resume')closeModal();
-  else if(a==='hl')hint('l');
-  else if(a==='hw')hint('w');
-  else if(a==='ad'||a==='dbl'){toast(t('adOff'))}
-  else if(a==='export'){
-    const blob=new Blob([JSON.stringify({app:'bukvograd',version:3,exportedAt:new Date().toISOString(),save:S},null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bukvograd-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  }
-  else if(a==='import'){$('#save-file').click()}
-  else if(a==='next'){closeModal();G.daily?go('levels'):start(G.n+1)}
-  else if(a==='levels'){closeModal();go('levels')}
-  else if(a==='lang'){
-    const on=document.querySelector('.screen.on').id;
-    S.lang=b.dataset.l;save();applyLang();closeModal();
-    if(on==='s-game')go('levels');else if(on==='s-levels')renderLevels(true);else go('home');
-  }
-  else if(a==='reset-confirm'||a==='reset'){if(b.dataset.s||a==='reset-confirm'){const l=S.lang,s=S.salt;S={coins:100,lang:l,salt:s,lv:{ru:1,uk:1,en:1},st:{ru:{},uk:{},en:{}},daily:''};save();closeModal();go('home');toast(t('resetOk'))}else{b.dataset.s=1;b.textContent=t('reset2')}}
+  return h+`</div><button class="daily" data-a="daily">📅<span><b>${t('daily')}</b><small id="dt"></small></span><em>▶</em></button></div>`;
 };
-$('#save-file').addEventListener('change',async e=>{
-  const file=e.target.files&&e.target.files[0];if(!file)return;
-  try{
-    const data=JSON.parse(await file.text()),v=data.save||data;
-    if(data.app&&data.app!=='bukvograd')throw new Error('wrong app');
-    if(!v||typeof v!=='object'||!v.lv||!v.st)throw new Error('bad save');
-    S=Object.assign(defaults(),v);S.lv=Object.assign({ru:1,uk:1,en:1},S.lv);S.st=Object.assign({ru:{},uk:{},en:{}},S.st);
-    for(const l of LANGS){S.st[l]=S.st[l]||{};S.lv[l]=Math.max(1,Math.floor(Number(S.lv[l])||1))}
-    S.coins=Math.max(0,Math.floor(Number(S.coins)||0));if(!LANGS.includes(S.lang))S.lang='ru';
-    save();applyLang();closeModal();go('home');toast(t('saveOk'));
-  }catch(err){toast(t('saveErr'))}
-  e.target.value='';
-});
-window.addEventListener('resize',()=>{if(G&&$('#s-game').classList.contains('on'))renderGrid()});
+A.levels=()=>tick();
+function tick(){const e=$('#dt');if(!e)return;const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.floor((m-d)/1000);e.textContent='⏱ '+pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)}
+setInterval(tick,1000);
 
-let languageReturn='home';
-$('#b-language').onclick=()=>{languageReturn='settings';document.querySelectorAll('#s-language [data-set-language]').forEach(b=>b.classList.toggle('selected',b.dataset.setLanguage===S.lang));go('language')};
-document.querySelectorAll('#s-language [data-set-language]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.setLanguage;save();applyLang();document.querySelectorAll('#s-language [data-set-language]').forEach(x=>x.classList.toggle('selected',x===b))});
-$('#b-language-ok').onclick=()=>go(languageReturn);
-$('#b-win-next').onclick=()=>{G.daily?go('levels'):start(G.n+1)};
-$('#b-win-home').onclick=()=>go('home');
-$('#b-rank').onclick=()=>go('ranking');
-$('#b-shop-home').onclick=()=>go('shop');
-$('#b-game-shop').onclick=()=>go('shop');
-document.querySelectorAll('#s-shop [data-go="game"]').forEach(b=>b.onclick=()=>go(shopReturn));
-$('#b-pause').onclick=()=>{if(!G||G.over)return;modal('<h3>Пауза</h3><button class="btn" data-act="resume">▶ Продолжить</button><button class="btn blue" data-act="levels">⌂ К уровням</button>')};
-document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
-  S.lang=b.dataset.lang;save();applyLang();renderTop();go('settings');
-});
-document.querySelectorAll('[data-switch]').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
-document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
-  const a=b.dataset.buy;
-  if(a==='ad'){toast(t('adOff'));return}
-  if(a==='shuffle'){if(!G||G.over){toast(t('noCoins'));return}if(S.coins<150){toast(t('noCoins'));return}S.coins-=150;save();renderTop();shuffle();renderWheel();toast(t('shuffle'));return}
-  if(G&&!G.over)hint(a);
-});
-document.querySelectorAll('#s-settings [data-act]').forEach(b=>b.onclick=()=>{
-  const a=b.dataset.act;
-  if(a==='export'){
-    const blob=new Blob([JSON.stringify({app:'bukvograd',version:3,exportedAt:new Date().toISOString(),save:S},null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='bukvograd-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  }else if(a==='import')$('#save-file').click();
-  else if(a==='reset')modal('<h3>'+t('reset')+'</h3><button class="btn" data-act="reset-confirm">'+t('reset2')+'</button><button class="btn blue" data-act="close">'+t('back')+'</button>');
-});
-
-async function loadExactHomeArtwork(){
-  const target=document.getElementById('home-reference-image');
-  if(!target) return;
-  try{
-    const response=await fetch('bukvograd_reference_assets.zip',{cache:'no-store'});
-    if(!response.ok) throw new Error('Archive HTTP '+response.status);
-    const archive=await JSZip.loadAsync(await response.arrayBuffer());
-    const file=archive.file('bukvograd-reference-assets/home-reference-full.png');
-    if(!file) throw new Error('Original home image is missing inside archive');
-    const blob=await file.async('blob');
-    const url=URL.createObjectURL(blob);
-    target.onload=()=>URL.revokeObjectURL(url);
-    target.src=url;
-  }catch(error){
-    console.error('Bukvograd original home artwork failed to load:',error);
-    target.style.display='none';
-    document.getElementById('s-home').classList.add('home-art-fallback');
-  }
+function start(i,daily){
+  const b=build(LV()[i]),e=E()&&!daily;let letters=shuf(b.letters);
+  if(e){const al=ALPHA[S.lang].split('').filter(c=>!b.letters.includes(c));letters=shuf([...letters,al[Math.random()*al.length|0]])}
+  G={i,daily:!!daily,e,words:b.words,cells:b.cells,rows:b.rows,cols:b.cols,letters,bonus:b.skipped,bf:[],used:0,t0:Date.now(),acc:0};
+  go('game');
 }
-loadExactHomeArtwork();
+V.game=()=>{
+  const n=G.letters.length,R=92,C=130;
+  const gs=G.e?'':(G.used===0?3:G.used<=1?2:1),gst=gs?`<span style="color:#ffb300;font-size:14px;margin-left:6px">${'★'.repeat(gs)}<span style="color:#9bb">${'★'.repeat(3-gs)}</span></span>`:'';
+  const lt=G.letters.map((ch,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return`<div class="lt" style="left:${C+R*Math.cos(a)-25}px;top:${C+R*Math.sin(a)-25}px">${ch}</div>`}).join('');
+  return `<div class="scr"><div class="hud"><button class="ib" data-a="pause">⏸</button>
+  <div class="coin">🪙 <b id="cn">${S.coins}</b><button class="plus" data-a="shop">+</button></div>
+  <div class="lvb">${t('lvl')} ${G.i+1}${G.daily?' 📅':G.e?' 🧠':''}${gst}</div></div>
+  <div id="gridw"><div id="grid"></div></div><div id="prev"></div>
+  <div class="wheelw"><button class="ib sq l" data-a="shuf">🔀<i>${S.inv.s}</i></button>
+  <div id="wheel">${lt}<svg id="trail" viewBox="0 0 260 260"></svg></div>
+  <button class="ib sq r" data-a="hint">💡<i>${S.inv.l}</i></button><button class="ib sq r2" data-a="hintw">🪄<i>${S.inv.w}</i></button></div></div>`;
+};
+function drawGrid(){
+  const gp=4,sz=Math.max(24,Math.min(46,Math.floor((Math.min(innerWidth,480)-40)/G.cols)-gp,Math.floor(innerHeight*.36/G.rows)-gp));
+  let h='';for(const k in G.cells){const c=G.cells[k];h+=`<div class="cell${c.open?' op':''}" style="left:${c.c*(sz+gp)}px;top:${c.r*(sz+gp)}px;width:${sz}px;height:${sz}px;font-size:${Math.floor(sz*.6)}px">${c.open?c.ch:''}</div>`}
+  const g=$('#grid');g.style.width=G.cols*(sz+gp)-gp+'px';g.style.height=G.rows*(sz+gp)-gp+'px';g.innerHTML=h;
+}
+A.game=()=>{
+  drawGrid();
+  const w=$('#wheel'),n=G.letters.length,R=92,C=130;
+  const P=G.letters.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[C+R*Math.cos(a),C+R*Math.sin(a)]});
+  let sel=[],pt=null,down=false;
+  const pos=e=>{const r=w.getBoundingClientRect();return[(e.clientX-r.left)*260/r.width,(e.clientY-r.top)*260/r.height]};
+  const hit=p=>P.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<30);
+  const draw=()=>{
+    const pts=sel.map(i=>P[i]);if(pt&&down&&pts.length)pts.push(pt);
+    $('#trail').innerHTML=pts.length>1?`<polyline points="${pts.map(p=>p.join(',')).join(' ')}"/>`:'';
+    [...w.querySelectorAll('.lt')].forEach((el,i)=>el.classList.toggle('on',sel.includes(i)));
+    const pv=$('#prev');pv.textContent=sel.map(i=>G.letters[i]).join('');pv.classList.toggle('show',sel.length>0);
+  };
+  w.onpointerdown=e=>{const p=pos(e),i=hit(p);if(i<0)return;down=true;try{w.setPointerCapture(e.pointerId)}catch(x){}sel=[i];pt=p;beep(520,.05);draw()};
+  w.onpointermove=e=>{if(!down)return;const p=pos(e);pt=p;const i=hit(p);
+    if(i>=0){if(sel.length>1&&sel[sel.length-2]===i)sel.pop();else if(!sel.includes(i)){sel.push(i);beep(520+sel.length*60,.05)}}draw()};
+  const up=()=>{if(!down)return;down=false;const wd=sel.map(i=>G.letters[i]).join('');sel=[];draw();submit(wd)};
+  w.onpointerup=up;w.onpointercancel=up;
+};
+function submit(wd){
+  if(wd.length<2)return;
+  const w=G.words.find(x=>x.w===wd);
+  if(w){if(w.found){toast(t('found'));beep(250);return}w.cells.forEach(c=>c.open=true);beep(760,.18);check()}
+  else if(G.bonus.includes(wd)){if(G.bf.includes(wd)){toast(t('found'));return}G.bf.push(wd);S.coins+=5;save();$('#cn').textContent=S.coins;toast('+5 🪙 '+t('bonus'));beep(900,.2)}
+  else{const e=$('#wheel');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');beep(180,.2,'square',.04)}
+}
+function check(){
+  G.words.forEach(w=>{if(!w.found&&w.cells.every(c=>c.open))w.found=true});
+  drawGrid();
+  if(G.words.every(w=>w.found)){G.over=true;setTimeout(win,650)}
+}
+const elapsed=()=>Math.floor((G.acc+(G.paused?0:Date.now()-G.t0))/1000);
+function win(){
+  const tm=elapsed(),stars=G.e?(tm<=60?3:tm<=120?2:1):(G.used===0?3:G.used<=1?2:1),reward=G.daily?50:G.e?60:30;
+  S.coins+=reward;
+  if(G.daily)S.daily=today();
+  else if(G.e){S.starsE[G.i]=Math.max(S.starsE[G.i]||0,stars);if(G.i+1>S.openE&&G.i+1<LV().length)S.openE=G.i+1}
+  else{S.stars[G.i]=Math.max(S.stars[G.i]||0,stars);if(G.i+1>S.open&&G.i+1<LV().length)S.open=G.i+1}
+  save();G.res={stars,reward,time:elapsed(),words:G.words.length};beep(880,.3);setTimeout(()=>beep(1175,.4),150);go('win');
+}
+V.win=()=>{const r=G.res;return`<div class="scr">
+<div class="stars">${'⭐'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</div><div class="rib">${t('done')}</div>
+<div class="res">${t('time')}: ${fmt(r.time)}<br>${t('words')}: ${r.words}</div>
+<div class="reward">🪙 +${r.reward}</div><div class="chest">🧰</div>
+<button class="btn g big" data-a="next">${t('next')}</button><button class="btn p" data-a="tolv">🏠</button></div>`};
 
-applyLang();go('home');
+V.shop=()=>{
+  const it=[['l','💡',t('bl'),100],['w','🪄',t('bw'),200],['s','🔀',t('bp'),150]];
+  return`<div class="scr"><div class="bar"><b style="font-size:18px">${t('shop')}</b><div class="coin">🪙 <b>${S.coins}</b><button class="plus" data-a="soon">+</button></div></div>
+  <div class="panel">${it.map(x=>`<div class="item"><div class="ic">${x[1]}</div><span>${x[2]}</span><button class="btn g" data-a="buy" data-k="${x[0]}" data-p="${x[3]}">🪙${x[3]}<br>${t('buy')}</button></div>`).join('')}</div>
+  <button class="btn b" data-a="shopback">${t('back')}</button></div>`;
+};
+
+V.rating=()=>{
+  const names=[['Chat Warriors','😎',2450],['Буквоманы','🧑‍🎓',2310],['Умники','🤓',2200],['Книжные','👩‍🏫',2100],['Эрудиты','🧔',1980]];
+  const ts=[...Object.values(S.stars),...Object.values(S.starsE)].reduce((a,b)=>a+b,0),me=ts*150+S.coins;
+  const all=[...names,[tu?tu.first_name:'Ты','🙂',me]].sort((a,b)=>b[2]-a[2]);
+  const place=all.findIndex(x=>x[1]==='🙂')+1;
+  return`<div class="scr"><div class="bar"><button class="ib" data-a="menu">✈️</button><b>${t('rate')} <span class="demo">DEMO</span></b><span style="width:46px"></span></div>
+  <div class="panel">${all.slice(0,5).map((x,i)=>`<div class="row${i===0?' first':''}"><b>${i+1}</b>${x[1]}<span>${x[0]}</span>${x[2]}</div>`).join('')}
+  <div class="row me"><b>${place}</b>🙂<span>${t('your')}:<br>${place} ${t('place')}</span>${me}</div></div>
+  <button class="btn b" data-a="menu">${t('chats')}</button></div>`;
+};
+
+/* ===== МОДАЛКИ ===== */
+const M=h=>{const m=$('#modal');m.innerHTML=h;m.classList.add('on')};
+const closeM=()=>$('#modal').classList.remove('on');
+function settingsM(){
+  const tog=(k,l)=>`<div class="set"><span>${l}</span><i class="sw ${S[k]?'on':''}" data-a="tog" data-k="${k}"></i></div>`;
+  M(`<div class="mod"><div class="mh"><span style="width:36px"></span><b>${t('set')}</b><button class="x" data-a="close">✕</button></div>
+  <div class="set"><span>${t('lang')}</span><span>${['ru','en','uk'].map(l=>`<button class="fl ${S.lang===l?'on':''}" data-a="setlang" data-l="${l}">${FLAG[l]}</button>`).join('')}</span></div>
+  ${tog('sfx',t('sfx'))}${tog('music',t('mus'))}${tog('notif',t('ntf')+' <span class="demo">DEMO</span>')}
+  <div class="two"><button class="btn b" data-a="about">${t('about')}</button><button class="btn b" data-a="support">${t('sup')}</button></div>
+  <button class="btn" style="background:#c0392b" data-a="reset">${t('reset')}</button>
+  ${cur==='menu'?'':`<button class="btn p" data-a="rating">🏆 ${t('rate')}</button>`}</div>`);
+}
+function langM(){
+  M(`<div class="mod"><div class="mh"><b>${t('chl')}</b></div>
+  ${['ru','en','uk'].map(l=>`<button class="lrow ${S.lang===l?'on':''}" data-a="picklang" data-l="${l}"><i>${FLAG[l]}</i>${NAME[l]}</button>`).join('')}
+  <button class="btn g" data-a="langok">${t('ok')}</button></div>`);
+}
+function pauseM(){
+  G.acc+=Date.now()-G.t0;G.paused=true;
+  M(`<div class="mod"><div class="mh"><b>⏸ ${t('pause')}</b></div><button class="btn g" data-a="resume">${t('cont')}</button><button class="btn p" data-a="tolv">${t('tolv')}</button></div>`);
+}
+
+/* ===== ДЕЙСТВИЯ ===== */
+function setLang(l){S.lang=l;document.documentElement.lang=l;save();if(cur==='game'){go('levels')}else render()}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a,d=el.dataset;
+  switch(a){
+    case 'play':go('levels');break;
+    case 'menu':closeM();go('menu');break;
+    case 'mode':S.mode=d.m;save();render();break;
+    case 'reset':if(el.dataset.c){localStorage.removeItem('bukvograd1');location.reload()}else{el.dataset.c=1;el.textContent=t('resetOk')}break;
+    case 'lang':langM();break;
+    case 'picklang':setLang(d.l);langM();break;
+    case 'langok':S.langSet=true;save();closeM();break;
+    case 'settings':settingsM();break;
+    case 'setlang':setLang(d.l);settingsM();break;
+    case 'tog':S[d.k]=!S[d.k];save();el.classList.toggle('on');break;
+    case 'about':toast(t('aboutT'));break;
+    case 'support':toast(t('supT')+' (DEMO)');break;
+    case 'close':closeM();break;
+    case 'soon':toast(t('soon')+' (DEMO)');break;
+    case 'locked':toast(t('locked'));break;
+    case 'start':start(+d.i);break;
+    case 'daily':if(S.daily===today()){toast(t('dailyDone'));break}start(Math.floor(Date.now()/864e5)%LV().length,true);break;
+    case 'pause':pauseM();break;
+    case 'resume':G.t0=Date.now();G.paused=false;closeM();break;
+    case 'tolv':closeM();go('levels');break;
+    case 'rating':closeM();go('rating');break;
+    case 'shuf':if(G.over)break;if(S.inv.s<=0){back='game';go('shop');break}S.inv.s--;save();G.letters=shuf(G.letters);beep(500,.1);render();break;
+    case 'shop':back=cur;go('shop');break;
+    case 'shopback':go(back==='game'&&G&&!G.over?'game':back==='menu'?'menu':'levels');break;
+    case 'buy':{const p=+d.p;if(S.coins<p){toast(t('poor'));beep(180,.2,'square',.04);break}
+      S.coins-=p;S.inv[d.k]+=(d.k==='s'?3:1);save();beep(900,.2);toast(t('bought'));render();break}
+    case 'hint':case 'hintw':{
+      if(G.e){toast(t('noHint'));break}
+      const w=a==='hintw';
+      if(S.inv[w?'w':'l']<=0){back='game';go('shop');break}
+      if(w){const c=G.words.filter(x=>!x.found);if(!c.length)break;c[Math.random()*c.length|0].cells.forEach(x=>x.open=true);S.inv.w--}
+      else{const c=Object.values(G.cells).filter(x=>!x.open);if(!c.length)break;c[Math.random()*c.length|0].open=true;S.inv.l--}
+      G.used++;save();beep(660,.2);render();check();break}
+    case 'next':{const n=G.i+1;if(!G.daily&&n<LV().length)start(n);else go('levels');break}
+  }
+});
+
+/* ===== СТАРТ ===== */
+document.documentElement.lang=S.lang;
+render();
+if(!S.langSet)langM();
 </script>
 </body>
 </html>
