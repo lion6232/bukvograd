@@ -205,7 +205,7 @@ body.menu3d #app .btm,body.menu3d #app .logo,body.menu3d #app .tag{pointer-event
       const now=Date.now();if(now-lastTownPick>350){lastTownPick=now;pick(e);}
     }
     tapStart=null;
-    if(activePointers.size===1){gestureMode="rotate";const p=[...activePointers.values()][0];tapStart={x:p.x,y:p.y,id:[...activePointers.keys()][0]};}
+    if(activePointers.size===1){gestureMode="rotate";tapStart=null;}
     else if(activePointers.size===0){gestureMode="idle";pinchLast=0;}
     else{gestureMode="pinch";pinchLast=pointerGap();}
   };
@@ -251,7 +251,27 @@ const fmt=s=>pad(Math.floor(s/60))+':'+pad(s%60);
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
 const DISTRICTS={square:{ru:'Центральная площадь',uk:'Центральна площа',en:'Town Square'},garden:{ru:'Садовый квартал',uk:'Садовий квартал',en:'Garden District'},harbor:{ru:'Речной причал',uk:'Річкова пристань',en:'River Harbor'}};
-window.bukvogradTownSelect=id=>{const d=DISTRICTS[id];if(!d)return;const restored=(S.townRestored||[]).includes(id),name=d[S.lang]||d.ru,title=S.lang==='uk'?'Відновлення району':S.lang==='en'?'Restore the district':'Восстановление района',desc=restored?(S.lang==='uk'?'Цей район уже відновлено!':S.lang==='en'?'This district has been restored!':'Этот район уже восстановлен!'):(S.lang==='uk'?'Витрать 50 монет, щоб повернути району красу.':S.lang==='en'?'Spend 50 coins to bring this district back to life.':'Потрать 50 монет, чтобы вернуть району красоту.'),action=restored?(S.lang==='uk'?'Чудово!':S.lang==='en'?'Wonderful!':'Отлично!'):(S.lang==='uk'?'Відновити · 50 🪙':S.lang==='en'?'Restore · 50 🪙':'Восстановить · 50 🪙');M('<div class="mod"><div class="mh"><b>🏡 '+title+'</b><button class="x" data-a="close">✕</button></div><div style="text-align:center;font-size:22px;font-weight:900">'+name+'</div><div style="text-align:center;line-height:1.5">'+desc+'</div><div style="text-align:center;font-size:18px">🪙 '+S.coins+'</div><button class="btn g" data-a="restoreDistrict" data-id="'+id+'" '+(restored?'disabled':'')+'>'+action+'</button></div>')};
+const DISTRICT_LEVEL={square:0,garden:2,harbor:5};
+const districtOpen=id=>S.open>=(DISTRICT_LEVEL[id]||0);
+window.bukvogradTownSelect=id=>{
+ const d=DISTRICTS[id];if(!d)return;
+ const restored=(S.townRestored||[]).includes(id);
+ const locked=!districtOpen(id);
+ const name=d[S.lang]||d.ru;
+ const title=S.lang==='uk'?'Відновлення району':S.lang==='en'?'Restore the district':'Восстановление района';
+ let desc='';
+ if(locked){
+  if(S.lang==='uk')desc='Пройди ще '+DISTRICT_LEVEL[id]+' рівні, щоб відкрити цей район.';
+  else if(S.lang==='en')desc='Complete level '+DISTRICT_LEVEL[id]+' to unlock this district.';
+  else desc='Пройди ещё '+DISTRICT_LEVEL[id]+' уровня, чтобы открыть этот район.';
+ }else if(restored){
+  desc=S.lang==='uk'?'Цей район уже відновлено!':S.lang==='en'?'This district has been restored!':'Этот район уже восстановлен!';
+ }else{
+  desc=S.lang==='uk'?'Витрать 50 монет, щоб повернути району красу.':S.lang==='en'?'Spend 50 coins to bring this district back to life.':'Потрать 50 монет, чтобы вернуть району красоту.';
+ }
+ const action=locked?(S.lang==='uk'?'🔒 Закрито':S.lang==='en'?'🔒 Locked':'🔒 Закрыто'):(restored?(S.lang==='uk'?'Чудово!':S.lang==='en'?'Wonderful!':'Отлично!'):(S.lang==='uk'?'Відновити · 50 🪙':S.lang==='en'?'Restore · 50 🪙':'Восстановить · 50 🪙'));
+ M('<div class="mod"><div class="mh"><b>🏡 '+title+'</b><button class="x" data-a="close">✕</button></div><div style="text-align:center;font-size:22px;font-weight:900">'+name+'</div><div style="text-align:center;line-height:1.5">'+desc+'</div><div style="text-align:center;font-size:18px">🪙 '+S.coins+'</div><button class="btn g" data-a="restoreDistrict" data-id="'+id+'" '+(restored||locked?'disabled':'')+'>'+action+'</button></div>');
+};
 
 
 /* ===== ЗВУК ===== */
@@ -456,7 +476,7 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'play':go('levels');break;
     case 'tutorialDone':S.tutorialSeen=true;save();closeM();break;
-    case 'restoreDistrict':{const id=d.id;if((S.townRestored||[]).includes(id)){closeM();break}if(S.coins<50){toast(t('poor'));break}S.coins-=50;S.townRestored=S.townRestored||[];S.townRestored.push(id);save();if(window.bukvogradRestoreDistrict)window.bukvogradRestoreDistrict(id);closeM();toast(S.lang==='uk'?'Район відновлено!':S.lang==='en'?'District restored!':'Район восстановлен!');break}
+    case 'restoreDistrict':{const id=d.id;if(!districtOpen(id)){closeM();toast(t('locked'));break}if((S.townRestored||[]).includes(id)){closeM();break}if(S.coins<50){toast(t('poor'));break}S.coins-=50;S.townRestored=S.townRestored||[];S.townRestored.push(id);save();if(window.bukvogradRestoreDistrict)window.bukvogradRestoreDistrict(id);closeM();toast(S.lang==='uk'?'Район відновлено!':S.lang==='en'?'District restored!':'Район восстановлен!');break}
 
     case 'menu':closeM();go('menu');break;
     case 'mode':S.mode=d.m;save();render();break;
