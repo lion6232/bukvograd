@@ -517,6 +517,29 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 .scr.menu.premium-home .mascot-wrap{height:100%!important;bottom:0!important}
 }
 
+
+/* Selected orange mascot: use the exact uploaded PNG and clip away its original backdrop. */
+.mascot-wrap{overflow:visible!important}
+.mascot{
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:2/3!important;
+  object-fit:contain!important;
+  clip-path:polygon(
+    53.7% .5%,60% 1%,67% 4%,73% 8%,77% 15%,79% 23%,81% 30%,
+    84% 34%,88% 37%,91% 40%,89% 43%,92% 46%,94% 49%,92% 52%,
+    88% 56%,87% 60%,89% 66%,91% 72%,92% 78%,90% 84%,87% 89%,
+    85% 93%,89% 97%,85% 99%,75% 99%,66% 97%,60% 94%,54% 93%,
+    50% 95%,44% 99%,33% 99%,24% 97%,20% 94%,22% 90%,25% 85%,
+    23% 82%,18% 84%,12% 84%,7% 82%,3% 78%,3% 72%,7% 66%,
+    13% 63%,20% 60%,20% 56%,18% 52%,19% 47%,16% 44%,
+    20% 41%,27% 38%,28% 34%,23% 31%,17% 28%,13% 24%,
+    12% 17%,14% 11%,20% 9%,28% 11%,35% 14%,40% 13%,
+    44% 9%,48% 5%,52% 2%
+  );
+}
+.scr.menu.premium-home .mascot{height:auto!important;aspect-ratio:2/3!important}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -1014,7 +1037,7 @@ V.menu=()=>`<div class="scr menu premium-home">
 <div class="storybook-scene" aria-hidden="true">
 <canvas id="hero3d" aria-hidden="true"></canvas>
 <img class="storybook-art" src="./assets/bukvograd-world.svg" alt="" draggable="false">
-<div class="mascot-wrap"><img class="mascot" src="./assets/mascot-cat.svg" alt="Оранжевый кот-путешественник" draggable="false" fetchpriority="high"></div>
+<div class="mascot-wrap"><img class="mascot" src="./assets/file_00000000485c8210962e7c59a12a169a.png" alt="Оранжевый кот-путешественник" draggable="false" fetchpriority="high"></div>
 <div class="scene-letter letter-a">Б</div><div class="scene-letter letter-b">В</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
 <div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span>▶</span> ${t('play')}</button><div class="menu-secondary"><button class="btn b" data-a="rating">🏆 ${t('rate')}</button><button class="btn b" data-a="shop">🛍 ${t('shop')}</button></div></div></div>`;
