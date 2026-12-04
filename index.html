@@ -582,6 +582,15 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 }
 #app .scr.menu.premium-home:after{display:none!important;content:none!important}
 
+
+/* Supplied mascot PNG: preserve its own transparent silhouette, do not apply the old SVG mask. */
+#app .scr.menu.premium-home .mascot-art{
+ display:block!important;width:100%!important;height:100%!important;
+ object-fit:contain!important;object-position:left bottom!important;
+ overflow:visible!important;clip-path:none!important;
+}
+#app .scr.menu.premium-home .mascot-wrap{overflow:visible!important}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -1068,6 +1077,25 @@ async function loadBukvogradBackgrounds(){
 }
 loadBukvogradBackgrounds();
 
+
+// Load the exact transparent mascot PNG from the supplied archive in this repository.
+let BUKVOGRAD_MASCOT_SRC="";
+async function loadBukvogradMascot(){
+ try{
+  if(!window.JSZip)throw new Error("JSZip library unavailable");
+  const response=await fetch("./1000013038_clean_transparent.zip?v=1",{cache:"no-cache"});
+  if(!response.ok)throw new Error("Mascot archive not found");
+  const zip=await JSZip.loadAsync(await response.blob());
+  const file=zip.file("1000013038_clean.png");
+  if(!file)throw new Error("1000013038_clean.png missing from mascot archive");
+  const blob=await file.async("blob");
+  BUKVOGRAD_MASCOT_SRC=URL.createObjectURL(blob);
+  const img=document.getElementById("bukvograd-mascot");
+  if(img)img.src=BUKVOGRAD_MASCOT_SRC;
+ }catch(error){console.warn("Bukvograd mascot could not be loaded.",error);}
+}
+loadBukvogradMascot();
+
 /* ===== ЭКРАНЫ ===== */
 let cur='menu',G=null,back='levels';
 const V={},A={};
@@ -1079,13 +1107,7 @@ V.menu=()=>`<div class="scr menu premium-home">
 <div class="storybook-scene" aria-hidden="true">
 <canvas id="hero3d" aria-hidden="true"></canvas>
 <img class="storybook-art" src="./assets/bukvograd-world.svg" alt="" draggable="false">
-<div class="mascot-wrap"><svg class="mascot-art" viewBox="0 0 1024 1536" role="img" aria-label="Оранжевый кот-путешественник" xmlns="http://www.w3.org/2000/svg">
-<defs><clipPath id="mascot-cutout" clipPathUnits="userSpaceOnUse">
-<path d="M548 12 C590 0 650 20 690 45 C750 72 790 130 804 198 L822 300 C830 345 848 373 880 392 C858 412 850 430 866 450 C895 480 906 520 892 560 C880 600 862 620 865 660 C870 705 903 750 921 820 C941 900 930 965 906 1025 C890 1075 873 1130 870 1190 C866 1260 884 1325 915 1390 C938 1442 910 1482 860 1498 C800 1518 710 1496 655 1468 C610 1445 580 1428 548 1432 C515 1436 485 1482 445 1510 C390 1536 290 1525 235 1498 C194 1478 188 1445 212 1390 C240 1325 268 1265 270 1215 C230 1260 166 1300 100 1275 C43 1254 18 1200 30 1138 C42 1065 100 1000 180 952 C206 936 214 914 205 884 C190 840 184 795 190 750 C196 705 210 675 190 650 C170 628 145 615 165 600 C195 578 230 565 250 545 C280 515 295 485 280 455 C260 420 210 410 170 380 C130 350 112 295 115 230 C118 165 150 132 205 142 C270 150 338 198 392 204 C422 192 440 154 468 112 C493 72 520 30 548 12 Z"/>
-<path d="M190 600 Q300 548 468 545 M180 650 Q305 585 470 575 M170 690 Q310 620 470 605 M730 455 Q850 410 970 400 M740 480 Q870 450 980 455 M740 505 Q870 490 965 530" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
-</clipPath></defs>
-<image href="./assets/file_00000000485c8210962e7c59a12a169a.png" x="0" y="0" width="1024" height="1536" preserveAspectRatio="none" clip-path="url(#mascot-cutout)"/>
-</svg></div>
+<div class="mascot-wrap"><img class="mascot-art" id="bukvograd-mascot" src="${BUKVOGRAD_MASCOT_SRC||'./assets/file_00000000485c8210962e7c59a12a169a.png'}" alt="Кот-путешественник" draggable="false"></div>
 <div class="scene-letter letter-a">Б</div><div class="scene-letter letter-b">В</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
 <div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span>▶</span> ${t('play')}</button><div class="menu-secondary"><button class="btn b" data-a="rating">🏆 ${t('rate')}</button><button class="btn b" data-a="shop">🛍 ${t('shop')}</button></div></div></div>`;
