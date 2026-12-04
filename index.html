@@ -223,6 +223,24 @@ body{background:radial-gradient(ellipse at 50% 0%,#b8eaff 0%,#58b8f1 48%,#2673c6
 @media(max-height:740px){.scr:not(.menu){gap:9px!important}.tile{min-height:54px!important}.wheelw{min-height:245px!important}#gridw{min-height:140px!important}}
 @media(max-width:370px){.scr:not(.menu){padding-left:11px!important;padding-right:11px!important}.lv{gap:6px!important}.tile{font-size:19px!important}.item{grid-template-columns:40px minmax(0,1fr) auto!important;gap:7px!important}.item .ic{width:38px;height:38px}}
 
+
+/* ===== REAL ILLUSTRATED WORLD ASSET ===== */
+.storybook-scene{
+ background-image:linear-gradient(180deg,#168de51a 0%,#ffffff00 45%,#184d3b12 100%),url("./assets/bukvograd-town.webp")!important;
+ background-position:center 54%!important;background-size:cover!important;background-repeat:no-repeat!important;
+ border-radius:24px!important;isolation:isolate!important;
+ box-shadow:0 12px 30px #184d6a35,inset 0 0 0 1px #ffffff66!important;
+}
+.storybook-art{display:none!important}
+.storybook-scene:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#42a7f000 15%,#2e8d4a12 70%,#1e63352b 100%);pointer-events:none}
+.mascot-wrap{filter:drop-shadow(0 12px 8px #183f5c55)!important}
+.scene-letter{border:2px solid #fff!important;box-shadow:0 5px 0 #a85c43,0 10px 20px #174b7655,inset 0 2px #fff!important}
+.scr:not(.menu){
+ background-image:linear-gradient(180deg,#b7e7ffb8 0%,#d9f0ffb8 48%,#fff0d9b8 100%),url("./assets/bukvograd-town.webp")!important;
+ background-position:center 55%!important;background-size:cover!important;background-repeat:no-repeat!important;
+}
+.scr:not(.menu) .bar,.scr:not(.menu) .panel,.scr:not(.menu) .daily,.scr:not(.menu) .mod{backdrop-filter:blur(12px) saturate(1.18)!important}
+
 </style>
 </head>
 <body>
