@@ -1314,7 +1314,7 @@ function applyBukvogradBackgrounds(){
 async function loadBukvogradBackgrounds(){
  try{
   if(!window.JSZip)throw new Error("JSZip library unavailable");
-  const response=await fetch("./tg_game_backgrounds.zip?v=2",{cache:"no-cache"});
+  const response=await fetch("./tg_game_backgrounds.zip?v=3",{cache:"no-cache"});
   if(!response.ok)throw new Error("tg_game_backgrounds.zip not found");
   const zip=await JSZip.loadAsync(await response.blob());
   const missing=[];
