@@ -1160,6 +1160,33 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
   box-shadow:0 4px 0 #174aab,0 8px 16px #123e6b55,inset 0 2px 0 #ffffffd9!important;
 }
 
+
+/* SETTINGS BUTTON — fixed circular control; isolated from generic button sizing */
+#app .scr.menu.premium-home button.settings-short{
+  position:absolute!important;
+  top:calc(env(safe-area-inset-top) + 12px)!important;
+  right:12px!important;
+  left:auto!important;
+  bottom:auto!important;
+  width:clamp(44px,11vw,56px)!important;
+  height:clamp(44px,11vw,56px)!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  aspect-ratio:1/1!important;
+  border-radius:50%!important;
+  padding:0!important;
+  margin:0!important;
+  flex:none!important;
+  display:grid!important;
+  place-items:center!important;
+  box-sizing:border-box!important;
+  line-height:1!important;
+  z-index:25!important;
+  pointer-events:auto!important;
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
