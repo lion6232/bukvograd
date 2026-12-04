@@ -844,6 +844,107 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
  background-attachment:scroll!important;
 }
 
+
+/* NON-HOME SCREENS — illustrated glossy button finish */
+#app .scr:not(.menu) button,
+#modal .mod button{
+  border:1.5px solid #ffffff!important;
+  border-radius:17px!important;
+  color:#fff!important;
+  font-weight:900!important;
+  text-shadow:0 1px 2px #123d704d!important;
+  box-shadow:0 4px 0 #174d91,0 7px 13px #174b762e,inset 0 2px 0 #ffffffd9!important;
+  transition:transform .12s,filter .12s!important;
+}
+#app .scr:not(.menu) button:not(.g):not(.p):not(.plus):not(.tab):not(.tile):not(.daily):not(.fl):not(.lrow):not(.x):not(.sw),
+#modal .mod button:not(.g):not(.p):not(.fl):not(.lrow):not(.x){
+  background:linear-gradient(180deg,#78cfff 0%,#3996ee 48%,#1762c5 100%)!important;
+}
+#app .scr:not(.menu) .btn.b,
+#modal .mod .btn.b,
+#app .scr:not(.menu) .ib{
+  background:linear-gradient(180deg,#80d2ff 0%,#3d9aef 48%,#1763c6 100%)!important;
+  box-shadow:0 5px 0 #174d91,0 8px 15px #174b7638,inset 0 2px 0 #ffffffdf!important;
+}
+#app .scr:not(.menu) .btn.g,
+#modal .mod .btn.g{
+  background:linear-gradient(180deg,#8bf47a 0%,#43d35e 52%,#20a947 100%)!important;
+  box-shadow:0 5px 0 #16833d,0 8px 15px #176b3a38,inset 0 2px 0 #ffffffdf!important;
+}
+#app .scr:not(.menu) .btn.p,
+#modal .mod .btn.p{
+  background:linear-gradient(180deg,#d0a5ff 0%,#9a65ef 52%,#6840c5 100%)!important;
+  box-shadow:0 5px 0 #51319c,0 8px 15px #49307e38,inset 0 2px 0 #ffffffdf!important;
+}
+#app .scr:not(.menu) .tab{
+  background:linear-gradient(180deg,#80d2ff,#2676d4)!important;
+  color:#fff!important;
+}
+#app .scr:not(.menu) .tab.on{
+  background:linear-gradient(180deg,#fff,#dceeff)!important;
+  color:#17477f!important;
+  text-shadow:none!important;
+  box-shadow:0 4px 0 #8fb8df,0 7px 12px #174b7628,inset 0 2px 0 #fff!important;
+}
+#app .scr:not(.menu) .tile{
+  background:linear-gradient(155deg,#b4e8ff 0%,#6fb8f4 48%,#367bd2 100%)!important;
+  color:#fff!important;
+  border:1.5px solid #fff!important;
+  box-shadow:0 4px 0 #245a9e,0 7px 12px #174b7630,inset 0 2px 0 #ffffffd9!important;
+}
+#app .scr:not(.menu) .tile.cur{
+  background:linear-gradient(155deg,#fff19a,#ffc83e 58%,#ed9e20)!important;
+  color:#70430a!important;
+  text-shadow:0 1px #fff8!important;
+  box-shadow:0 4px 0 #b87918,0 7px 12px #80551f30,inset 0 2px 0 #fff!important;
+}
+#app .scr:not(.menu) .tile.lock{
+  background:linear-gradient(155deg,#c5d9ef,#7898bd)!important;
+  color:#fff!important;
+}
+#app .scr:not(.menu) .daily em{
+  border:1.5px solid #fff!important;
+  background:linear-gradient(180deg,#ffe77d,#ffb72e)!important;
+  color:#fff!important;
+  box-shadow:0 4px 0 #c9871b,inset 0 2px 0 #fff9!important;
+}
+#app .scr:not(.menu) .plus{
+  border:1.5px solid #fff!important;
+  background:linear-gradient(180deg,#7df078,#25b84d)!important;
+  box-shadow:0 3px 0 #16833d,inset 0 2px 0 #fff9!important;
+}
+#modal .mod .x{
+  background:linear-gradient(180deg,#d5b4ff,#8958dd)!important;
+  box-shadow:0 4px 0 #56339d,inset 0 2px 0 #fff9!important;
+}
+#modal .mod .fl{
+  background:linear-gradient(180deg,#fff,#d9edff)!important;
+  color:#17477f!important;
+  box-shadow:0 3px 0 #8fb8df,inset 0 2px 0 #fff!important;
+}
+#modal .mod .fl.on{
+  border-color:#fff!important;
+  background:linear-gradient(180deg,#8bd4ff,#347fdb)!important;
+  box-shadow:0 3px 0 #174d91,inset 0 2px 0 #fff!important;
+}
+#modal .mod .lrow{
+  background:linear-gradient(180deg,#8bd4ff,#347fdb)!important;
+  color:#fff!important;
+  box-shadow:0 4px 0 #174d91,inset 0 2px 0 #ffffffd9!important;
+}
+#modal .mod .lrow.on{
+  background:linear-gradient(180deg,#fff,#dceeff)!important;
+  color:#17477f!important;
+  box-shadow:0 4px 0 #8fb8df,inset 0 2px 0 #fff!important;
+}
+#app .scr:not(.menu) button:active,
+#modal .mod button:active{
+  filter:brightness(1.06)!important;
+  transform:translateY(2px)!important;
+}
+#modal .mod .sw{border:0!important;box-shadow:inset 0 2px 4px #0002!important}
+#modal .mod .sw:after{border:0!important;box-shadow:0 1px 3px #0003!important}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
