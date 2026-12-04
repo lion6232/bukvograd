@@ -757,13 +757,13 @@ const BUKVOGRAD_BG_FILES={
 function applyBukvogradBackgrounds(){
  const scene=document.querySelector(".storybook-scene");
  const town=BUKVOGRAD_BACKGROUNDS.menu;
- if(scene&&town)scene.style.backgroundImage="linear-gradient(180deg,#ffffff08 0%,transparent 45%,#123d2518 100%),url('"+town+"')";
+ if(scene&&town)scene.style.setProperty("--bv-town-bg","url('"+town+"')");
  const screen=document.querySelector("#app .scr:not(.menu)");
  if(screen){
   let key=cur;
   if(cur==="game"&&G&&Number.isFinite(G.i))key=(G.i%2===0)?"game":"path";
   const bg=BUKVOGRAD_BACKGROUNDS[key]||BUKVOGRAD_BACKGROUNDS.levels;
-  if(bg)screen.style.backgroundImage="linear-gradient(180deg,#dff4ff12 0%,#ffffff08 58%,#173c281c 100%),url('"+bg+"')";
+  if(bg)screen.style.setProperty("--bv-screen-bg","url('"+bg+"')");
  }
 }
 async function loadBukvogradBackgrounds(){
