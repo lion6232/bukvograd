@@ -100,7 +100,7 @@ html,body{background:#83e0fa}body{background:linear-gradient(180deg,#65d4fa,#c7f
 @media(max-height:700px){.town-scene{height:clamp(170px,29vh,220px)}.menu .logo{font-size:44px}.lang-card{gap:10px;padding:17px}.lang-mascot{width:78px;height:78px;font-size:45px}.lang-choice{min-height:56px}}
 
 /* STAGE 3 — REAL THREE.JS 3D TOWN */
-#app{background:linear-gradient(180deg,#65d4fa,#c7f3ff 58%,#8fdc94)}
+#app{z-index:1;background:linear-gradient(180deg,#65d4fa,#c7f3ff 58%,#8fdc94)}
 #app:before{display:none}
 #town3d{position:absolute;z-index:0;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .35s;touch-action:pan-y}
 body.menu3d #town3d{opacity:1}
