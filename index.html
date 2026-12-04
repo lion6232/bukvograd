@@ -1045,6 +1045,21 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
  #app .scr.menu.premium-home .letter-b{left:65%!important;top:64%!important}
 }
 
+
+/* HOME CAT + BUTTON ALIGNMENT — button block down 5%, cat feet meet Play top edge */
+#app .scr.menu.premium-home .menu-bottom{
+  bottom:calc(5vh + env(safe-area-inset-bottom))!important;
+}
+#app .scr.menu.premium-home .mascot-wrap{
+  bottom:calc(5vh + 136px + env(safe-area-inset-bottom))!important;
+  z-index:4!important;
+}
+@media(max-height:740px){
+ #app .scr.menu.premium-home .mascot-wrap{
+  bottom:calc(5vh + 126px + env(safe-area-inset-bottom))!important;
+ }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
