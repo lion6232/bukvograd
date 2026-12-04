@@ -1283,6 +1283,12 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 .shop-screen .shop-coins-panel .shop-item>.ic{grid-column:1;grid-row:1}
 .shop-screen .shop-coins-panel .shop-item>span{grid-column:2;grid-row:1 / span 2;align-self:center;justify-self:stretch}
 .shop-screen .shop-coins-panel .shop-item>.btn{grid-column:1;grid-row:2}
+.shop-screen .shop-coins-panel .shop-item{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr}
+.shop-screen .shop-coins-panel .shop-item>.btn{grid-column:1;grid-row:1;align-self:center;justify-self:center}
+.shop-screen .shop-coins-panel .coin-reward-label{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;text-align:center}
+.shop-screen .shop-coins-panel .coin-reward-label>span{min-width:0;overflow-wrap:anywhere;text-align:center}
+.shop-screen .shop-coins-panel .coin-reward-label .ic{flex:0 0 auto}
+.shop-screen .shop-coins-panel .coin-reward-label .ic .game-icon{width:30px;height:30px;object-fit:contain}
 .shop-screen .shop-item .ic{display:flex;align-items:center;justify-content:center}
 .shop-screen .shop-item .btn{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:10px 8px;font-size:15px;line-height:1.15;border-radius:16px;white-space:normal}
 .shop-screen .shop-item .btn .game-icon{width:19px;height:19px;vertical-align:middle}
@@ -1924,7 +1930,7 @@ V.shop=()=>{
   const it=[['l','<img class="game-icon" src="assets/icons/bulb.png">',t('bl'),100],['w','<img class="game-icon" src="assets/icons/wand.png">',t('bw'),200],['s','<img class="game-icon" src="assets/icons/refresh.png">',t('bp'),150]];
   const rewards=[[t('adCoins'),'1/1'],[t('adLetter'),'1/1'],[t('adShuffle'),'1/1'],[t('adWord'),'2/2']];
   return`<div class="scr shop-screen"><div class="bar"><b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b>${S.coins}</b><button class="plus" data-a="soon">+</button></div></div>
-  <div class="panel shop-coins-panel">${it.map(x=>`<div class="shop-item"><div class="ic">${x[1]}</div><span>${x[2]}</span><button class="btn g" data-a="buy" data-k="${x[0]}" data-p="${x[3]}"><img class="game-icon" src="assets/icons/coin.png"> ${x[3]}<br>${t('buy')}</button></div>`).join('')}</div>
+  <div class="panel shop-coins-panel">${it.map(x=>`<div class="shop-item"><div class="coin-reward-label"><span>${x[2]}</span><div class="ic">${x[1]}</div></div><button class="btn g" data-a="buy" data-k="${x[0]}" data-p="${x[3]}"><img class="game-icon" src="assets/icons/coin.png"> ${x[3]}<br>${t('buy')}</button></div>`).join('')}</div>
   <div class="panel"><div class="shop-heading">${t('adTitle')}</div><div class="shop-info">${t('adInfo')}</div>${rewards.map(([label,views])=>`<div class="shop-item"><span>${label}</span><button class="btn b" data-a="soon">${views}</button></div>`).join('')}</div>
   <div class="panel"><div class="shop-heading">⭐ ${t('vipTitle')}</div><div class="shop-info">${t('vipInfo')}</div><div class="shop-item"><span>${t('vipBuy')}</span><button class="btn p" data-a="soon">${t('soon')}</button></div></div>
   <div class="shop-note">${t('integrationNote')}</div>
