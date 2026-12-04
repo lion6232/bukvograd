@@ -141,7 +141,7 @@ body.menu3d #app .btm,body.menu3d #app .logo,body.menu3d #app .tag{pointer-event
   pants:mat(0x40516c),shoe:mat(0x654735),hat:[mat(0xffcf55),mat(0x55bd83),mat(0xf28cae)]
  };
  function addTownPerson(id){
-  if(townPeople.some(p=>p.userData.district===id))return;
+  if(townPeople.some(p=>p.group&&p.group.userData.district===id))return;
   const home=houses.find(h=>h.userData.district===id);if(!home)return;
   const person=new THREE.Group();person.userData.district=id;
   const body=new THREE.Mesh(new THREE.CylinderGeometry(.22,.29,.62,7),peopleMats.coat[townPeople.length%3]);body.position.y=.78;person.add(body);
