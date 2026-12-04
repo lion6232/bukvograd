@@ -137,6 +137,30 @@ body.menu3d #app .btm,body.menu3d #app .logo,body.menu3d #app .tag{pointer-event
  const houses=[];
  function house(id,x,z,color,roof){const g=new THREE.Group();g.position.set(x,0,z);g.userData.district=id;scene.add(g);const wall=mat(color),rm=mat(roof);const body=box(g,0,.9,0,2.1,1.8,1.8,wall);body.userData.wall=true;const r=new THREE.Mesh(new THREE.ConeGeometry(1.55,.95,4),rm);r.rotation.y=Math.PI/4;r.position.y=2.22;r.castShadow=true;r.userData.roof=true;g.add(r);box(g,0,.48,.92,.48,.96,.08,wood);for(const sx of [-.62,.62]){box(g,sx,1.15,.925,.42,.48,.07,glass);box(g,sx,1.15,.97,.06,.53,.04,white);box(g,sx,1.15,.97,.46,.06,.04,white)}box(g,.62,2.25,-.3,.3,.85,.3,mat(0xc66c51));houses.push(g)}
  house("square",-3.2,-1.7,0xffa66c,0xe84d64);house("garden",2.8,-2.1,0x8db9ff,0x7655d8);house("harbor",.1,2.2,0xffd06b,0xe88a38);
+  /* STAGE 5 — richer fairytale town landmarks */
+  const stone=mat(0xd8c99a),gold=mat(0xffd35b),blue=mat(0x58c8ed,.3),iron=mat(0x526a78);
+  const fountain=new THREE.Group();fountain.position.set(-.15,.02,-.15);scene.add(fountain);
+  const basin=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.12,.22,32),stone);basin.position.y=.12;basin.castShadow=true;fountain.add(basin);
+  const water=new THREE.Mesh(new THREE.CylinderGeometry(.86,.9,.08,32),blue);water.position.y=.27;fountain.add(water);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,.8,12),gold);stem.position.y=.68;fountain.add(stem);
+  const bowl=new THREE.Mesh(new THREE.CylinderGeometry(.42,.22,.16,24),gold);bowl.position.y=1.08;fountain.add(bowl);
+  const spray=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),blue);spray.position.y=1.35;fountain.add(spray);
+  const bridge=new THREE.Group();bridge.position.set(-3.75,.05,3.35);bridge.rotation.y=.42;scene.add(bridge);
+  box(bridge,0,.28,0,2.7,.18,.72,wood);
+  for(const side of [-.32,.32]){box(bridge,0,.58,side,2.65,.12,.09,stone);for(let j=-1;j<=1;j++)box(bridge,j*.85,.78,side,.09,.42,.09,wood)}
+  const mill=new THREE.Group();mill.position.set(4.9,0,3.8);scene.add(mill);
+  const tower=new THREE.Mesh(new THREE.CylinderGeometry(.38,.62,2.2,8),mat(0xffe5b6));tower.position.y=1.1;tower.castShadow=true;mill.add(tower);
+  const millRoof=new THREE.Mesh(new THREE.ConeGeometry(.55,.65,8),mat(0xc66b52));millRoof.position.y=2.52;mill.add(millRoof);
+  const rotor=new THREE.Group();rotor.position.set(0,2.05,.43);mill.add(rotor);
+  const hub=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),gold);rotor.add(hub);
+  for(let i=0;i<4;i++){const blade=new THREE.Mesh(new THREE.BoxGeometry(.16,1.25,.08),white);blade.position.y=.72;blade.rotation.z=i*Math.PI/2;rotor.add(blade)}
+  const lamps=[];
+  function lamp(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const post=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,1.35,8),iron);post.position.y=.68;g.add(post);const cap=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),gold);cap.position.y=1.48;g.add(cap);const glow=new THREE.PointLight(0xffd978,.35,3);glow.position.y=1.5;g.add(glow);lamps.push(cap)}
+  [[-1.9,-4.4],[2.9,-3.8],[-4.8,.2],[3.9,.7]].forEach(v=>lamp(...v));
+  const stall=new THREE.Group();stall.position.set(4.2,-.02,-.2);stall.rotation.y=-.45;scene.add(stall);
+  box(stall,0,.62,0,1.35,1.15,.85,mat(0xf2b45f));box(stall,0,1.32,0,1.65,.12,1.1,mat(0xe85d68));
+  for(let i=0;i<5;i++){const awn=box(stall,-.64+i*.32,1.48,0,.3,.34,1.08,mat(i%2?0xffe8a0:0xff8a85));awn.rotation.z=-.12}
+  for(let i=0;i<8;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),mat([0xffe36b,0xff8fb1,0xffffff,0x9c8cff][i%4]));f.position.set(3.3+(i%4)*.35,.18,1.05+Math.floor(i/4)*.35);scene.add(f)}
  function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,.95,8),wood);trunk.position.y=.25;g.add(trunk);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.IcosahedronGeometry(.68-i*.07,1),i===1?leaf2:leaf);c.position.set((i-1)*.3,1+(i%2)*.35,0);c.castShadow=true;g.add(c)}}
  [[-5,-2,.9],[-5,2,1.1],[4.8,-1,.9],[4.3,3,1.05],[-1,4,.8],[1.8,-4,.75]].forEach(v=>tree(...v));
  const pond=new THREE.Mesh(new THREE.CircleGeometry(1.25,40),mat(0x65c9ee,.25));pond.rotation.x=-Math.PI/2;pond.position.set(-3.9,.02,3.4);scene.add(pond);
@@ -164,7 +188,7 @@ body.menu3d #app .btm,body.menu3d #app .logo,body.menu3d #app .tag{pointer-event
  canvas.addEventListener("touchstart",e=>{if(e.touches.length===2)lastTouch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
  canvas.addEventListener("touchmove",e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);distance+=(lastTouch-d)*.035;lastTouch=d;placeCamera();e.preventDefault()}},{passive:false});
  window.bukvogradRestoreDistrict=id=>{const g=houses.find(x=>x.userData.district===id);if(!g)return;g.traverse(o=>{if(o.isMesh){if(o.userData.wall)o.material.color.setHex(0xffe0a0);if(o.userData.roof)o.material.color.setHex(0x48b96a)}});g.scale.setScalar(1.06);setTimeout(()=>g.scale.setScalar(1),260)};
- let t=0;function frame(){requestAnimationFrame(frame);t+=.006;clouds.forEach((c,i)=>{c.position.x+=.0012;if(c.position.x>9)c.position.x=-9;c.position.y=6+Math.sin(t+i)*.12});renderer.render(scene,camera)}frame();
+ let t=0;function frame(){requestAnimationFrame(frame);t+=.006;clouds.forEach((c,i)=>{c.position.x+=.0012;if(c.position.x>9)c.position.x=-9;c.position.y=6+Math.sin(t+i)*.12});rotor.rotation.z-=.012;spray.position.y=1.34+Math.sin(t*2)*.05;water.scale.setScalar(1+Math.sin(t*1.5)*.012);renderer.render(scene,camera)}frame();
 })();
 const tg=window.Telegram&&Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();}catch(e){}}
