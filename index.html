@@ -591,6 +591,60 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 }
 #app .scr.menu.premium-home .mascot-wrap{overflow:visible!important}
 
+
+/* REFERENCE MATCH — enlarge character and give the brand the warm red 3D finish.
+   The three existing action buttons below are intentionally untouched. */
+#app .scr.menu.premium-home .menu-brand{
+  top:clamp(22px,5.5vh,88px)!important;
+}
+#app .scr.menu.premium-home .wordmark-premium{
+  max-width:96vw!important;
+  font-size:clamp(54px,14.2vw,112px)!important;
+  letter-spacing:-.045em!important;
+  color:#ffcf19!important;
+  -webkit-text-stroke:clamp(2.5px,.7vw,5px) #9a260d!important;
+  paint-order:stroke fill!important;
+  text-shadow:
+    0 -1px 0 #fff5a8,
+    0 2px 0 #ffef67,
+    0 5px 0 #ff9e0c,
+    0 8px 0 #e34a08,
+    0 12px 0 #9d210e,
+    0 16px 0 #651a1b,
+    0 20px 24px #183b6377!important;
+}
+#app .scr.menu.premium-home .tag{
+  color:#073cae!important;
+  -webkit-text-stroke:1px #d8f5ff!important;
+  font-size:clamp(20px,5.1vw,37px)!important;
+  line-height:1.18!important;
+  text-shadow:0 2px 0 #8adfff,0 4px 0 #1762ce,0 7px 12px #063b9877!important;
+}
+#app .scr.menu.premium-home .mascot-wrap{
+  left:0!important;
+  bottom:calc(clamp(112px,15vh,190px) + env(safe-area-inset-bottom))!important;
+  width:clamp(205px,53vw,440px)!important;
+  height:clamp(300px,49vh,590px)!important;
+  max-height:55vh!important;
+  z-index:6!important;
+}
+#app .scr.menu.premium-home .mascot-art{
+  object-position:left bottom!important;
+  object-fit:contain!important;
+}
+@media(max-height:740px){
+ #app .scr.menu.premium-home .mascot-wrap{
+  width:clamp(185px,49vw,340px)!important;
+  height:43vh!important;
+  bottom:calc(clamp(105px,14vh,145px) + env(safe-area-inset-bottom))!important;
+ }
+ #app .scr.menu.premium-home .wordmark-premium{font-size:clamp(48px,12.8vw,78px)!important}
+}
+@media(max-width:380px){
+ #app .scr.menu.premium-home .mascot-wrap{left:0!important;width:54vw!important;height:44vh!important}
+ #app .scr.menu.premium-home .wordmark-premium{font-size:clamp(47px,13.5vw,58px)!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
