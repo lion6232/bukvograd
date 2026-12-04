@@ -1962,9 +1962,9 @@ document.addEventListener('click',e=>{
     case 'setlang':setLang(d.l);settingsM();break;
     case 'tog':S[d.k]=!S[d.k];save();el.classList.toggle('on');break;
     case 'about':toast(t('aboutT'));break;
-    case 'support':toast(t('supT')+' (DEMO)');break;
+    case 'support':toast(t('supT')+' ('+t('demo')+')');break;
     case 'close':closeM();break;
-    case 'soon':toast(t('soon')+' (DEMO)');break;
+    case 'soon':toast(t('soon')+' ('+t('demo')+')');break;
     case 'locked':toast(t('locked'));break;
     case 'start':start(+d.i);break;
     case 'daily':if(S.daily===today()){toast(t('dailyDone'));break}start(Math.floor(Date.now()/864e5)%LV().length,true);break;
