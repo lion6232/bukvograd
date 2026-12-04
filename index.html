@@ -8,6 +8,9 @@
 <meta http-equiv="Expires" content="0">
 <title>Буквоград</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#3e9e3a}
@@ -522,6 +525,50 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 /* Exact uploaded mascot, clipped to its silhouette so the original backdrop is not shown. */
 .mascot-art{display:block;width:100%;height:100%;overflow:visible;flex:0 0 auto}
 .mascot-wrap{overflow:visible!important}
+
+/* HOME SCREEN REFINEMENT — Fredoka 3D brand + correctly anchored mascot */
+#app .scr.menu.premium-home .wordmark-premium{
+  font-family:'Fredoka',ui-rounded,system-ui,sans-serif!important;
+  font-weight:700!important;
+  letter-spacing:-.035em!important;
+  transform:translateY(2px)!important;
+  -webkit-text-stroke:clamp(2px,.55vw,4px) #8a3d20!important;
+  text-shadow:0 -1px 0 #fff5b7,0 2px 0 #fff0a0,0 5px 0 #f6b52e,0 8px 0 #d97820,0 11px 0 #a94c1e,0 14px 0 #71351f,0 18px 22px #123b6377!important;
+  filter:drop-shadow(0 3px 2px #fff5)!important;
+}
+#app .scr.menu.premium-home .tag{
+  font-family:'Fredoka',ui-rounded,system-ui,sans-serif!important;
+  font-weight:700!important;
+  letter-spacing:.005em!important;
+  color:#fff9ed!important;
+  -webkit-text-stroke:.65px #174a8d!important;
+  text-shadow:0 2px 0 #2863b2,0 4px 0 #174987,0 7px 10px #103b6c88!important;
+  filter:drop-shadow(0 1px 1px #fff7)!important;
+}
+#app .scr.menu.premium-home .mascot-wrap{
+  left:2.5%!important;right:auto!important;
+  bottom:calc(clamp(116px,16vh,210px) + env(safe-area-inset-bottom))!important;
+  width:clamp(158px,39vw,350px)!important;
+  height:clamp(220px,39vh,455px)!important;
+  max-height:46vh!important;
+  align-items:flex-end!important;justify-content:flex-start!important;
+  transform-origin:bottom left!important;z-index:6!important;
+}
+#app .scr.menu.premium-home .mascot-art{
+  width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:left bottom!important;
+}
+@media(max-height:740px){
+  #app .scr.menu.premium-home .mascot-wrap{
+    bottom:calc(clamp(104px,15vh,150px) + env(safe-area-inset-bottom))!important;
+    height:34vh!important;width:clamp(140px,36vw,270px)!important;
+  }
+}
+@media(max-width:380px){
+  #app .scr.menu.premium-home .mascot-wrap{left:1%!important;width:40vw!important}
+  #app .scr.menu.premium-home .wordmark-premium{font-size:clamp(42px,12vw,54px)!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
