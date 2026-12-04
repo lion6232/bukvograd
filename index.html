@@ -64,10 +64,41 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
 .two{display:flex;gap:10px}.two .btn{flex:1;padding:12px 8px;font-size:17px}
 .lrow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:#e3ecfb;font-size:20px;font-weight:700;border:2px solid transparent;width:100%;color:#18407f}.lrow.on{background:#cfe0ff;border-color:#2e8bff}.lrow i{font-style:normal;font-size:28px}
 #toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:30;background:#18407fee;color:#fff;padding:10px 18px;border-radius:16px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;text-align:center;max-width:90%}#toast.on{opacity:1}
+/* BUKVOGRAD STAGE 1 VISUAL FOUNDATION */
+html,body{background:#83e0fa}body{background:linear-gradient(180deg,#65d4fa,#c7f3ff 58%,#8fdc94);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
+#app{max-width:560px;background:linear-gradient(180deg,#75dafa,#c4f2ff 55%,#9cde9a);isolation:isolate}#app:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 80% 12%,#fff9 0 4%,transparent 16%),linear-gradient(180deg,transparent 60%,#76ce78 60%,#55b96a)}
+.scr{padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));gap:14px}
+.btn{border:1px solid #ffffffb8;border-radius:21px;font-weight:900;box-shadow:0 5px 0 #163e6b38,0 9px 18px #1c52852a,inset 0 2px 0 #ffffff9c;transition:transform .14s}.btn:active,.ib:active,.tile:active{transform:translateY(3px)}
+.btn.g{background:linear-gradient(#75ed83,#32bd65);box-shadow:0 5px 0 #21834a,0 9px 18px #18794b35,inset 0 2px 0 #fff9}.btn.b{background:linear-gradient(#6bc7ff,#397ee8);box-shadow:0 5px 0 #2458a8,0 9px 18px #2458a833,inset 0 2px 0 #fff9}.btn.p{background:linear-gradient(#c29aff,#8755e8);box-shadow:0 5px 0 #5936a4,0 9px 18px #5936a433,inset 0 2px 0 #fff9}
+.bar{border:1px solid #ffffffc9;background:linear-gradient(135deg,#3e8fe8ed,#2864bded);box-shadow:0 5px 0 #174b8a55,0 10px 20px #1b4d7625,inset 0 1px 0 #fff8}.ib{border:1px solid #ffffffc9;background:linear-gradient(#76caff,#3479e4);box-shadow:0 4px 0 #2456a5,0 7px 14px #164b7a35,inset 0 2px 0 #fff9}
+.coin,.lvb{border:1px solid #fff;background:linear-gradient(#fffef3,#ffe9a8);box-shadow:0 4px 0 #d49b37,0 7px 14px #795a2630;color:#67471b}
+.menu{justify-content:flex-start;gap:10px}.menu .logo{margin:0;font-size:clamp(43px,11vw,62px);line-height:1.06;color:#ffe05c;-webkit-text-stroke:2.5px #9c4d1d;text-shadow:0 4px #9c4d1d,0 7px #783b23,0 10px 16px #235b6950}.tag{color:#25517c;font-size:clamp(17px,4.6vw,21px);line-height:1.35}
+.town-scene{position:relative;width:min(100%,440px);height:clamp(210px,37vh,300px);flex:none;margin:auto auto 2px;overflow:hidden;border-radius:30px;background:linear-gradient(#65d5fa 0%,#c3f4ff 72%,#8fdc91 73%);box-shadow:0 8px #438b9a55,0 16px 26px #28658a30;border:2px solid #ffffffbd}
+.town-scene .sun{position:absolute;width:66px;height:66px;border-radius:50%;right:12%;top:12%;background:linear-gradient(145deg,#fff9a7,#ffc84e);box-shadow:0 0 0 10px #fff3,0 0 32px #fff9}
+.town-scene .cloud{position:absolute;width:82px;height:24px;border-radius:30px;background:#fff;filter:drop-shadow(0 4px 0 #75badb30)}.town-scene .cloud:before,.town-scene .cloud:after{content:"";position:absolute;border-radius:50%;background:#fff}.town-scene .cloud:before{width:34px;height:34px;left:13px;top:-17px}.town-scene .cloud:after{width:27px;height:27px;right:12px;top:-11px}.town-scene .c1{left:8%;top:22%}.town-scene .c2{right:29%;top:38%;transform:scale(.58)}
+.town-scene .hill{position:absolute;bottom:-23%;width:78%;height:53%;border-radius:50% 50% 0 0}.town-scene .h1{left:-16%;background:linear-gradient(#83df78,#3eae65);transform:rotate(-8deg)}.town-scene .h2{right:-20%;background:linear-gradient(#a4e777,#58bd67);transform:rotate(8deg)}
+.town-scene .house{position:absolute;bottom:22%;width:100px;height:91px;border-radius:16px;background:linear-gradient(100deg,#ffb66c,#ff875e);border:3px solid #fff8;box-shadow:0 7px #a94d3b55,0 12px 18px #225b5935}.town-scene .house:before{content:"";position:absolute;left:-10px;top:-37px;width:112px;height:62px;background:linear-gradient(145deg,#ff6e75,#e94e63);clip-path:polygon(50% 0,100% 72%,91% 100%,9% 100%,0 72%)}.town-scene .house:after{content:"";position:absolute;left:39px;bottom:0;width:23px;height:42px;border-radius:12px 12px 0 0;background:linear-gradient(90deg,#9b613d,#d08b50);border:2px solid #fff7}.town-scene .house.one{left:18%;transform:scale(.82)}.town-scene .house.two{right:14%;transform:scale(.68);background:linear-gradient(100deg,#9cbbff,#6d8fea)}
+.town-scene .window{position:absolute;z-index:1;top:24px;left:13px;width:22px;height:24px;border:3px solid #fff;border-radius:7px;background:#75c9f2;box-shadow:32px 0 #75c9f2}
+.town-scene .tree{position:absolute;bottom:19%;width:22px;height:56px;border-radius:10px;background:#ad7041;z-index:2}.town-scene .tree:before{content:"";position:absolute;width:57px;height:58px;left:-17px;top:-35px;border-radius:50%;background:linear-gradient(135deg,#9be76d,#36b86c);box-shadow:inset -5px -6px #238c5640,0 4px #238c5655}.town-scene .t1{left:7%}.town-scene .t2{right:7%;transform:scale(.8)}
+.town-scene .path{position:absolute;z-index:1;bottom:-21%;left:34%;width:36%;height:43%;border-radius:50%;background:linear-gradient(90deg,#f8d89b,#fff0bd,#e9c27c);transform:rotate(-12deg)}.town-scene .spark{position:absolute;z-index:3;color:#fff5a1;font-size:25px;text-shadow:0 0 12px #fff}.town-scene .s1{left:46%;top:19%}.town-scene .s2{right:24%;top:59%;font-size:17px}
+.btm{position:relative;margin:auto 0 0;width:min(88%,350px);gap:12px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}.btm .btn{min-height:54px}
+.tabs{gap:9px}.tab{border:1px solid #ffffffa8;border-radius:17px;background:linear-gradient(#4b9be9,#2867c4);box-shadow:0 4px #1d4d91;font-weight:900}.tab.on{background:linear-gradient(#fff,#e4f3ff);color:#23568e;box-shadow:0 4px #a9c9e8}
+.tile{border:1px solid #fff;background:linear-gradient(150deg,#9edbff,#568ce8);box-shadow:0 4px #315fa7,0 7px 12px #275b8c2c,inset 0 2px #fff9;text-shadow:0 2px 2px #244b8855}.tile.cur{background:linear-gradient(150deg,#fff08a,#ffb62e);box-shadow:0 4px #b87517,0 7px 12px #8d5d222c,inset 0 2px #fff}
+.daily{border:1px solid #fff;background:linear-gradient(120deg,#fffef4,#ffe8ad);box-shadow:0 5px #d59d42,0 9px 16px #815d2930;color:#66491f}.panel{border:1px solid #fff;background:linear-gradient(150deg,#ffffffed,#eaf6ffed);box-shadow:0 7px #4a80aa55,0 12px 22px #28577b24;backdrop-filter:blur(8px)}.item{border:1px solid #d7e9fa;background:linear-gradient(#fff,#edf6ff);box-shadow:0 3px #c7dced}
+#wheel{border:5px solid #fff;background:radial-gradient(circle at 35% 28%,#fff,#e7f5ff 65%,#c8e5ff);box-shadow:0 7px #6c91b7,0 13px 24px #194e7938,inset 0 3px 8px #fff}.lt{background:linear-gradient(145deg,#fff,#d7edff);border:2px solid #fff;box-shadow:0 4px #aac8e5,0 6px 10px #2c67902b}.lt.on{background:linear-gradient(145deg,#61c5ff,#3478ed);color:#fff;box-shadow:0 4px #2453aa}
+.cell{border:1px solid #fff;background:linear-gradient(145deg,#d7edff,#9fcdf5);box-shadow:0 3px #6b9bc8}.cell.op{background:linear-gradient(145deg,#fff9ce,#ffd65c);color:#704515;box-shadow:0 3px #d79b2e}
+#modal{backdrop-filter:blur(5px)}.mod{border:1px solid #fff;background:linear-gradient(145deg,#fff,#e2f2ff);box-shadow:0 9px #32669b55,0 18px 35px #123f6955}.lrow{background:linear-gradient(#fff,#eaf4ff);box-shadow:0 3px #c5dced}.lrow.on{background:linear-gradient(#e3f5ff,#b8dcff);box-shadow:0 3px #7daedc}
+#toast{top:calc(60px + env(safe-area-inset-top));box-shadow:0 5px 16px #153b6255}
+#language-screen{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(circle at 80% 14%,#fff9 0 4%,transparent 17%),linear-gradient(180deg,#62d2fa,#c5f3ff 58%,#86d889);overflow:auto}#language-screen.show{display:flex}
+.lang-card{width:min(100%,430px);padding:24px 20px 22px;border:2px solid #ffffffc9;border-radius:32px;background:linear-gradient(150deg,#ffffffed,#e9f8ffed);box-shadow:0 9px #3e83a955,0 20px 38px #245d7b40,inset 0 2px #fff;display:flex;flex-direction:column;align-items:center;gap:15px;text-align:center;animation:langPop .45s ease both}
+@keyframes langPop{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+.lang-mascot{width:105px;height:105px;border-radius:32px;display:grid;place-items:center;font-size:62px;background:radial-gradient(circle at 35% 25%,#fff,#a8e8ff 52%,#69b4f4);box-shadow:0 7px #5796c7,0 12px 20px #3678a633,inset 0 3px #fff}.lang-logo{margin:0;color:#ffd34e;font-size:clamp(38px,10vw,52px);font-weight:1000;-webkit-text-stroke:2px #98501e;text-shadow:0 4px #98501e,0 7px #713c28}
+.lang-sub{margin:0;color:#33577c;font-size:16px;font-weight:850;line-height:1.4}.lang-options{display:grid;gap:10px;width:100%;margin-top:4px}.lang-choice{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border:1px solid #fff;border-radius:19px;background:linear-gradient(#fff,#eaf5ff);color:#284b71;font-size:19px;font-weight:900;text-align:left;box-shadow:0 4px #bfd6e8,0 7px 13px #32638b20}.lang-choice:active{transform:translateY(3px)}.lang-choice .flag{font-size:31px;width:42px;text-align:center}.lang-choice .lang-name{flex:1}.lang-choice .arrow{font-size:21px;color:#4e9be0}.lang-foot{margin:0;color:#68839c;font-size:11px;font-weight:700}
+@media(max-height:700px){.town-scene{height:clamp(170px,29vh,220px)}.menu .logo{font-size:44px}.lang-card{gap:10px;padding:17px}.lang-mascot{width:78px;height:78px;font-size:45px}.lang-choice{min-height:56px}}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="language-screen" aria-label="Language selection"></div><div id="app"></div>
 <div id="modal"></div>
 <div id="toast"></div>
 <script>
@@ -80,7 +111,7 @@ const FLAG={ru:'🇷🇺',en:'🇬🇧',uk:'🇺🇦'},NAME={ru:'Русский'
 const T={
 ru:{title:'Буквоград',tag:'Собирай слова.<br>Прокачивай мозг!',play:'Играть',tg:'Войти через Telegram',pick:'Выбор уровня',normal:'Обычный',erud:'Эрудит',daily:'Ежедневный уровень',lvl:'Уровень',done:'Уровень пройден!',time:'Время',words:'Слова',next:'Следующий',shop:'Магазин подсказок',bl:'Показать букву',bw:'Открыть слово',bp:'Перемешать буквы',buy:'Купить',back:'Назад',rate:'Рейтинг чата',your:'Твой результат',place:'место',chats:'К чатам',set:'Настройки',lang:'Язык:',sfx:'Звуковые эффекты',mus:'Музыка',ntf:'Уведомления',about:'О игре',sup:'Поддержка',chl:'Выберите язык',ok:'OK',poor:'Не хватает монет',found:'Уже найдено',soon:'Скоро',pause:'Пауза',cont:'Продолжить',tolv:'К уровням',noHint:'В режиме «Эрудит» подсказок нет',dailyDone:'Сегодня уже пройден',bonus:'бонус-слово',reset:'Сбросить прогресс',resetOk:'Нажми ещё раз',hi:'Привет',bought:'Куплено!',aboutT:'Буквоград v0.1',supT:'Поддержка появится позже',locked:'Сначала пройди предыдущий'},
 uk:{title:'Буквоград',tag:'Збирай слова.<br>Прокачуй мозок!',play:'Грати',tg:'Увійти через Telegram',pick:'Вибір рівня',normal:'Звичайний',erud:'Ерудит',daily:'Щоденний рівень',lvl:'Рівень',done:'Рівень пройдено!',time:'Час',words:'Слова',next:'Наступний',shop:'Магазин підказок',bl:'Показати літеру',bw:'Відкрити слово',bp:'Перемішати літери',buy:'Купити',back:'Назад',rate:'Рейтинг чату',your:'Твій результат',place:'місце',chats:'До чатів',set:'Налаштування',lang:'Мова:',sfx:'Звукові ефекти',mus:'Музика',ntf:'Сповіщення',about:'Про гру',sup:'Підтримка',chl:'Оберіть мову',ok:'OK',poor:'Не вистачає монет',found:'Вже знайдено',soon:'Скоро',pause:'Пауза',cont:'Продовжити',tolv:'До рівнів',noHint:'У режимі «Ерудит» підказок немає',dailyDone:'Сьогодні вже пройдено',bonus:'бонус-слово',reset:'Скинути прогрес',resetOk:'Натисни ще раз',hi:'Привіт',bought:'Куплено!',aboutT:'Буквоград v0.1',supT:'Підтримка з’явиться пізніше',locked:'Спочатку пройди попередній'},
-en:{title:'Wordville',tag:'Collect words.<br>Train your brain!',play:'Play',tg:'Sign in with Telegram',pick:'Select level',normal:'Normal',erud:'Genius',daily:'Daily level',lvl:'Level',done:'Level complete!',time:'Time',words:'Words',next:'Next',shop:'Hint shop',bl:'Show a letter',bw:'Reveal a word',bp:'Shuffle letters',buy:'Buy',back:'Back',rate:'Chat ranking',your:'Your result',place:'place',chats:'To chats',set:'Settings',lang:'Language:',sfx:'Sound effects',mus:'Music',ntf:'Notifications',about:'About',sup:'Support',chl:'Choose language',ok:'OK',poor:'Not enough coins',found:'Already found',soon:'Coming soon',pause:'Paused',cont:'Resume',tolv:'To levels',noHint:'No hints in Genius mode',dailyDone:'Already done today',bonus:'bonus word',reset:'Reset progress',resetOk:'Tap again to confirm',hi:'Hi',bought:'Purchased!',aboutT:'Wordville v0.1',supT:'Support is coming later',locked:'Beat the previous level first'}
+en:{title:'Bukvograd',tag:'Collect words.<br>Train your brain!',play:'Play',tg:'Sign in with Telegram',pick:'Select level',normal:'Normal',erud:'Genius',daily:'Daily level',lvl:'Level',done:'Level complete!',time:'Time',words:'Words',next:'Next',shop:'Hint shop',bl:'Show a letter',bw:'Reveal a word',bp:'Shuffle letters',buy:'Buy',back:'Back',rate:'Chat ranking',your:'Your result',place:'place',chats:'To chats',set:'Settings',lang:'Language:',sfx:'Sound effects',mus:'Music',ntf:'Notifications',about:'About',sup:'Support',chl:'Choose language',ok:'OK',poor:'Not enough coins',found:'Already found',soon:'Coming soon',pause:'Paused',cont:'Resume',tolv:'To levels',noHint:'No hints in Genius mode',dailyDone:'Already done today',bonus:'bonus word',reset:'Reset progress',resetOk:'Tap again to confirm',hi:'Hi',bought:'Purchased!',aboutT:'Wordville v0.1',supT:'Support is coming later',locked:'Beat the previous level first'}
 };
 
 /* ===== УРОВНИ (слова; буквы для колеса считаются автоматически) ===== */
@@ -162,10 +193,9 @@ function go(n){cur=n;render()}
 function render(){$('#app').innerHTML=V[cur]();A[cur]&&A[cur]()}
 
 V.menu=()=>`<div class="scr menu">
+<div class="town-scene" aria-hidden="true"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="hill h1"></div><div class="hill h2"></div><div class="path"></div><div class="house one"><i class="window"></i></div><div class="house two"><i class="window"></i></div><div class="tree t1"></div><div class="tree t2"></div><div class="spark s1">✦</div><div class="spark s2">✧</div></div>
 <h1 class="logo">${t('title')}</h1><p class="tag">${t('tag')}</p>
-<div class="btm"><button class="btn g big" data-a="play">▶ ${t('play')}</button>
-<button class="btn b" data-a="rating">🏆 ${t('rate')}</button>
-<button class="btn p" data-a="shop">🛒 ${t('shop')}</button></div></div>`;
+<div class="btm"><button class="btn g big" data-a="play">▶ ${t('play')}</button><button class="btn b" data-a="rating">🏆 ${t('rate')}</button><button class="btn p" data-a="shop">🛒 ${t('shop')}</button></div></div>`;
 
 V.levels=()=>{
   const n=LV().length;let h=`<div class="scr"><div class="bar"><button class="ib" data-a="menu">🏠</button><b>${t('pick')}</b><button class="ib" data-a="settings">⚙️</button></div>
@@ -274,7 +304,7 @@ const closeM=()=>$('#modal').classList.remove('on');
 function settingsM(){
   const tog=(k,l)=>`<div class="set"><span>${l}</span><i class="sw ${S[k]?'on':''}" data-a="tog" data-k="${k}"></i></div>`;
   M(`<div class="mod"><div class="mh"><span style="width:36px"></span><b>${t('set')}</b><button class="x" data-a="close">✕</button></div>
-  <div class="set"><span>${t('lang')}</span><span>${['ru','en','uk'].map(l=>`<button class="fl ${S.lang===l?'on':''}" data-a="setlang" data-l="${l}">${FLAG[l]}</button>`).join('')}</span></div>
+  <div class="set"><span>${t('lang')}</span><span>${['uk','ru','en'].map(l=>`<button class="fl ${S.lang===l?'on':''}" data-a="setlang" data-l="${l}">${FLAG[l]}</button>`).join('')}</span></div>
   ${tog('sfx',t('sfx'))}${tog('music',t('mus'))}${tog('notif',t('ntf')+' <span class="demo">DEMO</span>')}
   <div class="two"><button class="btn b" data-a="about">${t('about')}</button><button class="btn b" data-a="support">${t('sup')}</button></div>
   <button class="btn" style="background:#c0392b" data-a="reset">${t('reset')}</button>
@@ -293,6 +323,8 @@ function pauseM(){
 /* ===== ДЕЙСТВИЯ ===== */
 function setLang(l){S.lang=l;document.documentElement.lang=l;save();if(cur==='game'){go('levels')}else render()}
 document.addEventListener('click',e=>{
+  const firstLang=e.target.closest('[data-first-lang]');
+  if(firstLang){S.lang=firstLang.dataset.firstLang;S.langSet=true;document.documentElement.lang=S.lang;save();const screen=$('#language-screen');if(screen)screen.classList.remove('show');beep(660,.12);render();return}
   const el=e.target.closest('[data-a]');if(!el)return;
   const a=el.dataset.a,d=el.dataset;
   switch(a){
@@ -333,10 +365,23 @@ document.addEventListener('click',e=>{
   }
 });
 
-/* ===== СТАРТ ===== */
+/* ===== FIRST RUN LANGUAGE PICKER ===== */
+function showFirstLanguageScreen(){
+ const screen=$('#language-screen');
+ screen.innerHTML=`<div class="lang-card"><div class="lang-mascot" aria-hidden="true">🔤</div><h1 class="lang-logo">БУКВОГРАД</h1>
+ <p class="lang-sub">Ласкаво просимо! · Добро пожаловать!<br>Welcome to Bukvograd!</p>
+ <p class="lang-sub" style="font-size:15px">Оберіть мову · Выберите язык · Choose your language</p>
+ <div class="lang-options">
+ <button class="lang-choice" data-first-lang="uk"><span class="flag">🇺🇦</span><span class="lang-name">Українська</span><span class="arrow">›</span></button>
+ <button class="lang-choice" data-first-lang="ru"><span class="flag">🇷🇺</span><span class="lang-name">Русский</span><span class="arrow">›</span></button>
+ <button class="lang-choice" data-first-lang="en"><span class="flag">🇬🇧</span><span class="lang-name">English</span><span class="arrow">›</span></button>
+ </div><p class="lang-foot">Мову можна змінити в налаштуваннях · Language can be changed in Settings</p></div>`;
+ screen.classList.add('show');
+}
+/* ===== START ===== */
 document.documentElement.lang=S.lang;
 render();
-if(!S.langSet)langM();
+if(!S.langSet)showFirstLanguageScreen();
 </script>
 </body>
 </html>
