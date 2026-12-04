@@ -1294,6 +1294,64 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 .shop-screen .shop-item .btn .game-icon{width:19px;height:19px;vertical-align:middle}
 .shop-screen .shop-note{font-size:12px;line-height:1.4;color:#496783;text-align:center;padding:0 8px}
 @media(max-width:380px){.scr.shop-screen{padding-left:10px;padding-right:10px}.shop-screen .shop-item{grid-template-columns:minmax(0,1fr) 116px;gap:8px;padding:10px;font-size:15px}.shop-screen .shop-item .btn{font-size:14px}}
+
+/* ===== LANGUAGE INTRO REDESIGN ===== */
+#language-screen{
+ padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,#43b7f0 0%,#a8e5ff 48%,#72c96f 100%);
+}
+#language-screen:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 10%,#fff8 0,transparent 42%),linear-gradient(180deg,#123e7610,transparent 45%,#174d3518);
+}
+.lang-card{
+ position:relative;width:min(100%,390px);padding:20px 19px 17px;gap:10px;
+ border:3px solid #fff;border-radius:30px;
+ background:linear-gradient(155deg,#fffef8f5 0%,#eaf7fff2 58%,#e6fff0f0 100%);
+ box-shadow:0 8px 0 #327bb0a6,0 18px 34px #17436a55,inset 0 3px #fff;
+}
+.lang-topline{font-size:9px;letter-spacing:2.3px;font-weight:1000;color:#6790aa;display:flex;align-items:center;gap:10px}
+.lang-spark{color:#f6b83e;font-size:15px}
+.lang-mascot{
+ width:88px;height:88px;border-radius:27px;margin-top:1px;
+ background:linear-gradient(145deg,#dffaff,#7ed5fa);
+ box-shadow:0 6px 0 #4d9bc8,0 10px 18px #377aa333,inset 0 3px #fff;
+}
+.lang-logo{
+ font-size:clamp(34px,9vw,43px);line-height:1.08;letter-spacing:1px;
+ color:#ffd45a;-webkit-text-stroke:1.5px #9b4e20;
+ text-shadow:0 3px #9b4e20,0 5px #754127;
+}
+.lang-divider{display:flex;align-items:center;gap:10px;width:72%;color:#f2b844;font-size:13px}
+.lang-divider span{height:2px;flex:1;border-radius:2px;background:linear-gradient(90deg,transparent,#e5b95c)}
+.lang-divider span:last-child{transform:scaleX(-1)}
+.lang-heading{margin:0;color:#204e7c;font-size:23px;font-weight:1000;line-height:1.15}
+.lang-sub{font-size:13px;font-weight:800;color:#6a8ca7}
+.lang-options{gap:9px;margin-top:5px}
+.lang-choice{
+ min-height:65px;padding:9px 13px;gap:12px;border:2px solid #fff;border-radius:19px;
+ background:linear-gradient(180deg,#fff 0%,#e7f4ff 100%);color:#244e79;
+ box-shadow:0 4px 0 #b6d4e9,0 7px 12px #32638b1c;
+}
+.lang-choice:active{transform:translateY(3px);box-shadow:0 1px 0 #b6d4e9}
+.lang-choice .flag{width:43px;height:43px;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 2px 5px #234c6b30}
+.lang-choice .flag img{width:34px;height:34px;object-fit:contain}
+.lang-choice .lang-name{font-size:18px;font-weight:1000}
+.lang-next{display:flex;align-items:center;gap:5px;color:#6b9abd;font-size:8px;letter-spacing:.6px;font-weight:1000}
+.lang-next b{font-size:23px;color:#3698e2;line-height:1}
+.lang-foot{margin-top:3px;color:#7392a7;font-size:10px;font-weight:800}
+.lang-foot span{color:#e6a82e;margin-right:4px}
+@media(max-height:700px){
+ .lang-card{gap:7px;padding:13px 16px 12px}
+ .lang-topline{font-size:8px}
+ .lang-mascot{width:68px;height:68px;border-radius:22px}
+ .lang-mascot img{width:64px!important;height:64px!important}
+ .lang-logo{font-size:34px}
+ .lang-heading{font-size:20px}
+ .lang-choice{min-height:55px}
+ .lang-choice .flag{width:37px;height:37px}
+ .lang-choice .flag img{width:30px;height:30px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -2043,14 +2101,18 @@ document.addEventListener('click',e=>{
 /* ===== FIRST RUN LANGUAGE PICKER ===== */
 function showFirstLanguageScreen(){
  const screen=$('#language-screen');
- screen.innerHTML=`<div class="lang-card"><div class="lang-mascot" aria-hidden="true"><img class="game-icon" src="assets/icons/alphabet_blocks.png" style="width:76px;height:76px"></div><h1 class="lang-logo">БУКВОГРАД</h1>
- <p class="lang-sub">Ласкаво просимо! · Добро пожаловать!<br>Welcome to Bukvograd!</p>
- <p class="lang-sub" style="font-size:15px">Оберіть мову · Выберите язык · Choose your language</p>
+ screen.innerHTML=`<div class="lang-card">
+ <div class="lang-topline"><span class="lang-spark">✦</span> A LITTLE WORLD OF WORDS <span class="lang-spark">✦</span></div>
+ <div class="lang-mascot" aria-hidden="true"><img class="game-icon" src="assets/icons/alphabet_blocks.png" style="width:82px;height:82px"></div>
+ <h1 class="lang-logo">БУКВОГРАД</h1>
+ <div class="lang-divider"><span></span><b>✦</b><span></span></div>
+ <h2 class="lang-heading">Выбери язык</h2>
+ <p class="lang-sub">Choose your language · Оберіть мову</p>
  <div class="lang-options">
- <button class="lang-choice" data-first-lang="uk"><span class="flag"><img class="game-icon" src="assets/icons/flag_ukraine.png"></span><span class="lang-name">Українська</span><span class="arrow">›</span></button>
- <button class="lang-choice" data-first-lang="ru"><span class="flag"><img class="game-icon" src="assets/icons/flag_russia.png"></span><span class="lang-name">Русский</span><span class="arrow">›</span></button>
- <button class="lang-choice" data-first-lang="en"><span class="flag"><img class="game-icon" src="assets/icons/flag_uk.png"></span><span class="lang-name">English</span><span class="arrow">›</span></button>
- </div><p class="lang-foot">Мову можна змінити в налаштуваннях · Language can be changed in Settings</p></div>`;
+ <button class="lang-choice" data-first-lang="uk"><span class="flag"><img class="game-icon" src="assets/icons/flag_ukraine.png"></span><span class="lang-name">Українська</span><span class="lang-next">ВИБРАТИ <b>›</b></span></button>
+ <button class="lang-choice" data-first-lang="ru"><span class="flag"><img class="game-icon" src="assets/icons/flag_russia.png"></span><span class="lang-name">Русский</span><span class="lang-next">ВЫБРАТЬ <b>›</b></span></button>
+ <button class="lang-choice" data-first-lang="en"><span class="flag"><img class="game-icon" src="assets/icons/flag_uk.png"></span><span class="lang-name">English</span><span class="lang-next">SELECT <b>›</b></span></button>
+ </div><p class="lang-foot"><span>⚙</span> Язык можно изменить в настройках игры</p></div>`;
  screen.classList.add('show');
 }
 /* ===== START ===== */
