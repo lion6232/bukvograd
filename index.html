@@ -1360,7 +1360,7 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
  filter:drop-shadow(0 5px 5px #315b7a30);
 }
 @media(max-height:700px){.lang-brand-logo{width:min(100%,300px);max-height:175px}}
-</style>
+\n/* Level browser pagination */\n.level-pager{width:100%;display:flex;align-items:center;justify-content:center;gap:24px;margin:-3px 0 2px;color:#17447f;font-weight:900;font-size:16px}.level-page-btn{width:44px;height:38px;border:1px solid #fff;border-radius:13px;background:linear-gradient(#6bc7ff,#397ee8);color:#fff;font-size:27px;font-weight:900;line-height:1;box-shadow:0 4px #2458a8}.level-page-btn:disabled{opacity:.35;box-shadow:none}\n</style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
@@ -1521,7 +1521,7 @@ en:{title:'Bukvograd',tag:'Build words.\nTrain your brain!',play:'Play',tg:'Sign
 
 /* ===== УРОВНИ (слова; буквы для колеса считаются автоматически) ===== */
 const LEVEL_SEEDS={
-ru:[["КОТ","ТОК"],["ДОМ","МОД"],["СОН","НОС"],["ПОРТ","РОТ","ТОР","ПОТ","ТОП"],["СЛОН","СОЛ","ЛОС","НОС","СОН"],["МАРТ","ТРАМ","РАМ","МАТ"],["ЛИСА","СИЛА","ЛИС"],["ВОДА","ДВОР","ВОР","ДАР","ОРДА"],["СТОЛ","СОЛ","ЛОТ"],["РОЗА","ЗОРА","РАЗ"]],
+ru:[["КО\u0422","ТОК"],["ДОМ","МОД"],["СОН","НОС"],["ПОРТ","РОТ","ТОР","ПОТ","ТОП"],["СЛОН","СОЛ","ЛОС","НОС","СОН"],["МАРТ","ТРАМ","РАМ","МАТ"],["ЛИСА","СИЛА","ЛИС"],["ВОДА","ДВОР","ВОР","ДАР","ОРДА"],["СТОЛ","СОЛ","ЛОТ"],["РОЗА","ЗОРА","РАЗ"]],
 uk:[["КІТ","ТІК"],["ДІМ","МІД"],["СОН","НОС"],["ПОРТ","ТОП","ПОТ"],["СЛОН","НОС","СОН"],["ВОДА","ДАР","ОРДА"],["ЛИСА","СИЛА"],["РОЗА","ЗОРА","РАЗ"],["СТІЛ","ЛІС"],["МІСТО","СІМ"]],
 en:[["CAT","ACT"],["DOG","GOD"],["STUN","SUN","NUT","NUTS"],["STAR","RATS","ART","RAT"],["LAKE","LEAK","KALE","ALE"],["PEAR","REAP","PARE","APE"],["BEAR","BARE","BAR","ARE"],["TIME","ITEM","MITE","EMIT"],["STONE","NOTES","TONE","NOTE","ONSET"],["PLANET","PLATE","PANEL","PLAN","LEAN"]]
 };
@@ -1579,7 +1579,9 @@ if(Array.isArray(S.townRestored)&&window.bukvogradRestoreDistrict)S.townRestored
 const tu=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 const t=k=>T[S.lang][k];
 const LV=()=>LEVELS[S.lang];
+let levelPage=0;
 const E=()=>S.mode==='e',OP=()=>E()?S.openE:S.open,ST=()=>E()?S.starsE:S.stars,today=()=>new Date().toDateString();
+levelPage=Math.floor(OP()/20);
 const ALPHA={ru:'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ',uk:'АБВГДЕЖЗИІКЛМНОПРСТУФХЦЧШЮЯ',en:'ABCDEFGHIJKLMNOPRSTUVWY'};
 const pad=n=>String(n).padStart(2,'0');
 const fmt=s=>pad(Math.floor(s/60))+':'+pad(s%60);
@@ -1944,14 +1946,17 @@ V.menu=()=>`<div class="scr menu premium-home">
 <div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.png"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn b" data-a="rating" ><img class="game-icon" src="assets/icons/trophy.png"> ${t('rate')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.png"> ${t('shop')}</button></div></div></div>`;
 
 V.levels=()=>{
-  const n=LV().length;let h=`<div class="scr"><div class="bar"><button class="ib" data-a="menu"><img class="game-icon" src="assets/icons/home.png"></button><b>${t('pick')}</b><button class="ib" data-a="settings"><img class="game-icon" src="assets/icons/settings.png"></button></div>
+  const n=LV().length,pages=Math.ceil(n/20);
+  levelPage=Math.max(0,Math.min(levelPage,pages-1));
+  const first=levelPage*20,last=Math.min(first+20,n);
+  let h=`<div class="scr"><div class="bar"><button class="ib" data-a="menu"><img class="game-icon" src="assets/icons/home.png"></button><b>${t('pick')}</b><button class="ib" data-a="settings"><img class="game-icon" src="assets/icons/settings.png"></button></div>
   <div class="hud"><div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b>${S.coins}</b><button class="plus" data-a="shop">+</button></div><button class="btn b" style="padding:8px 16px;font-size:16px" data-a="shop"><img class="game-icon" src="assets/icons/shop.png"> ${t('shop')}</button></div>
   <div class="tabs"><button class="tab ${E()?'':'on'}" data-a="mode" data-m="n">${t('normal')}</button><button class="tab ${E()?'on':''}" data-a="mode" data-m="e">${t('erud')}</button></div><div class="lv">`;
-  for(let i=0;i<20;i++){
-    if(i<n&&i<=OP()){const s=ST()[i]||0;h+=`<button class="tile${i===OP()?' cur':''}" data-a="start" data-i="${i}">${i+1}<small>${Array.from({length:3},(_,k)=>'<img class="game-icon" src="assets/icons/star.png" style="width:13px;opacity:'+(k<s?'1':'.28')+'">').join('')}</small></button>`}
-    else h+=`<div class="tile lock" data-a="locked"><img class="game-icon" src="assets/icons/lock.png"></div>`;
+  for(let i=first;i<last;i++){
+    if(i<=OP()){const stars=ST()[i]||0;h+=`<button class="tile${i===OP()?' cur':''}" data-a="start" data-i="${i}">${i+1}<small>${Array.from({length:3},(_,k)=>'<img class="game-icon" src="assets/icons/star.png" style="width:13px;opacity:'+(k<stars?'1':'.28')+'">').join('')}</small></button>`}
+    else h+=`<div class="tile lock"><img class="game-icon" src="assets/icons/lock.png"></div>`;
   }
-  return h+`</div><button class="daily" data-a="daily"><img class="game-icon" src="assets/icons/calendar.png"><span><b>${t('daily')}</b><small id="dt"></small></span><em><img class="game-icon" src="assets/icons/play.png"></em></button></div>`;
+  return h+`</div><div class="level-pager"><button class="level-page-btn" data-a="levelPage" data-dir="-1" ${levelPage===0?'disabled':''}>‹</button><span>${levelPage+1} / ${pages}</span><button class="level-page-btn" data-a="levelPage" data-dir="1" ${levelPage>=pages-1?'disabled':''}>›</button></div><button class="daily" data-a="daily"><img class="game-icon" src="assets/icons/calendar.png"><span><b>${t('daily')}</b><small id="dt"></small></span><em><img class="game-icon" src="assets/icons/play.png"></em></button></div>`;
 };
 A.levels=()=>tick();
 function tick(){const e=$('#dt');if(!e)return;const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.floor((m-d)/1000);e.innerHTML='<img class="game-icon" src="assets/icons/timer.png"> '+pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)}
@@ -2092,7 +2097,8 @@ document.addEventListener('click',e=>{
     case 'restoreDistrict':{const id=d.id;if(!districtOpen(id)){closeM();toast(t('locked'));break}if((S.townRestored||[]).includes(id)){closeM();break}if(S.coins<50){toast(t('poor'));break}S.coins-=50;S.townRestored=S.townRestored||[];S.townRestored.push(id);save();if(window.bukvogradRestoreDistrict)window.bukvogradRestoreDistrict(id);closeM();toast(S.lang==='uk'?'Район відновлено!':S.lang==='en'?'District restored!':'Район восстановлен!');break}
 
     case 'menu':closeM();go('menu');break;
-    case 'mode':S.mode=d.m;save();render();break;
+    case 'mode':S.mode=d.m;levelPage=Math.floor(OP()/20);save();render();break;
+    case 'levelPage':levelPage=Math.max(0,Math.min(Math.ceil(LV().length/20)-1,levelPage+(+d.dir||0)));render();break;
     case 'reset':if(el.dataset.c){localStorage.removeItem('bukvograd1');const h=telegramProgressHeaders();if(h){fetch(PROGRESS_API,{method:'DELETE',headers:h}).catch(e=>console.warn('Cloud progress reset failed',e)).finally(()=>location.reload())}else location.reload()}else{el.dataset.c=1;el.textContent=t('resetOk')}break;
     case 'lang':langM();break;
     case 'picklang':setLang(d.l);langM();break;
