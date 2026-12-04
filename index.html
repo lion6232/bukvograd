@@ -1352,6 +1352,14 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
  .lang-choice .flag{width:37px;height:37px}
  .lang-choice .flag img{width:30px;height:30px}
 }
+
+/* Use the existing Russian brand artwork instead of rebuilding the logo with text/icons. */
+.lang-brand-logo{
+ display:block;width:min(100%,360px);height:auto;max-height:230px;
+ object-fit:contain;object-position:center;margin:0 auto 3px;
+ filter:drop-shadow(0 5px 5px #315b7a30);
+}
+@media(max-height:700px){.lang-brand-logo{width:min(100%,300px);max-height:175px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -2102,10 +2110,7 @@ document.addEventListener('click',e=>{
 function showFirstLanguageScreen(){
  const screen=$('#language-screen');
  screen.innerHTML=`<div class="lang-card">
- <div class="lang-topline"><span class="lang-spark">✦</span> A LITTLE WORLD OF WORDS <span class="lang-spark">✦</span></div>
- <div class="lang-mascot" aria-hidden="true"><img class="game-icon" src="assets/icons/alphabet_blocks.png" style="width:82px;height:82px"></div>
- <h1 class="lang-logo">БУКВОГРАД</h1>
- <div class="lang-divider"><span></span><b>✦</b><span></span></div>
+ <img class="lang-brand-logo" src="assets/logo-ru.png" alt="Буквоград">
  <h2 class="lang-heading">Выбери язык</h2>
  <p class="lang-sub">Choose your language · Оберіть мову</p>
  <div class="lang-options">
