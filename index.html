@@ -980,6 +980,71 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
   outline:3px solid #fff3a6!important;outline-offset:3px!important;
 }
 
+
+/* HOME COMPOSITION TUNE — smaller brand and cat, clear button separation */
+#app .scr.menu.premium-home .brand-copy{
+  width:min(65vw,315px)!important;
+  max-width:315px!important;
+  aspect-ratio:1/1!important;
+  margin:0 auto!important;
+}
+#app .scr.menu.premium-home .brand-lockup{
+  width:100%!important;height:100%!important;
+  object-fit:contain!important;
+}
+#app .scr.menu.premium-home .mascot-wrap{
+  left:1%!important;
+  bottom:calc(clamp(158px,21vh,230px) + env(safe-area-inset-bottom))!important;
+  width:clamp(175px,46vw,380px)!important;
+  height:clamp(255px,42vh,500px)!important;
+  max-height:46vh!important;
+  z-index:2!important;
+  transform:scale(.88)!important;
+  transform-origin:bottom left!important;
+}
+#app .scr.menu.premium-home .mascot-art{
+  width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:left bottom!important;
+}
+#app .scr.menu.premium-home .menu-bottom{
+  position:absolute!important;
+  left:4%!important;right:4%!important;bottom:calc(5px + env(safe-area-inset-bottom))!important;
+  z-index:5!important;
+}
+#app .scr.menu.premium-home .letter-a{
+  left:43%!important;right:auto!important;top:51%!important;
+  transform:rotate(-9deg)!important;
+}
+#app .scr.menu.premium-home .letter-b{
+  left:66%!important;right:auto!important;top:65%!important;
+  transform:rotate(9deg)!important;
+}
+#app .scr.menu.premium-home .settings-short{
+  width:clamp(58px,15vw,78px)!important;
+  height:clamp(58px,15vw,78px)!important;
+  font-size:clamp(27px,7vw,36px)!important;
+  border:2px solid #fff!important;
+  box-shadow:0 4px 0 #214e7b,0 9px 18px #102f5066,inset 0 2px 0 #ffffffed!important;
+  filter:drop-shadow(0 2px 4px #123c6866)!important;
+}
+#app .scr.menu.premium-home:before{
+  filter:saturate(1.15) contrast(1.08) brightness(1.02)!important;
+  opacity:1!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+@media(max-height:740px){
+ #app .scr.menu.premium-home .mascot-wrap{
+  bottom:calc(clamp(145px,20vh,190px) + env(safe-area-inset-bottom))!important;
+  height:39vh!important;width:clamp(160px,43vw,320px)!important;
+ }
+}
+@media(max-width:380px){
+ #app .scr.menu.premium-home .brand-copy{width:65vw!important;max-width:270px!important}
+ #app .scr.menu.premium-home .letter-a{left:42%!important;top:50%!important}
+ #app .scr.menu.premium-home .letter-b{left:65%!important;top:64%!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
