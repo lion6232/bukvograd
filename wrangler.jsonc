@@ -1,4 +1,3 @@
-// Cloudflare Workers static assets: deploy from repository root.
 {
   "name": "bukvograd",
   "compatibility_date": "2026-12-01",

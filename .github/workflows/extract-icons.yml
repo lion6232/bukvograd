@@ -1,113 +1,28 @@
-name: Optimize Bukvograd static assets
+name: Extract Bukvograd icon pack
 on:
   push:
     paths:
       - "bukvograd_icon_pack.zip"
-      - "tg_game_backgrounds.zip"
-      - "file_00000000485c8210962e7c59a12a169a.png"
       - ".github/workflows/extract-icons.yml"
-      - "wrangler.jsonc"
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  optimize-assets:
+  extract-icons:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install image optimizer
-        run: python -m pip install --upgrade Pillow
-      - name: Extract source icon pack
+      - name: Extract transparent PNG icons
         run: |
           mkdir -p assets/icons
           unzip -o -j bukvograd_icon_pack.zip 'icons/*.png' -d assets/icons
           test "$(find assets/icons -maxdepth 1 -name '*.png' | wc -l)" -ge 50
-      - name: Convert images to versioned WebP
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          from PIL import Image, ImageOps
-          from io import BytesIO
-          import zipfile, re
-
-          def convert(src, dst, max_side, max_bytes=None, quality=84):
-              im = ImageOps.exif_transpose(Image.open(src))
-              has_alpha = im.mode in ("RGBA", "LA") or "transparency" in im.info
-              im = im.convert("RGBA" if has_alpha else "RGB")
-              im.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
-              scale = 1.0
-              while True:
-                  current = im if scale == 1 else im.resize(
-                      (max(1, round(im.width*scale)), max(1, round(im.height*scale))),
-                      Image.Resampling.LANCZOS)
-                  for q in (quality, 78, 72, 66, 60, 54):
-                      buf = BytesIO()
-                      current.save(buf, "WEBP", quality=q, method=6)
-                      data = buf.getvalue()
-                      if max_bytes is None or len(data) <= max_bytes:
-                          Path(dst).parent.mkdir(parents=True, exist_ok=True)
-                          Path(dst).write_bytes(data)
-                          return current.size, len(data)
-                  scale *= .86
-                  if scale < .45:
-                      Path(dst).parent.mkdir(parents=True, exist_ok=True)
-                      current.save(dst, "WEBP", quality=48, method=6)
-                      return current.size, Path(dst).stat().st_size
-
-          report=[]
-          for src in sorted(Path("assets/icons").glob("*.png")):
-              dst=src.with_name(src.stem+".v2.webp")
-              dims,size=convert(src,dst,192,quality=82)
-              report.append((str(src),src.stat().st_size,str(dst),size,dims))
-          for src in sorted(Path("assets").glob("logo-*.png")):
-              dst=src.with_name(src.stem+".v2.webp")
-              dims,size=convert(src,dst,1000,200*1024,quality=84)
-              report.append((str(src),src.stat().st_size,str(dst),size,dims))
-          mascot=Path("file_00000000485c8210962e7c59a12a169a.png")
-          if mascot.exists():
-              dst=Path("assets/mascot.v2.webp")
-              dims,size=convert(mascot,dst,1000,quality=84)
-              report.append((str(mascot),mascot.stat().st_size,str(dst),size,dims))
-
-          archive=Path("tg_game_backgrounds.zip")
-          if archive.exists():
-              with zipfile.ZipFile(archive) as z:
-                  for name in z.namelist():
-                      base=Path(name).name
-                      if not re.fullmatch(r"bg_0[1-8]\.png",base):
-                          continue
-                      tmp=Path("/tmp")/base
-                      tmp.write_bytes(z.read(name))
-                      dst=Path("assets/backgrounds")/(base[:-4]+".v2.webp")
-                      dims,size=convert(tmp,dst,1920,400*1024,82)
-                      report.append((f"{archive}:{name}",len(z.read(name)),str(dst),size,dims))
-
-          print("SOURCE -> OPTIMIZED (bytes, dimensions)")
-          for src,old,dst,new,dims in report:
-              print(f"{src}: {old:,} -> {dst}: {new:,}, {dims[0]}x{dims[1]}")
-          PY
-      - name: Verify generated assets and app references
-        run: |
-          test -f assets/mascot.v2.webp
-          test -f assets/backgrounds/bg_01.v2.webp
-          test -f assets/backgrounds/bg_08.v2.webp
-          test -f assets/icons/play.v2.webp
-          grep -q 'async src="https://telegram.org/js/telegram-web-app.js"' index.html
-          grep -q 'assets/backgrounds/bg_01.v2.webp' index.html
-          if grep -q 'BUKVOGRAD_MASCOT_SRC' index.html; then echo "Old mascot loader reference remains"; exit 1; fi
-          if grep -q 'fetch("./tg_game_backgrounds.zip\|fetch("./1000013038_clean_transparent.zip' index.html; then
-            echo "Startup still references an archive"
-            exit 1
-          fi
-      - name: Commit optimized assets and app
+      - name: Commit extracted assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html assets
+          git add assets/icons
           if ! git diff --cached --quiet; then
-            git commit -m "Optimize Bukvograd startup assets"
+            git commit -m "Add extracted Bukvograd game icons"
             git push
           fi
