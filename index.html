@@ -2295,7 +2295,7 @@ async function showWinDoubleReward(button){
   if(!result||!claim||claim.id!==result.winAdId||claim.claimed||winDoubleAdBusy)return;
   winDoubleAdBusy=true;if(button){button.disabled=true;button.textContent='…'}
   try{
-    if(!await ensureGigapub()||typeof window.showGiga!=='function')return;
+    if(!await ensureGigapub()||typeof window.showGiga!=='function'){if(button){button.disabled=false;button.textContent=t('doubleReward')}return}
     await window.showGiga();
     const current=S.lastWinAd;
     if(current&&current.id===result.winAdId&&!current.claimed){
