@@ -6,6 +6,7 @@ on:
       - "tg_game_backgrounds.zip"
       - "file_00000000485c8210962e7c59a12a169a.png"
       - ".github/workflows/extract-icons.yml"
+      - "wrangler.jsonc"
   workflow_dispatch:
 permissions:
   contents: write
