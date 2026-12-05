@@ -101,6 +101,7 @@ jobs:
           # All PNG game icons and language logos are now served as versioned WebP.
           s=re.sub(r"(assets/icons/[A-Za-z0-9_-]+)\.png",r"\1.v2.webp",s)
           s=re.sub(r"(assets/logo-[a-z]{2})\.png",r"\1.v2.webp",s)
+          s=s.replace('assets/logo-${S.lang}.png','assets/logo-${S.lang}.v2.webp')
           s=s.replace("./file_00000000485c8210962e7c59a12a169a.png","./assets/mascot.v2.webp")
 
           # These archives were downloaded and unpacked during every app startup.
