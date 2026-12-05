@@ -1643,7 +1643,10 @@ async function syncProgressNow(method='POST',keepalive=false){
     return true;
   }catch(error){console.warn('Bukvograd cloud save is temporarily unavailable.',error);return false}
 }
-function flushProgressSync(){const headers=telegramProgressHeaders();if(!headers)return;try{fetch(PROGRESS_API,{method:'POST',headers,body:JSON.stringify({state:S}),keepalive:true}).catch(()=>{})}catch(e){}}\ndocument.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushProgressSync()});\nwindow.addEventListener('pagehide',flushProgressSync);\nfunction queueProgressSync(){
+function flushProgressSync(){const headers=telegramProgressHeaders();if(!headers)return;try{fetch(PROGRESS_API,{method:'POST',headers,body:JSON.stringify({state:S}),keepalive:true}).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushProgressSync()});
+window.addEventListener('pagehide',flushProgressSync);
+function queueProgressSync(){
   if(!telegramProgressHeaders())return;
   clearTimeout(progressSyncTimer);
   progressSyncTimer=setTimeout(()=>syncProgressNow('POST'),500);
