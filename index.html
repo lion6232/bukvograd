@@ -1426,6 +1426,10 @@ body[data-screen="game"] #wheel{touch-action:none}
 #app .scr.menu.premium-home:has(.menu-bottom>:nth-child(3)) .mascot-wrap{margin-bottom:var(--cat-lift,52px)!important}
 #app .scr.menu.premium-home:has(.menu-bottom>:nth-child(3)) .scene-letter,
 #app .scr.menu.premium-home:has(.menu-bottom>:nth-child(3)) .scene-spark{margin-top:calc(var(--cat-lift,52px)*-1)!important}
+/* Шапка рейтинга: читаемый заголовок по центру, кнопка назад слева */
+body[data-screen="rating"] #app .scr>.bar{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:72px!important;padding:8px 66px!important}
+body[data-screen="rating"] #app .scr>.bar>b{flex:1 1 auto!important;text-align:center!important;color:#fff!important;font-size:20px!important;font-weight:900!important;line-height:1.15!important;text-shadow:0 2px 0 rgba(0,0,0,.25)!important}
+body[data-screen="rating"] #app .scr>.bar .back-btn{position:absolute!important;left:12px!important;top:50%!important;margin-top:-23px!important}
 </style>
 </head>
 <body>
