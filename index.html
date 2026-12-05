@@ -1421,6 +1421,11 @@ body[data-screen="game"] #wheel{touch-action:none}
 .rating-player .rating-score{font-size:14px;white-space:nowrap;text-align:right}
 .rating-player .rating-score small{font-size:10px;font-weight:700}
 .rating-screen>.btn{flex:0 0 auto;font-size:16px;padding:12px}
+
+/* Подъём кота и букв, когда в меню три кнопки */
+#app .scr.menu.premium-home:has(.menu-bottom>:nth-child(3)) .mascot-wrap{margin-bottom:var(--cat-lift,52px)!important}
+#app .scr.menu.premium-home:has(.menu-bottom>:nth-child(3)) .scene-letter,
+#app .scr.menu.premium-home:has(.menu-bottom>:nth-child(3)) .scene-spark{margin-top:calc(var(--cat-lift,52px)*-1)!important}
 </style>
 </head>
 <body>
