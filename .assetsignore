@@ -1,3 +1,7 @@
 *.zip
 *.png
 *.jpg
+.git/
+/.git/
+.github/
+/.github/
