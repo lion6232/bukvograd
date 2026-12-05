@@ -2004,11 +2004,13 @@ async function loadBukvogradMascot(){
 }
 loadBukvogradMascot();
 
+body[data-screen="game"],body[data-screen="game"] #app,body[data-screen="game"] .scr{overscroll-behavior:none;touch-action:none}
+body[data-screen="game"] #wheel{touch-action:none}
 /* ===== ЭКРАНЫ ===== */
 let cur='menu',G=null,back='levels';
 const V={},A={};
 function go(n){cur=n;render()}
-function render(){document.body.classList.toggle("menu3d",cur==="menu");document.body.dataset.screen=cur;$('#app').innerHTML=V[cur]();A[cur]&&A[cur]();applyBukvogradBackgrounds();if(cur==="menu"&&window.__bukvogradHero3D)window.__bukvogradHero3D.dispose();}
+function render(){document.body.classList.toggle("menu3d",cur==="menu");document.body.dataset.screen=cur;if(tg){try{if(cur==='game'&&typeof tg.disableVerticalSwipes==='function')tg.disableVerticalSwipes();else if(cur!=='game'&&typeof tg.enableVerticalSwipes==='function')tg.enableVerticalSwipes()}catch(e){}}$('#app').innerHTML=V[cur]();A[cur]&&A[cur]();applyBukvogradBackgrounds();if(cur==="menu"&&window.__bukvogradHero3D)window.__bukvogradHero3D.dispose();}
 
 V.menu=()=>`<div class="scr menu premium-home">
 <div class="menu-brand menu-brand-premium"><div class="brand-copy">
