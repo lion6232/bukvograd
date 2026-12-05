@@ -1408,7 +1408,11 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 .referral-actions .btn{flex:1;min-width:0;padding-left:8px;padding-right:8px;font-size:clamp(14px,3.8vw,18px)}
 .referral-screen .referral-list{width:100%;max-height:32vh;overflow:auto;margin-top:34px;flex:0 0 auto}
 .referral-friend{background:#ffffffed;border:1px solid #d6e8fa;box-shadow:0 3px 0 #c8dced;border-radius:17px;padding:12px;color:#18407f;font-weight:800;display:flex;justify-content:space-between;font-family:'Baloo 2','Arial Rounded MT Bold',system-ui,sans-serif}
-@media(max-height:760px){.referral-screen{gap:14px!important}.referral-screen .referral-card{margin-top:8px;padding:6px 4px;gap:14px}.referral-screen .referral-list{margin-top:28px}}</style>
+@media(max-height:760px){.referral-screen{gap:14px!important}.referral-screen .referral-card{margin-top:8px;padding:6px 4px;gap:14px}.referral-screen .referral-list{margin-top:28px}}
+/* Prevent Telegram Mini App vertical swipe collapse while playing. */
+body[data-screen="game"],body[data-screen="game"] #app,body[data-screen="game"] .scr{overscroll-behavior:none;touch-action:none}
+body[data-screen="game"] #wheel{touch-action:none}
+</style>
 <script src="https://ad.gigapub.tech/script?id=9503"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -2004,8 +2008,6 @@ async function loadBukvogradMascot(){
 }
 loadBukvogradMascot();
 
-body[data-screen="game"],body[data-screen="game"] #app,body[data-screen="game"] .scr{overscroll-behavior:none;touch-action:none}
-body[data-screen="game"] #wheel{touch-action:none}
 /* ===== ЭКРАНЫ ===== */
 let cur='menu',G=null,back='levels';
 const V={},A={};
