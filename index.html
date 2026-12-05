@@ -1584,7 +1584,7 @@ const ensureJSZip=()=>loadExternalScript('jszip','https://cdn.jsdelivr.net/npm/j
 const ensureGigapub=()=>loadExternalScript('gigapub','https://ad.gigapub.tech/script?id=9503');
 const ensureThree=()=>loadExternalScript('three','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js');
 
-const FLAG={ru:'<img class="game-icon" src="assets/icons/flag_russia.png">',en:'<img class="game-icon" src="assets/icons/flag_uk.png">',uk:'<img class="game-icon" src="assets/icons/flag_ukraine.png">'},NAME={ru:'Русский',en:'English',uk:'Українська'};
+const FLAG={ru:'<img class="game-icon" src="assets/icons/flag_russia.webp">',en:'<img class="game-icon" src="assets/icons/flag_uk.webp">',uk:'<img class="game-icon" src="assets/icons/flag_ukraine.webp">'},NAME={ru:'Русский',en:'English',uk:'Українська'};
 
 /* ===== ТЕКСТЫ ===== */
 const T={
@@ -1740,7 +1740,7 @@ window.bukvogradTownSelect=id=>{
   desc=t('districtCost');
  }
  const action=locked?t('districtLocked'):(restored?t('districtWonderful'):t('districtAction'));
- M('<div class="mod"><div class="mh"><b>🏡 '+title+'</b><button class="x" data-a="close"><img class="game-icon" src="assets/icons/close.png"></button></div><div style="text-align:center;font-size:22px;font-weight:900">'+name+'</div><div style="text-align:center;line-height:1.5">'+desc+'</div><div style="text-align:center;font-size:18px">🪙 '+S.coins+'</div><button class="btn g" data-a="restoreDistrict" data-id="'+id+'" '+(restored||locked?'disabled':'')+'>'+action+'</button></div>');
+ M('<div class="mod"><div class="mh"><b>🏡 '+title+'</b><button class="x" data-a="close"><img class="game-icon" src="assets/icons/close.webp"></button></div><div style="text-align:center;font-size:22px;font-weight:900">'+name+'</div><div style="text-align:center;line-height:1.5">'+desc+'</div><div style="text-align:center;font-size:18px">🪙 '+S.coins+'</div><button class="btn g" data-a="restoreDistrict" data-id="'+id+'" '+(restored||locked?'disabled':'')+'>'+action+'</button></div>');
 };
 
 
@@ -2061,33 +2061,33 @@ function render(){
 
 V.menu=()=>`<div class="scr menu premium-home">
 <div class="menu-brand menu-brand-premium"><div class="brand-copy">
-<img class="brand-lockup" src="./assets/logo-${S.lang}.png" alt="${t('title')} — ${t('tag').replace(/\n/g,' ')}" draggable="false">
-</div><button class="ib rating-short" data-a="rating" aria-label="Rating"><img class="game-icon" src="assets/icons/trophy.png"></button><button class="ib settings-short" data-a="settings" aria-label="Settings"><img class="game-icon" src="assets/icons/settings.png"></button></div>
+<img class="brand-lockup" src="./assets/logo-${S.lang}.webp" alt="${t('title')} — ${t('tag').replace(/\n/g,' ')}" draggable="false">
+</div><button class="ib rating-short" data-a="rating" aria-label="Rating"><img class="game-icon" src="assets/icons/trophy.webp"></button><button class="ib settings-short" data-a="settings" aria-label="Settings"><img class="game-icon" src="assets/icons/settings.webp"></button></div>
 <div class="storybook-scene" aria-hidden="true">
 <canvas id="hero3d" aria-hidden="true"></canvas>
 <img class="storybook-art" src="./bukvograd-world.svg" alt="" draggable="false">
 <div class="mascot-wrap"><img class="mascot-art" id="bukvograd-mascot" src="${BUKVOGRAD_MASCOT_SRC||'./file_00000000485c8210962e7c59a12a169a.png'}" alt="${S.lang==='uk'?'Кіт-мандрівник':S.lang==='en'?'Travelling cat':'Кот-путешественник'}" draggable="false"></div>
 <div class="scene-letter letter-a">${S.lang==='en'?'A':'А'}</div><div class="scene-letter letter-b">${S.lang==='en'?'B':'В'}</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
-<div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.png"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="referrals">👥 ${t('friendsBtn')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.png"> ${t('shop')}</button></div></div></div>`;
+<div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="referrals">👥 ${t('friendsBtn')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.webp"> ${t('shop')}</button></div></div></div>`;
 
 V.levels=()=>{
   const n=LV().length,pages=Math.ceil(n/20);
   levelPage=Math.max(0,Math.min(levelPage,pages-1));
   const first=levelPage*20,last=Math.min(first+20,n);
-  let h=`<div class="scr"><div class="bar"><button class="ib" data-a="menu"><img class="game-icon" src="assets/icons/home.png"></button><b>${t('pick')}</b><button class="ib" data-a="settings"><img class="game-icon" src="assets/icons/settings.png"></button></div>
-  <div class="hud"><div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b>${S.coins}</b><button class="plus" data-a="shop">+</button></div><button class="btn b" style="padding:8px 16px;font-size:16px" data-a="shop"><img class="game-icon" src="assets/icons/shop.png"> ${t('shop')}</button></div>
+  let h=`<div class="scr"><div class="bar"><button class="ib" data-a="menu"><img class="game-icon" src="assets/icons/home.webp"></button><b>${t('pick')}</b><button class="ib" data-a="settings"><img class="game-icon" src="assets/icons/settings.webp"></button></div>
+  <div class="hud"><div class="coin"><img class="game-icon" src="assets/icons/coin.webp"> <b>${S.coins}</b><button class="plus" data-a="shop">+</button></div><button class="btn b" style="padding:8px 16px;font-size:16px" data-a="shop"><img class="game-icon" src="assets/icons/shop.webp"> ${t('shop')}</button></div>
   <div class="tabs"><button class="tab ${E()?'':'on'}" data-a="mode" data-m="n">${t('normal')}</button><button class="tab ${E()?'on':''}" data-a="mode" data-m="e">${t('erud')}</button></div><div class="lv">`;
   for(let i=first;i<last;i++){
-    if(i<=OP()){const stars=ST()[i]||0;h+=`<button class="tile${i===OP()?' cur':''}" data-a="start" data-i="${i}">${i+1}<small>${Array.from({length:3},(_,k)=>'<img class="game-icon" src="assets/icons/star.png" style="width:13px;opacity:'+(k<stars?'1':'.28')+'">').join('')}</small></button>`}
-    else h+=`<div class="tile lock"><img class="game-icon" src="assets/icons/lock.png"></div>`;
+    if(i<=OP()){const stars=ST()[i]||0;h+=`<button class="tile${i===OP()?' cur':''}" data-a="start" data-i="${i}">${i+1}<small>${Array.from({length:3},(_,k)=>'<img class="game-icon" src="assets/icons/star.webp" style="width:13px;opacity:'+(k<stars?'1':'.28')+'">').join('')}</small></button>`}
+    else h+=`<div class="tile lock"><img class="game-icon" src="assets/icons/lock.webp"></div>`;
   }
-  return h+`</div><div class="level-pager"><button class="level-page-btn" data-a="levelPage" data-dir="-1" ${levelPage===0?'disabled':''}>‹</button><span>${levelPage+1} / ${pages}</span><button class="level-page-btn" data-a="levelPage" data-dir="1" ${levelPage>=pages-1?'disabled':''}>›</button></div><button class="daily" data-a="daily"><img class="game-icon" src="assets/icons/calendar.png"><span><b>${t('daily')}</b><small id="dt"></small></span><em><img class="game-icon" src="assets/icons/play.png"></em></button></div>`;
+  return h+`</div><div class="level-pager"><button class="level-page-btn" data-a="levelPage" data-dir="-1" ${levelPage===0?'disabled':''}>‹</button><span>${levelPage+1} / ${pages}</span><button class="level-page-btn" data-a="levelPage" data-dir="1" ${levelPage>=pages-1?'disabled':''}>›</button></div><button class="daily" data-a="daily"><img class="game-icon" src="assets/icons/calendar.webp"><span><b>${t('daily')}</b><small id="dt"></small></span><em><img class="game-icon" src="assets/icons/play.webp"></em></button></div>`;
 };
 A.levels=()=>tick();
 function tick(){
  const e=$('#dt');
- if(e){const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.floor((m-d)/1000);e.innerHTML='<img class="game-icon" src="assets/icons/timer.png"> '+pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)}
+ if(e){const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.floor((m-d)/1000);e.innerHTML='<img class="game-icon" src="assets/icons/timer.webp"> '+pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)}
  if(G&&G.e&&!G.over&&!G.paused){
   const remaining=Math.max(0,180-elapsed()),clock=$('#expert-clock');
   if(clock)clock.textContent=fmt(remaining);
@@ -2110,20 +2110,20 @@ function start(i,daily){
   }
   G={i,daily:!!daily,e,words:b.words,cells:b.cells,rows:b.rows,cols:b.cols,letters,bonus:b.skipped,bf:[],used:0,t0:Date.now(),acc:0};
   go('game');
-  if(!S.tutorialSeenByLang[S.lang]){M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/puzzle.png"> ${t('tutorialTitle')}</b></div><div style="font-size:18px;line-height:1.5;text-align:center;padding:8px 4px">${t('tutorialText')}</div><button class="btn g" data-a="tutorialDone">${t('tutorialOk')}</button></div>`);}
+  if(!S.tutorialSeenByLang[S.lang]){M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/puzzle.webp"> ${t('tutorialTitle')}</b></div><div style="font-size:18px;line-height:1.5;text-align:center;padding:8px 4px">${t('tutorialText')}</div><button class="btn g" data-a="tutorialDone">${t('tutorialOk')}</button></div>`);}
 }
 V.game=()=>{
   const n=G.letters.length,R=92,C=130;
-  const gs=G.e?'':(G.used===0?3:G.used<=1?2:1),gst=gs?`<span class="game-stars">${Array.from({length:3},(_,i)=>'<img class="game-icon" src="assets/icons/star.png" style="width:15px;opacity:'+(i<gs?'1':'.25')+'">').join('')}</span>`:'';
+  const gs=G.e?'':(G.used===0?3:G.used<=1?2:1),gst=gs?`<span class="game-stars">${Array.from({length:3},(_,i)=>'<img class="game-icon" src="assets/icons/star.webp" style="width:15px;opacity:'+(i<gs?'1':'.25')+'">').join('')}</span>`:'';
   const lt=G.letters.map((ch,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return`<div class="lt" style="left:${C+R*Math.cos(a)-25}px;top:${C+R*Math.sin(a)-25}px">${ch}</div>`}).join('');
-  return `<div class="scr"><div class="hud"><button class="ib" data-a="pause"><img class="game-icon" src="assets/icons/pause.png"></button>
-  <div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b id="cn">${S.coins}</b><button class="plus" data-a="shop">+</button></div>
-  <div class="lvb">${t('lvl')} ${G.i+1}${G.daily?' <img class="game-icon" src="assets/icons/calendar.png">':G.e?' 🧠':''}${gst}${G.e?' <span id="expert-clock" class="expert-clock">03:00</span>':''}</div></div>
+  return `<div class="scr"><div class="hud"><button class="ib" data-a="pause"><img class="game-icon" src="assets/icons/pause.webp"></button>
+  <div class="coin"><img class="game-icon" src="assets/icons/coin.webp"> <b id="cn">${S.coins}</b><button class="plus" data-a="shop">+</button></div>
+  <div class="lvb">${t('lvl')} ${G.i+1}${G.daily?' <img class="game-icon" src="assets/icons/calendar.webp">':G.e?' 🧠':''}${gst}${G.e?' <span id="expert-clock" class="expert-clock">03:00</span>':''}</div></div>
   <div class="game-progress"><span>${t('progress')}</span><div class="track"><div class="fill" id="progress-fill"></div></div><span class="count" id="progress-count">0/${G.words.length}</span></div>
   <div id="gridw"><div id="grid"></div></div><div id="prev"></div>
-  <div class="wheelw"><button class="ib sq l" data-a="shuf"><img class="game-icon" src="assets/icons/refresh.png"><i>${S.inv.s}</i></button>
+  <div class="wheelw"><button class="ib sq l" data-a="shuf"><img class="game-icon" src="assets/icons/refresh.webp"><i>${S.inv.s}</i></button>
   <div id="wheel">${lt}<svg id="trail" viewBox="0 0 260 260"></svg></div>
-  <button class="ib sq r" data-a="hint"><img class="game-icon" src="assets/icons/bulb.png"><i>${S.inv.l}</i></button><button class="ib sq r2" data-a="hintw"><img class="game-icon" src="assets/icons/wand.png"><i>${S.inv.w}</i></button></div></div>`;
+  <button class="ib sq r" data-a="hint"><img class="game-icon" src="assets/icons/bulb.webp"><i>${S.inv.l}</i></button><button class="ib sq r2" data-a="hintw"><img class="game-icon" src="assets/icons/wand.webp"><i>${S.inv.w}</i></button></div></div>`;
 };
 function updateProgress(){
   if(!G)return;
@@ -2182,20 +2182,20 @@ function win(){
   save();G.res={stars,reward,time:elapsed(),words:G.words.length,winAdId};beep(880,.3);setTimeout(()=>beep(1175,.4),150);go('win');
 }
 V.win=()=>{const r=G.res,claimed=!!(S.lastWinAd&&S.lastWinAd.id===r.winAdId&&S.lastWinAd.claimed);return`<div class="scr">
-<div class="stars">${Array.from({length:3},(_,i)=>'<img class="game-icon" src="assets/icons/star.png" style="width:54px;opacity:'+(i<r.stars?'1':'.3')+'">').join('')}</div><div class="rib">${t('done')}</div>
+<div class="stars">${Array.from({length:3},(_,i)=>'<img class="game-icon" src="assets/icons/star.webp" style="width:54px;opacity:'+(i<r.stars?'1':'.3')+'">').join('')}</div><div class="rib">${t('done')}</div>
 <div class="res">${t('time')}: ${fmt(r.time)}<br>${t('words')}: ${r.words}</div>
-<div class="reward"><img class="game-icon" src="assets/icons/coin.png"> +${r.reward}</div>
+<div class="reward"><img class="game-icon" src="assets/icons/coin.webp"> +${r.reward}</div>
 ${isVipActive()?'':`<button class="btn p double-reward-btn" data-a="doubleReward" ${claimed?'disabled':''}>${claimed?t('doubleClaimed'):t('doubleReward')}</button>`}
-<div class="chest"><img class="game-icon" src="assets/icons/treasure.png"></div>
-<button class="btn g big" data-a="next">${t('next')}</button><button class="btn p" data-a="tolv"><img class="game-icon" src="assets/icons/home.png"></button></div>`};
+<div class="chest"><img class="game-icon" src="assets/icons/treasure.webp"></div>
+<button class="btn g big" data-a="next">${t('next')}</button><button class="btn p" data-a="tolv"><img class="game-icon" src="assets/icons/home.webp"></button></div>`};
 
 V.shop=()=>{
-  const it=[['l','<img class="game-icon" src="assets/icons/bulb.png">',t('bl'),100],['w','<img class="game-icon" src="assets/icons/wand.png">',t('bw'),200],['s','<img class="game-icon" src="assets/icons/refresh.png">',t('bp'),150]];
+  const it=[['l','<img class="game-icon" src="assets/icons/bulb.webp">',t('bl'),100],['w','<img class="game-icon" src="assets/icons/wand.webp">',t('bw'),200],['s','<img class="game-icon" src="assets/icons/refresh.webp">',t('bp'),150]];
   const adKeys=['coins','letter','shuffle','word'],adLabels=[t('adCoins'),t('adLetter'),t('adShuffle'),t('adWord')],usage=getGigaAdUsage();
   const active=isVipActive(),until=vipUntil?new Date(vipUntil).toLocaleDateString(S.lang==='en'?'en-GB':S.lang==='uk'?'uk-UA':'ru-RU'):'';
   const adsPanel=active?'':`<div class="panel"><div class="shop-heading">${t('adTitle')}</div><div class="shop-info">${t('adInfo')}</div>${adKeys.map((key,i)=>{const limit=GIGA_AD_DAILY_LIMITS[key],left=Math.max(0,limit-(usage[key]||0));return `<div class="shop-item"><span>${adLabels[i]}</span><button class="btn b" data-a="adReward" data-k="${key}" ${left===0?'disabled':''}>${left}/${limit}</button></div>`}).join('')}</div>`;
-  return`<div class="scr shop-screen"><div class="bar"><b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b>${S.coins}</b><button class="plus" data-a="soon">+</button></div></div>
-  <div class="panel shop-coins-panel">${it.map(x=>`<div class="shop-item"><div class="coin-reward-label"><span>${x[2]}</span><div class="ic">${x[1]}</div></div><button class="btn g" data-a="buy" data-k="${x[0]}" data-p="${x[3]}"><img class="game-icon" src="assets/icons/coin.png"> ${x[3]}<br>${t('buy')}</button></div>`).join('')}</div>
+  return`<div class="scr shop-screen"><div class="bar"><b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.webp"> <b>${S.coins}</b><button class="plus" data-a="soon">+</button></div></div>
+  <div class="panel shop-coins-panel">${it.map(x=>`<div class="shop-item"><div class="coin-reward-label"><span>${x[2]}</span><div class="ic">${x[1]}</div></div><button class="btn g" data-a="buy" data-k="${x[0]}" data-p="${x[3]}"><img class="game-icon" src="assets/icons/coin.webp"> ${x[3]}<br>${t('buy')}</button></div>`).join('')}</div>
   ${adsPanel}
   <div class="panel"><div class="shop-heading">⭐ ${t('vipTitle')}</div><div class="shop-info">${t('vipInfo')}</div><div class="shop-item"><span>${active?t('vipActive')+' '+until:'49 ⭐'}</span><button class="btn p" data-a="buyVip" ${active||!vipStatusReady?'disabled':''}>${active?t('vipActiveShort'):t('vipBuy')}</button></div></div>
   <button class="btn b" data-a="shopback">${t('back')}</button></div>`;
@@ -2217,13 +2217,13 @@ async function loadReferralStats(){
 V.referrals=()=>{const link=tu?'https://t.me/BukvogradGameBot?start=ref_'+tu.id:'';return '<div class="scr referral-screen"><div class="bar"><button class="ib" data-a="menu">‹</button><b>'+t('friendsTitle')+'</b></div><div class="referral-card"><div class="referral-title">'+t('referralTitle')+'</div><div class="referral-description">'+t('referralDescription')+'</div><div class="panel referral-stats"><div><b id="ref-invited">0</b><span>'+t('referralInvited')+'</span></div><div><b id="ref-earned">0</b><span>'+t('referralEarned')+'</span></div></div><div class="referral-link">'+(link||t('referralOpenTelegram'))+'</div><div class="referral-actions"><button class="btn g" data-a="shareReferral">'+t('referralShare')+'</button><button class="btn b" data-a="copyReferral">'+t('referralCopy')+'</button></div></div><div class="referral-list" id="ref-friends"><div class="referral-friend">'+t('referralLoading')+'</div></div></div>'};
 A.referrals=()=>loadReferralStats();
 V.rating=()=>{
-  const names=(S.lang==='uk'?[['Чат-воїни','<img class="game-icon" src="assets/icons/avatar_sunglasses.png">',2450],['Буквомани','<img class="game-icon" src="assets/icons/avatar_graduate.png">',2310],['Розумники','<img class="game-icon" src="assets/icons/avatar_glasses.png">',2200],['Книголюби','<img class="game-icon" src="assets/icons/avatar_teacher.png">',2100],['Ерудити','<img class="game-icon" src="assets/icons/avatar_beard.png">',1980]]:S.lang==='en'?[['Chat Warriors','<img class="game-icon" src="assets/icons/avatar_sunglasses.png">',2450],['Word Fans','<img class="game-icon" src="assets/icons/avatar_graduate.png">',2310],['Bright Minds','<img class="game-icon" src="assets/icons/avatar_glasses.png">',2200],['Book Lovers','<img class="game-icon" src="assets/icons/avatar_teacher.png">',2100],['Quiz Masters','<img class="game-icon" src="assets/icons/avatar_beard.png">',1980]]:[['Чат-воины','<img class="game-icon" src="assets/icons/avatar_sunglasses.png">',2450],['Буквоманы','<img class="game-icon" src="assets/icons/avatar_graduate.png">',2310],['Умники','<img class="game-icon" src="assets/icons/avatar_glasses.png">',2200],['Книголюбы','<img class="game-icon" src="assets/icons/avatar_teacher.png">',2100],['Эрудиты','<img class="game-icon" src="assets/icons/avatar_beard.png">',1980]]);
+  const names=(S.lang==='uk'?[['Чат-воїни','<img class="game-icon" src="assets/icons/avatar_sunglasses.webp">',2450],['Буквомани','<img class="game-icon" src="assets/icons/avatar_graduate.webp">',2310],['Розумники','<img class="game-icon" src="assets/icons/avatar_glasses.webp">',2200],['Книголюби','<img class="game-icon" src="assets/icons/avatar_teacher.webp">',2100],['Ерудити','<img class="game-icon" src="assets/icons/avatar_beard.webp">',1980]]:S.lang==='en'?[['Chat Warriors','<img class="game-icon" src="assets/icons/avatar_sunglasses.webp">',2450],['Word Fans','<img class="game-icon" src="assets/icons/avatar_graduate.webp">',2310],['Bright Minds','<img class="game-icon" src="assets/icons/avatar_glasses.webp">',2200],['Book Lovers','<img class="game-icon" src="assets/icons/avatar_teacher.webp">',2100],['Quiz Masters','<img class="game-icon" src="assets/icons/avatar_beard.webp">',1980]]:[['Чат-воины','<img class="game-icon" src="assets/icons/avatar_sunglasses.webp">',2450],['Буквоманы','<img class="game-icon" src="assets/icons/avatar_graduate.webp">',2310],['Умники','<img class="game-icon" src="assets/icons/avatar_glasses.webp">',2200],['Книголюбы','<img class="game-icon" src="assets/icons/avatar_teacher.webp">',2100],['Эрудиты','<img class="game-icon" src="assets/icons/avatar_beard.webp">',1980]]);
   const ts=[...Object.values(S.stars),...Object.values(S.starsE)].reduce((a,b)=>a+b,0),me=ts*150+S.coins;
-  const all=[...names,[tu?tu.first_name:t('me'),'<img class="game-icon" src="assets/icons/avatar_hoodie.png">',me]].sort((a,b)=>b[2]-a[2]);
+  const all=[...names,[tu?tu.first_name:t('me'),'<img class="game-icon" src="assets/icons/avatar_hoodie.webp">',me]].sort((a,b)=>b[2]-a[2]);
   const place=all.findIndex(x=>x[0]===(tu?tu.first_name:t('me')))+1;
-  return`<div class="scr"><div class="bar"><button class="ib" data-a="menu"><img class="game-icon" src="assets/icons/back.png"></button><b>${t('rate')}</b><span style="width:46px"></span></div>
+  return`<div class="scr"><div class="bar"><button class="ib" data-a="menu"><img class="game-icon" src="assets/icons/back.webp"></button><b>${t('rate')}</b><span style="width:46px"></span></div>
   <div class="panel">${all.slice(0,5).map((x,i)=>`<div class="row${i===0?' first':''}"><b>${i+1}</b>${x[1]}<span>${x[0]}</span>${x[2]}</div>`).join('')}
-  <div class="row me"><b>${place}</b><img class="game-icon" src="assets/icons/avatar_hoodie.png"><span>${t('your')}:<br>${t('place')}: ${place}</span>${me}</div></div>
+  <div class="row me"><b>${place}</b><img class="game-icon" src="assets/icons/avatar_hoodie.webp"><span>${t('your')}:<br>${t('place')}: ${place}</span>${me}</div></div>
   <button class="btn b" data-a="menu">${t('chats')}</button></div>`;
 };
 
@@ -2232,12 +2232,12 @@ const M=h=>{const m=$('#modal');m.innerHTML=h;m.classList.add('on')};
 const closeM=()=>$('#modal').classList.remove('on');
 function settingsM(){
   const tog=(k,l)=>`<div class="set"><span>${l}</span><i class="sw ${S[k]?'on':''}" data-a="tog" data-k="${k}"></i></div>`;
-  M(`<div class="mod"><div class="mh"><span style="width:36px"></span><b>${t('set')}</b><button class="x" data-a="close"><img class="game-icon" src="assets/icons/close.png"></button></div>
+  M(`<div class="mod"><div class="mh"><span style="width:36px"></span><b>${t('set')}</b><button class="x" data-a="close"><img class="game-icon" src="assets/icons/close.webp"></button></div>
   <div class="set"><span>${t('lang')}</span><span>${['uk','ru','en'].map(l=>`<button class="fl ${S.lang===l?'on':''}" data-a="setlang" data-l="${l}">${FLAG[l]}</button>`).join('')}</span></div>
   ${tog('sfx',t('sfx'))}${tog('music',t('mus'))}${tog('notif',t('ntf'))}
   <div class="two"><button class="btn b" data-a="about">${t('about')}</button><button class="btn b" data-a="support">${t('sup')}</button></div>
   <button class="btn" style="background:#c0392b" data-a="reset">${t('reset')}</button>
-  ${cur==='menu'?'':`<button class="btn p" data-a="rating"><img class="game-icon" src="assets/icons/trophy.png"> ${t('rate')}</button>`}</div>`);
+  ${cur==='menu'?'':`<button class="btn p" data-a="rating"><img class="game-icon" src="assets/icons/trophy.webp"> ${t('rate')}</button>`}</div>`);
 }
 function langM(){
   M(`<div class="mod"><div class="mh"><b>${t('chl')}</b></div>
@@ -2246,7 +2246,7 @@ function langM(){
 }
 function pauseM(){
   G.acc+=Date.now()-G.t0;G.paused=true;
-  M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/pause.png"> ${t('pause')}</b></div><button class="btn g" data-a="resume">${t('cont')}</button><button class="btn p" data-a="tolv">${t('tolv')}</button></div>`);
+  M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/pause.webp"> ${t('pause')}</b></div><button class="btn g" data-a="resume">${t('cont')}</button><button class="btn p" data-a="tolv">${t('tolv')}</button></div>`);
 }
 
 /* ===== TELEGRAM STARS VIP ===== */
@@ -2404,12 +2404,12 @@ document.addEventListener('click',e=>{
 function showFirstLanguageScreen(){
  const screen=$('#language-screen');
  screen.innerHTML=`<div class="lang-card">
- <img class="lang-brand-logo" src="assets/logo-${S.lang}.png" alt="${t('title')}">
+ <img class="lang-brand-logo" src="assets/logo-${S.lang}.webp" alt="${t('title')}">
  <h2 class="lang-heading">${t('chl')}</h2>
  <div class="lang-options">
- <button class="lang-choice" data-first-lang="uk"><span class="flag"><img class="game-icon" src="assets/icons/flag_ukraine.png"></span><span class="lang-name">Українська</span><span class="lang-next">${t('selectLanguage')} <b>›</b></span></button>
- <button class="lang-choice" data-first-lang="ru"><span class="flag"><img class="game-icon" src="assets/icons/flag_russia.png"></span><span class="lang-name">Русский</span><span class="lang-next">${t('selectLanguage')} <b>›</b></span></button>
- <button class="lang-choice" data-first-lang="en"><span class="flag"><img class="game-icon" src="assets/icons/flag_uk.png"></span><span class="lang-name">English</span><span class="lang-next">${t('selectLanguage')} <b>›</b></span></button>
+ <button class="lang-choice" data-first-lang="uk"><span class="flag"><img class="game-icon" src="assets/icons/flag_ukraine.webp"></span><span class="lang-name">Українська</span><span class="lang-next">${t('selectLanguage')} <b>›</b></span></button>
+ <button class="lang-choice" data-first-lang="ru"><span class="flag"><img class="game-icon" src="assets/icons/flag_russia.webp"></span><span class="lang-name">Русский</span><span class="lang-next">${t('selectLanguage')} <b>›</b></span></button>
+ <button class="lang-choice" data-first-lang="en"><span class="flag"><img class="game-icon" src="assets/icons/flag_uk.webp"></span><span class="lang-name">English</span><span class="lang-next">${t('selectLanguage')} <b>›</b></span></button>
  </div><p class="lang-foot"><span>⚙</span> ${t('languageFoot')}</p></div>`;
  screen.classList.add('show');
 }
