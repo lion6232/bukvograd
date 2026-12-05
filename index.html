@@ -1413,9 +1413,6 @@ body[data-screen="game"],body[data-screen="game"] #app,body[data-screen="game"] 
 body[data-screen="game"] #wheel{touch-action:none}
 .daily span>b{color:#174b83!important;text-shadow:0 1px 1px #ffffff80!important}
 </style>
-<script defer src="https://ad.gigapub.tech/script?id=9503"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
 <div id="language-screen" aria-label="Language selection"></div><div id="app"></div>
@@ -1569,18 +1566,16 @@ const $=s=>document.querySelector(s);
 const lazyScripts={};
 function loadExternalScript(key,src){
  if(key==='three'&&window.THREE)return Promise.resolve(true);
- if(key==='jszip'&&window.JSZip)return Promise.resolve(true);
  if(key==='gigapub'&&typeof window.showGiga==='function')return Promise.resolve(true);
  if(lazyScripts[key])return lazyScripts[key];
  lazyScripts[key]=new Promise(resolve=>{
   const script=document.createElement('script');script.src=src;script.async=true;
-  script.onload=()=>resolve(key==='gigapub'?typeof window.showGiga==='function':key==='jszip'?!!window.JSZip:!!window.THREE);
+  script.onload=()=>resolve(key==='gigapub'?typeof window.showGiga==='function':!!window.THREE);
   script.onerror=()=>{console.warn('Optional library unavailable:',key);resolve(false)};
   document.head.appendChild(script);
  });
  return lazyScripts[key];
 }
-const ensureJSZip=()=>loadExternalScript('jszip','https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
 const ensureGigapub=()=>loadExternalScript('gigapub','https://ad.gigapub.tech/script?id=9503');
 const ensureThree=()=>loadExternalScript('three','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js');
 
