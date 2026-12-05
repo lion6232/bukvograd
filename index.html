@@ -1562,7 +1562,7 @@ body[data-screen="game"] #wheel{touch-action:none}
  let t=0;function frame(){requestAnimationFrame(frame);distance+=(zoomTarget-distance)*.18;placeCamera();t+=.006;clouds.forEach((c,i)=>{c.position.x+=.0012;if(c.position.x>9)c.position.x=-9;c.position.y=6+Math.sin(t+i)*.12});townPeople.forEach((p,i)=>{const a=t*1.7+p.phase;const x=p.homeX+Math.cos(a)*p.radius,z=p.homeZ+Math.sin(a)*p.radius;p.group.position.set(x,.02,z);p.group.rotation.y=-a+Math.PI/2;p.legs[0].rotation.x=Math.sin(a*3)*.42;p.legs[1].rotation.x=-Math.sin(a*3)*.42;p.group.position.y=.025+Math.abs(Math.sin(a*3))*.035});rotor.rotation.z-=.012;spray.position.y=1.34+Math.sin(t*2)*.05;water.scale.setScalar(1+Math.sin(t*1.5)*.012);renderer.render(scene,camera)}frame();
 })();
 const tg=window.Telegram&&Telegram.WebApp;
-if(tg){try{tg.ready();tg.expand();}catch(e){}}
+if(tg){try{tg.ready();tg.expand();if(typeof tg.disableVerticalSwipes==='function')tg.disableVerticalSwipes();}catch(e){}}
 const $=s=>document.querySelector(s);
 const FLAG={ru:'<img class="game-icon" src="assets/icons/flag_russia.png">',en:'<img class="game-icon" src="assets/icons/flag_uk.png">',uk:'<img class="game-icon" src="assets/icons/flag_ukraine.png">'},NAME={ru:'Русский',en:'English',uk:'Українська'};
 
@@ -2013,7 +2013,7 @@ loadBukvogradMascot();
 let cur='menu',G=null,back='levels';
 const V={},A={};
 function go(n){cur=n;render()}
-function render(){document.body.classList.toggle("menu3d",cur==="menu");document.body.dataset.screen=cur;if(tg){try{if(cur==='game'&&typeof tg.disableVerticalSwipes==='function')tg.disableVerticalSwipes();else if(cur!=='game'&&typeof tg.enableVerticalSwipes==='function')tg.enableVerticalSwipes()}catch(e){}}$('#app').innerHTML=V[cur]();A[cur]&&A[cur]();applyBukvogradBackgrounds();if(cur==="menu"&&window.__bukvogradHero3D)window.__bukvogradHero3D.dispose();}
+function render(){document.body.classList.toggle("menu3d",cur==="menu");document.body.dataset.screen=cur;$('#app').innerHTML=V[cur]();A[cur]&&A[cur]();applyBukvogradBackgrounds();if(cur==="menu"&&window.__bukvogradHero3D)window.__bukvogradHero3D.dispose();}
 
 V.menu=()=>`<div class="scr menu premium-home">
 <div class="menu-brand menu-brand-premium"><div class="brand-copy">
