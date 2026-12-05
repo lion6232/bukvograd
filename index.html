@@ -2239,6 +2239,7 @@ const GIGA_AD_DAILY_LIMITS={coins:1,letter:1,shuffle:1,word:2};
 function localAdDay(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function getGigaAdUsage(){if(S.adUsageDate!==localAdDay()){S.adUsageDate=localAdDay();S.adUsage={coins:0,letter:0,shuffle:0,word:0};save()}S.adUsage=S.adUsage||{coins:0,letter:0,shuffle:0,word:0};return S.adUsage}
 async function showGigaReward(kind){
+ if(isVipActive())return;
  const limits=GIGA_AD_DAILY_LIMITS,usage=getGigaAdUsage();if(!limits[kind])return;
  if((usage[kind]||0)>=limits[kind]){if(cur==='shop')render();return}
  if(typeof window.showGiga!=='function')return
@@ -2255,6 +2256,7 @@ async function showGigaReward(kind){
 }
 let winDoubleAdBusy=false;
 async function showWinDoubleReward(button){
+  if(isVipActive())return;
   const result=G&&G.res,claim=S.lastWinAd;
   if(!result||!claim||claim.id!==result.winAdId||claim.claimed||winDoubleAdBusy||typeof window.showGiga!=='function')return;
   winDoubleAdBusy=true;if(button){button.disabled=true;button.textContent='…'}
@@ -2276,6 +2278,7 @@ async function showWinDoubleReward(button){
 let interlevelAdBusy=false;
 async function continueToNextLevel(button){
   const n=G.i+1,goNext=()=>{if(G.daily||n>=LV().length)go('levels');else start(n)};
+  if(isVipActive()){goNext();return}
   if(interlevelAdBusy)return;
   if((Number(S.levelsSinceAd)||0)<4){goNext();return}
   interlevelAdBusy=true;if(button){button.disabled=true;button.textContent='…'}
