@@ -1680,9 +1680,7 @@ window.bukvogradTownSelect=id=>{
  const title=t('districtTitle');
  let desc='';
  if(locked){
-  if(S.lang==='uk')desc='Пройди ще '+DISTRICT_LEVEL[id]+' рівні, щоб відкрити цей район.';
-  else if(S.lang==='en')desc='Complete level '+DISTRICT_LEVEL[id]+' to unlock this district.';
-  else desc='Пройди ещё '+DISTRICT_LEVEL[id]+' уровня, чтобы открыть этот район.';
+  desc=t('districtUnlock').replace('{n}',DISTRICT_LEVEL[id]);
  }else if(restored){
   desc=t('districtRestored');
  }else{
@@ -2049,8 +2047,8 @@ function tick(){
   if(clock)clock.textContent=fmt(remaining);
   if(remaining===0){
    G.over=true;G.timeout=true;
-   const msg=S.lang==='uk'?'Час вичерпано! Спробуй ще раз.':S.lang==='en'?'Time is up! Try again.':'Время вышло! Попробуй ещё раз.';
-   const retry=S.lang==='uk'?'Повторити':S.lang==='en'?'Try again':'Повторить';
+   const msg=t('timeUp');
+   const retry=t('retry');
    M('<div class="mod"><div class="mh"><b>⏱ '+msg+'</b></div><button class="btn g" data-a="expertRetry">'+retry+'</button><button class="btn p" data-a="tolv">'+t('tolv')+'</button></div>');
   }
  }
