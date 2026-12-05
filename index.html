@@ -1556,6 +1556,39 @@ body[data-screen="win"] #app{background:#143b63!important}
   #app .scr.win-screen{padding-left:10px!important;padding-right:10px!important}
   #app .scr.win-screen .win-actions{padding-left:7px!important;padding-right:7px!important}
 }
+/* Make the doubled coin reward (+30) clearly readable on the victory button */
+#app .scr.win-screen .win-ad-total{
+  padding:5px 10px!important;
+  gap:5px!important;
+  font-size:clamp(20px,5.2vw,24px)!important;
+  line-height:1!important;
+  border-radius:14px!important;
+}
+#app .scr.win-screen .win-ad-total .game-icon{
+  width:clamp(22px,6vw,26px)!important;
+  height:clamp(22px,6vw,26px)!important;
+}
+@media(max-width:370px){
+  #app .scr.win-screen .win-ad-total{font-size:19px!important;padding:4px 8px!important}
+  #app .scr.win-screen .win-ad-total .game-icon{width:21px!important;height:21px!important}
+}
+
+
+/* Victory stats: center the word count directly below its label */
+#app .scr.win-screen .win-stat:nth-child(2) .win-stat-copy{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:2px!important;
+  text-align:center!important;
+}
+#app .scr.win-screen .win-stat:nth-child(2) .win-stat-copy small,
+#app .scr.win-screen .win-stat:nth-child(2) .win-stat-copy b{
+  display:block!important;
+  width:100%!important;
+  text-align:center!important;
+}
 </style>
 </head>
 <body>
@@ -2348,38 +2381,3 @@ setTimeout(()=>{if(tu)loadReferralStats()},1800);
 </script>
 </body>
 </html>
-
-
-/* Make the doubled coin reward (+30) clearly readable on the victory button */
-#app .scr.win-screen .win-ad-total{
-  padding:5px 10px!important;
-  gap:5px!important;
-  font-size:clamp(20px,5.2vw,24px)!important;
-  line-height:1!important;
-  border-radius:14px!important;
-}
-#app .scr.win-screen .win-ad-total .game-icon{
-  width:clamp(22px,6vw,26px)!important;
-  height:clamp(22px,6vw,26px)!important;
-}
-@media(max-width:370px){
-  #app .scr.win-screen .win-ad-total{font-size:19px!important;padding:4px 8px!important}
-  #app .scr.win-screen .win-ad-total .game-icon{width:21px!important;height:21px!important}
-}
-
-
-/* Victory stats: center the word count directly below its label */
-#app .scr.win-screen .win-stat:nth-child(2) .win-stat-copy{
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:2px!important;
-  text-align:center!important;
-}
-#app .scr.win-screen .win-stat:nth-child(2) .win-stat-copy small,
-#app .scr.win-screen .win-stat:nth-child(2) .win-stat-copy b{
-  display:block!important;
-  width:100%!important;
-  text-align:center!important;
-}
