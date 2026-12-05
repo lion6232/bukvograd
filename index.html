@@ -2027,23 +2027,6 @@ async function loadBukvogradBackgrounds(){
  Object.keys(BUKVOGRAD_BG_FILES).filter(key=>key!=="menu").forEach(key=>{loadImage(key);});
 }
 // optional background pack loads after first screen
-// Load the exact transparent mascot PNG from the supplied archive in this repository.
-let BUKVOGRAD_MASCOT_SRC="";
-async function loadBukvogradMascot(){
- try{
-  if(!await ensureJSZip())throw new Error("JSZip library unavailable");
-  const response=await fetch("./1000013038_clean_transparent.zip?v=1",{cache:"no-cache"});
-  if(!response.ok)throw new Error("Mascot archive not found");
-  const zip=await JSZip.loadAsync(await response.blob());
-  const file=zip.file("1000013038_clean.png");
-  if(!file)throw new Error("1000013038_clean.png missing from mascot archive");
-  const blob=await file.async("blob");
-  BUKVOGRAD_MASCOT_SRC=URL.createObjectURL(blob);
-  const img=document.getElementById("bukvograd-mascot");
-  if(img)img.src=BUKVOGRAD_MASCOT_SRC;
- }catch(error){console.warn("Bukvograd mascot could not be loaded.",error);}
-}
- // optional mascot archive loads after first screen
 /* ===== ЭКРАНЫ ===== */
 let cur='menu',G=null,back='levels';
 const V={},A={};
@@ -2066,7 +2049,7 @@ V.menu=()=>`<div class="scr menu premium-home">
 <div class="storybook-scene" aria-hidden="true">
 <canvas id="hero3d" aria-hidden="true"></canvas>
 <img class="storybook-art" src="./bukvograd-world.svg" alt="" draggable="false">
-<div class="mascot-wrap"><img class="mascot-art" id="bukvograd-mascot" src="${BUKVOGRAD_MASCOT_SRC||'./file_00000000485c8210962e7c59a12a169a.png'}" alt="${S.lang==='uk'?'Кіт-мандрівник':S.lang==='en'?'Travelling cat':'Кот-путешественник'}" draggable="false"></div>
+<div class="mascot-wrap"><img class="mascot-art" id="bukvograd-mascot" src="assets/mascot.webp" alt="${S.lang==='uk'?'Кіт-мандрівник':S.lang==='en'?'Travelling cat':'Кот-путешественник'}" draggable="false"></div>
 <div class="scene-letter letter-a">${S.lang==='en'?'A':'А'}</div><div class="scene-letter letter-b">${S.lang==='en'?'B':'В'}</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
 <div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="referrals">👥 ${t('friendsBtn')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.webp"> ${t('shop')}</button></div></div></div>`;
@@ -2417,7 +2400,7 @@ function showFirstLanguageScreen(){
 document.documentElement.lang=S.lang;
 render();
 // Paint the menu before loading optional local images.
-const startOptionalAssets=()=>{loadBukvogradBackgrounds();loadBukvogradMascot()};
+const startOptionalAssets=()=>{loadBukvogradBackgrounds()};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(startOptionalAssets,0),{once:true});
 else setTimeout(startOptionalAssets,0);
 refreshVipStatus(false);
