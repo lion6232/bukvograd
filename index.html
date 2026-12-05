@@ -1656,6 +1656,13 @@ function build(words){
   return{words:ws,cells,rows:maxR-minR+1,cols:maxC-minC+1,letters,skipped};
 }
 
+/* Слова из словаря, которые можно составить из букв колеса, но которых нет на поле, считаются бонусными. */
+const BONUS_BANK={};
+const bonusBank=lang=>BONUS_BANK[lang]||(BONUS_BANK[lang]=[...new Set(WORD_BANK[lang])].filter(w=>w.length>=3&&w.length<=9));
+function bonusWords(lang,letters,own){
+  const cnt={};letters.forEach(c=>cnt[c]=(cnt[c]||0)+1);
+  return bonusBank(lang).filter(w=>{if(own.has(w))return false;const n={};for(const c of w){n[c]=(n[c]||0)+1;if((cnt[c]||0)<n[c])return false}return true});
+}
 /* ===== USER-SUPPLIED PREMIUM BACKGROUNDS ===== */
 const BUKVOGRAD_BACKGROUNDS={};
 const BUKVOGRAD_BG_FILES={
@@ -1758,7 +1765,7 @@ function start(i,daily){
    const al=shuf(ALPHA[S.lang].split('').filter(c=>!b.letters.includes(c)&&!(S.lang==='ru'&&'ЁЪ'.includes(c))));
    letters=shuf([...letters,...al.slice(0,2)]);
   }
-  G={i,daily:!!daily,e,words:b.words,cells:b.cells,rows:b.rows,cols:b.cols,letters,bonus:b.skipped,bf:[],used:0,t0:Date.now(),acc:0};
+  G={i,daily:!!daily,e,words:b.words,cells:b.cells,rows:b.rows,cols:b.cols,letters,bonus:[...new Set([...b.skipped,...bonusWords(S.lang,letters,new Set(b.words.map(x=>x.w)))])],bf:[],used:0,t0:Date.now(),acc:0};
   go('game');
   if(!S.tutorialSeenByLang[S.lang]){M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/puzzle.webp"> ${t('tutorialTitle')}</b></div><div style="font-size:18px;line-height:1.5;text-align:center;padding:8px 4px">${t('tutorialText')}</div><button class="btn g" data-a="tutorialDone">${t('tutorialOk')}</button></div>`);}
 }
@@ -1810,7 +1817,7 @@ function submit(wd){
   if(!G||G.over||wd.length<2)return;
   const w=G.words.find(x=>x.w===wd);
   if(w){if(w.found){toast(t('found'));beep(250);return}w.cells.forEach(c=>c.open=true);beep(760,.18);check();if(!G.over)toast(t('wordFound'))}
-  else if(G.bonus.includes(wd)){if(G.bf.includes(wd)){toast(t('found'));return}G.bf.push(wd);S.coins+=5;save();$('#cn').textContent=S.coins;toast('+5 🪙 '+t('bonus'));beep(900,.2)}
+  else if(G.bonus.includes(wd)){if(G.bf.includes(wd)){toast(t('found'));return}G.bf.push(wd);S.bonusSeen=S.bonusSeen||{};const seenB=S.bonusSeen[S.lang]=S.bonusSeen[S.lang]||[];if(!seenB.includes(wd)){seenB.push(wd);S.coins+=5;$('#cn').textContent=S.coins;toast('+5 🪙 '+t('bonus'))}else toast(t('bonus'));save();beep(900,.2)}
   else{const e=$('#wheel');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');beep(180,.2,'square',.04)}
 }
 function check(){
