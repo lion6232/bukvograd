@@ -2124,6 +2124,7 @@ function win(){
   else if(G.e){S.starsE[G.i]=Math.max(S.starsE[G.i]||0,stars);if(G.i+1>S.openE&&G.i+1<LV().length)S.openE=G.i+1}
   else{S.stars[G.i]=Math.max(S.stars[G.i]||0,stars);if(G.i+1>S.open&&G.i+1<LV().length)S.open=G.i+1}
   if(!G.daily)levelPage=Math.floor(OP()/20);
+  if(!G.daily&&!G.e)S.levelsSinceAd=(Number(S.levelsSinceAd)||0)+1;
   save();G.res={stars,reward,time:elapsed(),words:G.words.length};beep(880,.3);setTimeout(()=>beep(1175,.4),150);go('win');
 }
 V.win=()=>{const r=G.res;return`<div class="scr">
@@ -2199,12 +2200,14 @@ async function showGigaReward(kind){
  }catch(e){console.warn('GigaPub ad failed',e);toast(S.lang==='uk'?'Не вдалося показати рекламу':S.lang==='en'?'Ad failed to load':'Не удалось показать рекламу')}
  finally{const b=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(b)b.disabled=false}
 }
-/* ===== GIGAPUB INTERLEVEL ADS ===== */
+/* ===== GIGAPUB INTERLEVEL ADS: EVERY FOUR COMPLETED LEVELS ===== */
 let interlevelAdBusy=false;
 async function continueToNextLevel(button){
   const n=G.i+1;
   if(G.daily||n>=LV().length){go('levels');return}
   if(interlevelAdBusy)return;
+  const due=(Number(S.levelsSinceAd)||0)>=4;
+  if(!due){start(n);return}
   interlevelAdBusy=true;
   if(button){button.disabled=true;button.textContent='…'}
   try{
@@ -2212,6 +2215,8 @@ async function continueToNextLevel(button){
   }catch(error){
     console.warn('GigaPub interlevel ad unavailable; continuing to next level.',error);
   }finally{
+    S.levelsSinceAd=Math.max(0,(Number(S.levelsSinceAd)||0)-4);
+    save();
     interlevelAdBusy=false;
     start(n);
   }
