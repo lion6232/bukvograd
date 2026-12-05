@@ -1432,14 +1432,48 @@ body[data-screen="game"] #wheel{touch-action:none}
 <div id="toast"></div>
 
 <script>
+/* ===== LIGHTWEIGHT 3D SCHEDULING ===== */
+function bukvogradCanUse3D(){
+ const cores=Number(navigator.hardwareConcurrency),memory=Number(navigator.deviceMemory);
+ return !(Number.isFinite(cores)&&cores<=4)&&!(Number.isFinite(memory)&&memory<=3);
+}
+function bukvogradIdle(task){
+ if(typeof window.requestIdleCallback==="function")window.requestIdleCallback(task,{timeout:2500});
+ else setTimeout(task,1500);
+}
+function showBukvograd2DFallback(canvas){
+ if(!canvas)return;
+ canvas.style.display="none";
+ const parent=canvas.parentElement;
+ if(parent&&!parent.querySelector('img[src*="bukvograd-world.svg"]')){
+  const img=document.createElement("img");img.src="./bukvograd-world.svg";img.alt="";img.setAttribute("aria-hidden","true");
+  img.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none";
+  parent.insertBefore(img,canvas);
+ }
+}
 /* ===== INTERACTIVE THREE.JS TOWN ===== */
 function initTown3D(){
- const canvas=document.getElementById("town3d");if(!canvas||!window.THREE||canvas.dataset.ready)return;
+ const canvas=document.getElementById("town3d");if(!canvas||canvas.dataset.ready)return;
+ if(!bukvogradCanUse3D()){showBukvograd2DFallback(canvas);return}
+ if(canvas.dataset.idleReady!=="1"){
+  if(canvas.dataset.idleScheduled!=="1"){
+   canvas.dataset.idleScheduled="1";
+   bukvogradIdle(()=>{canvas.dataset.idleScheduled="0";if(!canvas.isConnected)return;canvas.dataset.idleReady="1";initTown3D()});
+  }
+  return;
+ }
+ if(!window.THREE){
+  if(canvas.dataset.loading!=="1"){
+   canvas.dataset.loading="1";
+   ensureThree().then(ok=>{canvas.dataset.loading="0";if(ok&&canvas.isConnected)initTown3D()});
+  }
+  return;
+ }
  canvas.dataset.ready="1";
  const THREE=window.THREE,scene=new THREE.Scene();scene.background=new THREE.Color(0x91def5);scene.fog=new THREE.Fog(0x91def5,18,38);
  const target=new THREE.Vector3(0,1,0),camera=new THREE.PerspectiveCamera(34,1,.1,100);
  let yaw=.55,pitch=.62,distance=20;function placeCamera(){pitch=Math.max(.25,Math.min(1.12,pitch));distance=Math.max(12,Math.min(29,distance));camera.position.set(target.x+distance*Math.sin(yaw)*Math.cos(pitch),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(yaw)*Math.cos(pitch));camera.lookAt(target)}placeCamera();
- const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;
  scene.add(new THREE.HemisphereLight(0xdff7ff,0x65915c,2));const sun=new THREE.DirectionalLight(0xfff2d2,3);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
  const mat=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r}),grass=mat(0x65c66b),wood=mat(0x9a603a),leaf=mat(0x36a967),leaf2=mat(0x75d85c),white=mat(0xfff5d8),glass=mat(0x79d8f5,.35);
  const ground=new THREE.Mesh(new THREE.CylinderGeometry(10.8,11.4,.8,64),grass);ground.position.y=-.45;ground.receiveShadow=true;scene.add(ground);
@@ -1568,7 +1602,7 @@ function initTown3D(){
    }
    g.scale.setScalar(1.04);setTimeout(()=>g.scale.setScalar(1),220);
  };
- let t=0;function frame(){requestAnimationFrame(frame);distance+=(zoomTarget-distance)*.18;placeCamera();t+=.006;clouds.forEach((c,i)=>{c.position.x+=.0012;if(c.position.x>9)c.position.x=-9;c.position.y=6+Math.sin(t+i)*.12});townPeople.forEach((p,i)=>{const a=t*1.7+p.phase;const x=p.homeX+Math.cos(a)*p.radius,z=p.homeZ+Math.sin(a)*p.radius;p.group.position.set(x,.02,z);p.group.rotation.y=-a+Math.PI/2;p.legs[0].rotation.x=Math.sin(a*3)*.42;p.legs[1].rotation.x=-Math.sin(a*3)*.42;p.group.position.y=.025+Math.abs(Math.sin(a*3))*.035});rotor.rotation.z-=.012;spray.position.y=1.34+Math.sin(t*2)*.05;water.scale.setScalar(1+Math.sin(t*1.5)*.012);renderer.render(scene,camera)}frame();
+ let t=0,raf=0,animating=false;function frame(){if(document.visibilityState==="hidden"){animating=false;raf=0;return}raf=requestAnimationFrame(frame);distance+=(zoomTarget-distance)*.18;placeCamera();t+=.006;clouds.forEach((c,i)=>{c.position.x+=.0012;if(c.position.x>9)c.position.x=-9;c.position.y=6+Math.sin(t+i)*.12});townPeople.forEach((p,i)=>{const a=t*1.7+p.phase;const x=p.homeX+Math.cos(a)*p.radius,z=p.homeZ+Math.sin(a)*p.radius;p.group.position.set(x,.02,z);p.group.rotation.y=-a+Math.PI/2;p.legs[0].rotation.x=Math.sin(a*3)*.42;p.legs[1].rotation.x=-Math.sin(a*3)*.42;p.group.position.y=.025+Math.abs(Math.sin(a*3))*.035});rotor.rotation.z-=.012;spray.position.y=1.34+Math.sin(t*2)*.05;water.scale.setScalar(1+Math.sin(t*1.5)*.012);renderer.render(scene,camera)}function startTownFrame(){if(!animating&&document.visibilityState!=="hidden"){animating=true;frame()}}function stopTownFrame(){animating=false;if(raf)cancelAnimationFrame(raf);raf=0}document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")stopTownFrame();else startTownFrame()});startTownFrame();
 }
 const tg=window.Telegram&&Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();if(typeof tg.disableVerticalSwipes==='function')tg.disableVerticalSwipes();}catch(e){}}
@@ -1803,16 +1837,18 @@ function build(words){
 /* ===== STAGE 1 / REAL-TIME 3D HERO WORLD ===== */
 function initBukvogradHero3D(){
  const host=document.getElementById("hero3d");
- if(!host||!window.THREE||host.dataset.ready)return;
+ if(!host||host.dataset.ready)return;
+ if(!bukvogradCanUse3D()){showBukvograd2DFallback(host);return}
+ if(!window.THREE)return;
  host.dataset.ready="1";
  const T=window.THREE,scene=new T.Scene();
  scene.background=new T.Color(0x8bd8f8);
  const camera=new T.PerspectiveCamera(34,1,.1,100);
  camera.position.set(0,8.4,17.8);camera.lookAt(0,2.1,0);
- const renderer=new T.WebGLRenderer({canvas:host,antialias:true,alpha:true,powerPreference:"high-performance"});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ const renderer=new T.WebGLRenderer({canvas:host,antialias:false,alpha:true,powerPreference:"high-performance"});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
  renderer.outputColorSpace=T.SRGBColorSpace;
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.shadowMap.enabled=false;
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
  const mat=(color,roughness=.76,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
  const M={
@@ -1982,8 +2018,8 @@ function initBukvogradHero3D(){
  for(let i=0;i<18;i++){const s=mesh(new T.OctahedronGeometry(.09+(i%3)*.035,0),M.gold,null,Math.sin(i*4)*7,2+(i%5)*.8,Math.cos(i*3)*5);sparkles.push(s)}
  const resize=()=>{const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()};
  const observer=new ResizeObserver(resize);observer.observe(host);resize();
- const clock=new T.Clock();let raf=0;
- function frame(){raf=requestAnimationFrame(frame);const t=clock.getElapsedTime();
+ const clock=new T.Clock();let raf=0,animating=false;
+ function frame(){if(document.visibilityState==="hidden"){animating=false;raf=0;return}raf=requestAnimationFrame(frame);const t=clock.getElapsedTime();
   clouds.forEach((c,i)=>{c.position.x+=.0015;if(c.position.x>10)c.position.x=-10;c.position.y=6+Math.sin(t*.45+i)*.12});
   letters.forEach((g)=>{g.position.y=g.userData.float.y+Math.sin(t*1.25+g.userData.float.delay)*.13;g.rotation.z=-.12+Math.sin(t*.7+g.userData.float.delay)*.045});
   cat.position.y=Math.sin(t*1.45)*.055;cat.rotation.z=Math.sin(t*.8)*.018;
@@ -1991,9 +2027,12 @@ function initBukvogradHero3D(){
   sparkles.forEach((s,i)=>{s.rotation.y+=.008;s.rotation.z+=.004;s.position.y=2.2+(i%5)*.8+Math.sin(t+i)*.13});
   renderer.render(scene,camera);
  }
- frame();
+ function startHeroFrame(){if(!animating&&document.visibilityState!=="hidden"){animating=true;frame()}}
+ function stopHeroFrame(){animating=false;if(raf)cancelAnimationFrame(raf);raf=0}
+ const onHeroVisibilityChange=()=>{if(document.visibilityState==="hidden")stopHeroFrame();else startHeroFrame()};
+ document.addEventListener("visibilitychange",onHeroVisibilityChange);startHeroFrame();
  host.dataset.dispose="0";
- window.__bukvogradHero3D={renderer,scene,camera,dispose(){cancelAnimationFrame(raf);observer.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});renderer.dispose();host.dataset.ready="0";delete window.__bukvogradHero3D}};
+ window.__bukvogradHero3D={renderer,scene,camera,dispose(){stopHeroFrame();document.removeEventListener("visibilitychange",onHeroVisibilityChange);observer.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});renderer.dispose();host.dataset.ready="0";delete window.__bukvogradHero3D}};
 }
 
 /* ===== USER-SUPPLIED PREMIUM BACKGROUNDS ===== */
@@ -2045,7 +2084,12 @@ function render(){
  $('#app').innerHTML=V[cur]();A[cur]&&A[cur]();applyBukvogradBackgrounds();
  // Show the menu immediately; load Three.js and create its 3D town only after the menu exists.
  if(cur==="menu"){
-  ensureThree().then(ok=>{if(ok&&cur==="menu")initBukvogradHero3D()});
+  const hero=document.getElementById("hero3d");
+  if(!bukvogradCanUse3D())showBukvograd2DFallback(hero);
+  else if(hero&&!hero.dataset.loading){
+   hero.dataset.loading="1";
+   bukvogradIdle(()=>{if(!hero.isConnected||cur!=="menu")return;ensureThree().then(ok=>{hero.dataset.loading="0";if(ok&&cur==="menu"&&hero.isConnected)initBukvogradHero3D()})});
+  }
  }
 }
 
