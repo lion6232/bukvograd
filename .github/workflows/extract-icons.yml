@@ -98,8 +98,8 @@ jobs:
           s=p.read_text(encoding="utf-8")
 
           # All PNG game icons and language logos are now served as versioned WebP.
-          s=re.sub(r"(assets/icons/[^\\\"'\\s)]+)\\.png",r"\\1.v2.webp",s)
-          s=re.sub(r"(assets/logo-[^\\\"'\\s)]+)\\.png",r"\\1.v2.webp",s)
+          s=re.sub(r"(assets/icons/[A-Za-z0-9_-]+)\.png",r"\1.v2.webp",s)
+          s=re.sub(r"(assets/logo-[a-z]{2})\.png",r"\1.v2.webp",s)
           s=s.replace("./file_00000000485c8210962e7c59a12a169a.png","./assets/mascot.v2.webp")
 
           # These archives were downloaded and unpacked during every app startup.
@@ -137,8 +137,8 @@ jobs:
                       '<script async src="https://telegram.org/js/telegram-web-app.js" onload="window.dispatchEvent(new Event(\'telegram-webapp-ready\'))"></script>')
           s=s.replace('<script src="https://ad.gigapub.tech/script?id=9503"></script>',
                       '<script async src="https://ad.gigapub.tech/script?id=9503"></script>')
-          s=re.sub(r'<link rel="preconnect" href="https://fonts\\.(?:googleapis|gstatic)\\.com"[^>]*>\\s*','',s)
-          s=re.sub(r'<link href="https://fonts\\.googleapis\\.com/css2\\?family=Fredoka:[^"]+" rel="stylesheet">\\s*','',s)
+          s=s.replace('<link rel="preconnect" href="https://fonts.googleapis.com">','').replace('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>','')
+          s=s.replace('<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">','')
 
           # Preload only the first-screen artwork and controls.
           preload='''<link rel="preload" as="image" href="./assets/logo-ru.v2.webp" fetchpriority="high">
@@ -148,7 +148,7 @@ jobs:
           <link rel="preload" as="image" href="./assets/icons/shop.v2.webp" fetchpriority="high">
           <link rel="preload" as="image" href="./assets/icons/trophy.v2.webp" fetchpriority="high">
           <link rel="preload" as="image" href="./assets/icons/settings.v2.webp" fetchpriority="high">'''
-          s=s.replace('<title>Буквоград</title>','<title>Буквоград</title>\\n'+preload)
+          s=s.replace('<title>Буквоград</title>','<title>Буквоград</title>\n'+preload)
 
           boot_css='''
 
@@ -157,7 +157,7 @@ jobs:
           html.app-ready #boot-screen{opacity:0;visibility:hidden;pointer-events:none}
           '''
           s=s.replace('</style>',boot_css+'</style>',1)
-          s=s.replace('<body>','<body>\\n<div id="boot-screen" aria-hidden="true"><img src="./assets/logo-ru.v2.webp" alt=""></div>',1)
+          s=s.replace('<body>','<body>\n<div id="boot-screen" aria-hidden="true"><img src="./assets/logo-ru.v2.webp" alt=""></div>',1)
 
           # SDK is optional for local play; initialize Telegram when its async script arrives.
           s=s.replace('const tg=window.Telegram&&Telegram.WebApp;','let tg=window.Telegram&&Telegram.WebApp;')
