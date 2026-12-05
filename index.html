@@ -1589,6 +1589,42 @@ body[data-screen="win"] #app{background:#143b63!important}
   width:100%!important;
   text-align:center!important;
 }
+
+/* WIN SCREEN TYPOGRAPHY AND SPACING — focused refinements */
+#app .scr.win-screen .win-ribbon{
+  letter-spacing:.45px!important;
+}
+#app .scr.win-screen .win-stat-copy{
+  align-items:center!important;
+  text-align:center!important;
+  width:max-content!important;
+  max-width:100%!important;
+}
+#app .scr.win-screen .win-stat-copy small,
+#app .scr.win-screen .win-stat-copy b{
+  display:block!important;
+  width:100%!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+}
+#app .scr.win-screen .win-stat-copy small{letter-spacing:.3px!important}
+#app .scr.win-screen .win-stat-copy b{letter-spacing:.35px!important}
+#app .scr.win-screen .win-reward{
+  margin-top:clamp(10px,1.8vh,16px)!important;
+  letter-spacing:.5px!important;
+}
+#app .scr.win-screen .win-actions .btn{
+  letter-spacing:.35px!important;
+}
+#app .scr.win-screen .win-ad-copy{letter-spacing:.25px!important}
+#app .scr.win-screen .win-ad-total{letter-spacing:.3px!important}
+@media(max-height:740px){
+  #app .scr.win-screen .win-reward{margin-top:8px!important}
+}
+@media(max-width:370px){
+  #app .scr.win-screen .win-ribbon{letter-spacing:.25px!important}
+  #app .scr.win-screen .win-actions .btn{letter-spacing:.2px!important}
+}
 </style>
 </head>
 <body>
