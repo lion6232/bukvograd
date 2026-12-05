@@ -7,6 +7,10 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Буквоград</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap"></noscript>
 <link rel="preload" as="image" href="./assets/logo-ru.v2.webp" fetchpriority="high">
 <link rel="preload" as="image" href="./assets/mascot.v2.webp" fetchpriority="high">
 <link rel="preload" as="image" href="./bukvograd-world.svg" fetchpriority="high">
@@ -316,7 +320,7 @@ html,body{background:#143d68!important}
 .scr.menu .menu-bottom{margin-top:auto}
 .scr:not(.menu)>.bar,.scr:not(.menu)>.hud,.scr:not(.menu)>.tabs,.scr:not(.menu)>.lv,.scr:not(.menu)>.panel,.scr:not(.menu)>.daily,.scr:not(.menu)>.game-progress,.scr:not(.menu)>.wheelw,.scr:not(.menu)>#gridw{position:relative;z-index:1}
 /* Bukvograd wordmark — rounded, golden, dimensional lettering matching the supplied reference. */
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap');
+/* Baloo 2 is loaded non-blockingly from the document head. */
 .menu .logo{
  font-family:'Baloo 2', 'Arial Rounded MT Bold', system-ui, sans-serif!important;
  font-weight:800!important;
@@ -1647,14 +1651,13 @@ function go(n){cur=n;render()}
 function render(){
  document.body.classList.toggle("menu3d",cur==="menu");
  document.body.dataset.screen=cur;
- $('#app').innerHTML=V[cur]();
- A[cur]&&A[cur]();
- const logo=document.querySelector("#app .brand-lockup");
- if(logo){
+ if(cur==="menu"){
   let preload=document.getElementById("selected-logo-preload");
   if(!preload){preload=document.createElement("link");preload.id="selected-logo-preload";preload.rel="preload";preload.as="image";preload.fetchPriority="high";document.head.appendChild(preload);}
   preload.href="./assets/logo-"+S.lang+".v2.webp";
  }
+ $('#app').innerHTML=V[cur]();
+ A[cur]&&A[cur]();
  document.querySelectorAll("#app img,#language-screen img").forEach(img=>{
   img.decoding="async";
   if(img.matches(".brand-lockup,.mascot-art,.storybook-art,.play-cta img,.menu-secondary img,.rating-short img,.settings-short img")){
