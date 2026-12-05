@@ -2366,3 +2366,20 @@ setTimeout(()=>{if(tu)loadReferralStats()},1800);
   #app .scr.win-screen .win-ad-total{font-size:19px!important;padding:4px 8px!important}
   #app .scr.win-screen .win-ad-total .game-icon{width:21px!important;height:21px!important}
 }
+
+
+/* Victory stats: center the word count directly below its label */
+#app .scr.win-screen .win-stat:nth-child(2) .win-stat-copy{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:2px!important;
+  text-align:center!important;
+}
+#app .scr.win-screen .win-stat:nth-child(2) .win-stat-copy small,
+#app .scr.win-screen .win-stat:nth-child(2) .win-stat-copy b{
+  display:block!important;
+  width:100%!important;
+  text-align:center!important;
+}
