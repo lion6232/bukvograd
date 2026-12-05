@@ -1495,6 +1495,67 @@ body[data-screen="win"] #app{background:#143b63!important}
 #app .win-actions{margin-bottom:clamp(22px,4vh,34px)!important;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 @media(max-width:390px){#app .win-ad-copy{font-size:13px;letter-spacing:0}#app .double-reward-btn{gap:6px;padding-left:8px!important;padding-right:8px!important}#app .win-ad-total{font-size:15px;padding:4px 5px}}
 @media(max-height:700px){#app .win-actions{margin-bottom:20px!important;gap:8px!important}#app .double-reward-btn{min-height:50px!important}}
+
+/* WIN CHEST COMPOSITION — keep the treasure artwork visible above compact controls */
+#app .scr.win-screen{
+  height:100%!important;
+  min-height:100dvh!important;
+  min-height:100svh!important;
+  box-sizing:border-box!important;
+  gap:clamp(5px,.9vh,8px)!important;
+  padding:calc(5px + env(safe-area-inset-top)) 14px calc(5px + env(safe-area-inset-bottom))!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  background-position:center 100%!important;
+  background-size:auto 108%!important;
+  background-repeat:no-repeat!important;
+  background-attachment:scroll!important;
+}
+#app .scr.win-screen .win-stars{height:clamp(48px,7vh,62px)!important;flex:none!important;margin:0 0 -3px!important}
+#app .scr.win-screen .win-stars .game-icon{width:clamp(48px,13vw,62px)!important;height:clamp(48px,13vw,62px)!important}
+#app .scr.win-screen .win-ribbon{padding:6px 22px!important;font-size:clamp(21px,5.7vw,26px)!important}
+#app .scr.win-screen .win-stats{padding:7px 9px!important;gap:6px!important}
+#app .scr.win-screen .win-stat{padding:3px 2px!important;gap:6px!important}
+#app .scr.win-screen .win-stat>svg{width:clamp(27px,7vw,33px)!important;height:clamp(27px,7vw,33px)!important}
+#app .scr.win-screen .win-stat-copy small{font-size:12px!important}
+#app .scr.win-screen .win-stat-copy b{font-size:clamp(16px,4vw,19px)!important}
+#app .scr.win-screen .win-reward{font-size:clamp(29px,7vw,36px)!important;gap:6px!important}
+#app .scr.win-screen .win-reward .game-icon{width:32px!important;height:32px!important}
+#app .scr.win-screen .win-actions{
+  flex:none!important;
+  margin-top:auto!important;
+  margin-bottom:clamp(8px,1.5vh,13px)!important;
+  padding:7px 9px calc(7px + env(safe-area-inset-bottom))!important;
+  gap:6px!important;
+  border-radius:19px!important;
+  background:linear-gradient(180deg,#102d4a00 0%,#102d4a78 24%,#092440b8 100%)!important;
+}
+#app .scr.win-screen .win-actions .btn{min-height:42px!important;padding:7px 10px!important}
+#app .scr.win-screen .double-reward-btn{min-height:46px!important;gap:7px!important}
+#app .scr.win-screen .win-play-icon{width:22px!important;height:22px!important}
+#app .scr.win-screen .win-ad-copy{font-size:clamp(13px,3.4vw,15px)!important}
+#app .scr.win-screen .win-ad-total{padding:3px 6px!important;font-size:15px!important}
+#app .scr.win-screen .win-ad-total .game-icon{width:19px!important;height:19px!important}
+#app .scr.win-screen .win-next-btn{min-height:48px!important;font-size:clamp(20px,5.4vw,23px)!important}
+#app .scr.win-screen .win-home-btn{width:min(100%,190px)!important;min-height:40px!important;padding:5px 14px!important;font-size:15px!important}
+#app .scr.win-screen .win-home-btn>svg{width:23px!important;height:23px!important}
+@media(max-height:740px){
+  #app .scr.win-screen{gap:4px!important;padding-top:calc(3px + env(safe-area-inset-top))!important}
+  #app .scr.win-screen .win-stars{height:44px!important}
+  #app .scr.win-screen .win-stars .game-icon{width:44px!important;height:44px!important}
+  #app .scr.win-screen .win-ribbon{padding-top:5px!important;padding-bottom:5px!important}
+  #app .scr.win-screen .win-stats{padding:5px 7px!important}
+  #app .scr.win-screen .win-reward{font-size:28px!important}
+  #app .scr.win-screen .win-actions{margin-bottom:7px!important;gap:5px!important;padding-top:5px!important}
+  #app .scr.win-screen .win-actions .btn{min-height:38px!important}
+  #app .scr.win-screen .double-reward-btn{min-height:42px!important}
+  #app .scr.win-screen .win-next-btn{min-height:43px!important}
+  #app .scr.win-screen .win-home-btn{min-height:36px!important}
+}
+@media(max-width:370px){
+  #app .scr.win-screen{padding-left:10px!important;padding-right:10px!important}
+  #app .scr.win-screen .win-actions{padding-left:7px!important;padding-right:7px!important}
+}
 </style>
 </head>
 <body>
