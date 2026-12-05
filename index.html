@@ -2153,7 +2153,7 @@ V.shop=()=>{
   return`<div class="scr shop-screen"><div class="bar"><b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b>${S.coins}</b><button class="plus" data-a="soon">+</button></div></div>
   <div class="panel shop-coins-panel">${it.map(x=>`<div class="shop-item"><div class="coin-reward-label"><span>${x[2]}</span><div class="ic">${x[1]}</div></div><button class="btn g" data-a="buy" data-k="${x[0]}" data-p="${x[3]}"><img class="game-icon" src="assets/icons/coin.png"> ${x[3]}<br>${t('buy')}</button></div>`).join('')}</div>
   ${adsPanel}
-  <div class="panel"><div class="shop-heading">⭐ ${t('vipTitle')}</div><div class="shop-info">${active?t('vipActive')+' '+until:t('vipInfo')}</div><div class="shop-item"><span>${active?t('vipActiveShort'):t('vipBuy')}</span><button class="btn p" data-a="buyVip" ${active||!vipStatusReady?'disabled':''}>${active?t('vipActiveShort'):t('vipBuy')}</button></div></div>
+  <div class="panel"><div class="shop-heading">⭐ ${t('vipTitle')}</div><div class="shop-info">${t('vipInfo')}</div><div class="shop-item"><span>${active?t('vipActive')+' '+until:''}</span><button class="btn p" data-a="buyVip" ${active||!vipStatusReady?'disabled':''}>${active?t('vipActiveShort'):t('vipBuy')}</button></div></div>
   <button class="btn b" data-a="shopback">${t('back')}</button></div>`;
 };
 let referralStats={invited:0,earned:0,friends:[]};
