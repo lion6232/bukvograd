@@ -2199,6 +2199,23 @@ async function showGigaReward(kind){
  }catch(e){console.warn('GigaPub ad failed',e);toast(S.lang==='uk'?'Не вдалося показати рекламу':S.lang==='en'?'Ad failed to load':'Не удалось показать рекламу')}
  finally{const b=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(b)b.disabled=false}
 }
+/* ===== GIGAPUB INTERLEVEL ADS ===== */
+let interlevelAdBusy=false;
+async function continueToNextLevel(button){
+  const n=G.i+1;
+  if(G.daily||n>=LV().length){go('levels');return}
+  if(interlevelAdBusy)return;
+  interlevelAdBusy=true;
+  if(button){button.disabled=true;button.textContent='…'}
+  try{
+    if(typeof window.showGiga==='function') await window.showGiga();
+  }catch(error){
+    console.warn('GigaPub interlevel ad unavailable; continuing to next level.',error);
+  }finally{
+    interlevelAdBusy=false;
+    start(n);
+  }
+}
 /* ===== ДЕЙСТВИЯ ===== */
 function setLang(l){S.lang=l;document.documentElement.lang=l;save();if(cur==='game'){go('levels')}else render()}
 document.addEventListener('click',e=>{
@@ -2249,7 +2266,7 @@ document.addEventListener('click',e=>{
       if(w){const c=G.words.filter(x=>!x.found);if(!c.length)break;c[Math.random()*c.length|0].cells.forEach(x=>x.open=true);S.inv.w--}
       else{const c=Object.values(G.cells).filter(x=>!x.open);if(!c.length)break;c[Math.random()*c.length|0].open=true;S.inv.l--}
       G.used++;save();beep(660,.2);render();check();break}
-    case 'next':{const n=G.i+1;if(!G.daily&&n<LV().length)start(n);else go('levels');break}
+    case 'next':continueToNextLevel(el);break
   }
 });
 
