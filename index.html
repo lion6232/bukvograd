@@ -646,7 +646,7 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 
 
 /* ===== CALM PREMIUM HOME PALETTE / LEGIBILITY PASS =====
-   Background remains the original bg_01.png from tg_game_backgrounds.zip.
+   Background uses the optimized local WebP asset assets/bg/bg_01.webp.
    Only its CSS rendering is color-balanced; no button layout or actions changed. */
 #app .scr.menu.premium-home:before{
   filter:saturate(.78) contrast(1.09) brightness(.96)!important;
@@ -1992,8 +1992,8 @@ function initBukvogradHero3D(){
 /* ===== USER-SUPPLIED PREMIUM BACKGROUNDS ===== */
 const BUKVOGRAD_BACKGROUNDS={};
 const BUKVOGRAD_BG_FILES={
- menu:"bg_01.png",levels:"bg_02.png",game:"bg_03.png",win:"bg_04.png",
- rating:"bg_05.png",shop:"bg_06.png",daily:"bg_07.png",language:"bg_08.png"
+ menu:"assets/bg/bg_01.webp",levels:"assets/bg/bg_02.webp",game:"assets/bg/bg_03.webp",win:"assets/bg/bg_04.webp",
+ rating:"assets/bg/bg_05.webp",shop:"assets/bg/bg_06.webp",daily:"assets/bg/bg_07.webp",language:"assets/bg/bg_08.webp"
 };
 function applyBukvogradBackgrounds(){
  const screen=document.querySelector("#app .scr");
@@ -2006,40 +2006,27 @@ function applyBukvogradBackgrounds(){
  if(language&&BUKVOGRAD_BACKGROUNDS.language)language.style.setProperty("--bv-screen-bg","url('"+BUKVOGRAD_BACKGROUNDS.language+"')");
 }
 async function loadBukvogradBackgrounds(){
- try{
-  if(!await ensureJSZip())throw new Error("JSZip library unavailable");
-  const response=await fetch("./tg_game_backgrounds.zip?v=3",{cache:"force-cache"});
-  if(!response.ok)throw new Error("tg_game_backgrounds.zip not found");
-  const zip=await JSZip.loadAsync(await response.blob());
-  const missing=[];
-  // Show the main-menu artwork first instead of waiting for all eight PNGs.
-  const first=zip.file(BUKVOGRAD_BG_FILES.menu);
-  if(first){
-   const blob=await first.async("blob");
-   const url=URL.createObjectURL(blob);
+ const loadImage=(key)=>{
+  const src=BUKVOGRAD_BG_FILES[key];
+  if(!src)return Promise.resolve();
+  return new Promise(resolve=>{
    const img=new Image();
-   img.src=url;
-   if(img.decode)await img.decode();
-   BUKVOGRAD_BACKGROUNDS.menu=url;
-   applyBukvogradBackgrounds();
-  }else{missing.push(BUKVOGRAD_BG_FILES.menu);}
-  // Load the remaining screen art in parallel; do not delay the main screen.
-  const rest=Object.entries(BUKVOGRAD_BG_FILES).filter(([key])=>key!=="menu");
-  await Promise.all(rest.map(async([key,name])=>{
-   const file=zip.file(name);
-   if(!file){missing.push(name);return;}
-   const blob=await file.async("blob");
-   const url=URL.createObjectURL(blob);
-   const img=new Image();
-   img.src=url;
-   if(img.decode)await img.decode();
-   BUKVOGRAD_BACKGROUNDS[key]=url;
-  }));
-  if(missing.length)console.warn("Missing game backgrounds:",missing);
-  applyBukvogradBackgrounds();
- }catch(error){console.warn("Bukvograd background pack could not be loaded.",error);}
+   img.onload=async()=>{
+    try{if(img.decode)await img.decode();BUKVOGRAD_BACKGROUNDS[key]=src;applyBukvogradBackgrounds();}
+    catch(error){console.warn("Bukvograd background decode failed:",src,error);}
+    resolve();
+   };
+   img.onerror=()=>{console.warn("Bukvograd background unavailable:",src);resolve();};
+   img.src=src;
+   if(img.complete&&img.naturalWidth)img.decode?.().then(()=>{BUKVOGRAD_BACKGROUNDS[key]=src;applyBukvogradBackgrounds();resolve();}).catch(()=>resolve());
+  });
+ };
+ // Load the menu artwork first so the first screen gets its background as early as possible.
+ await loadImage("menu");
+ // Remaining backgrounds are optional: load them independently without blocking the game.
+ Object.keys(BUKVOGRAD_BG_FILES).filter(key=>key!=="menu").forEach(key=>{loadImage(key);});
 }
- // optional background pack loads after first screen
+// optional background pack loads after first screen
 // Load the exact transparent mascot PNG from the supplied archive in this repository.
 let BUKVOGRAD_MASCOT_SRC="";
 async function loadBukvogradMascot(){
@@ -2429,7 +2416,7 @@ function showFirstLanguageScreen(){
 /* ===== START ===== */
 document.documentElement.lang=S.lang;
 render();
-// Paint the menu before fetching optional images and archives.
+// Paint the menu before loading optional local images.
 const startOptionalAssets=()=>{loadBukvogradBackgrounds();loadBukvogradMascot()};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(startOptionalAssets,0),{once:true});
 else setTimeout(startOptionalAssets,0);
