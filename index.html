@@ -10,7 +10,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#3e9e3a}
@@ -309,7 +309,6 @@ html,body{background:#143d68!important}
 .scr.menu .menu-bottom{margin-top:auto}
 .scr:not(.menu)>.bar,.scr:not(.menu)>.hud,.scr:not(.menu)>.tabs,.scr:not(.menu)>.lv,.scr:not(.menu)>.panel,.scr:not(.menu)>.daily,.scr:not(.menu)>.game-progress,.scr:not(.menu)>.wheelw,.scr:not(.menu)>#gridw{position:relative;z-index:1}
 /* Bukvograd wordmark — rounded, golden, dimensional lettering matching the supplied reference. */
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap');
 .menu .logo{
  font-family:'Baloo 2', 'Arial Rounded MT Bold', system-ui, sans-serif!important;
  font-weight:800!important;
@@ -1414,9 +1413,9 @@ body[data-screen="game"],body[data-screen="game"] #app,body[data-screen="game"] 
 body[data-screen="game"] #wheel{touch-action:none}
 .daily span>b{color:#174b83!important;text-shadow:0 1px 1px #ffffff80!important}
 </style>
-<script src="https://ad.gigapub.tech/script?id=9503"></script>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script defer src="https://ad.gigapub.tech/script?id=9503"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
 <div id="language-screen" aria-label="Language selection"></div><div id="app"></div>
@@ -1425,8 +1424,9 @@ body[data-screen="game"] #wheel{touch-action:none}
 
 <script>
 /* ===== INTERACTIVE THREE.JS TOWN ===== */
-(function initTown3D(){
- const canvas=document.getElementById("town3d");if(!canvas||!window.THREE)return;
+function initTown3D(){
+ const canvas=document.getElementById("town3d");if(!canvas||!window.THREE||canvas.dataset.ready)return;
+ canvas.dataset.ready="1";
  const THREE=window.THREE,scene=new THREE.Scene();scene.background=new THREE.Color(0x91def5);scene.fog=new THREE.Fog(0x91def5,18,38);
  const target=new THREE.Vector3(0,1,0),camera=new THREE.PerspectiveCamera(34,1,.1,100);
  let yaw=.55,pitch=.62,distance=20;function placeCamera(){pitch=Math.max(.25,Math.min(1.12,pitch));distance=Math.max(12,Math.min(29,distance));camera.position.set(target.x+distance*Math.sin(yaw)*Math.cos(pitch),target.y+distance*Math.sin(pitch),target.z+distance*Math.cos(yaw)*Math.cos(pitch));camera.lookAt(target)}placeCamera();
@@ -1560,10 +1560,30 @@ body[data-screen="game"] #wheel{touch-action:none}
    g.scale.setScalar(1.04);setTimeout(()=>g.scale.setScalar(1),220);
  };
  let t=0;function frame(){requestAnimationFrame(frame);distance+=(zoomTarget-distance)*.18;placeCamera();t+=.006;clouds.forEach((c,i)=>{c.position.x+=.0012;if(c.position.x>9)c.position.x=-9;c.position.y=6+Math.sin(t+i)*.12});townPeople.forEach((p,i)=>{const a=t*1.7+p.phase;const x=p.homeX+Math.cos(a)*p.radius,z=p.homeZ+Math.sin(a)*p.radius;p.group.position.set(x,.02,z);p.group.rotation.y=-a+Math.PI/2;p.legs[0].rotation.x=Math.sin(a*3)*.42;p.legs[1].rotation.x=-Math.sin(a*3)*.42;p.group.position.y=.025+Math.abs(Math.sin(a*3))*.035});rotor.rotation.z-=.012;spray.position.y=1.34+Math.sin(t*2)*.05;water.scale.setScalar(1+Math.sin(t*1.5)*.012);renderer.render(scene,camera)}frame();
-})();
+}
 const tg=window.Telegram&&Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();if(typeof tg.disableVerticalSwipes==='function')tg.disableVerticalSwipes();}catch(e){}}
 const $=s=>document.querySelector(s);
+
+/* ===== LAZY EXTERNAL LIBRARIES ===== */
+const lazyScripts={};
+function loadExternalScript(key,src){
+ if(key==='three'&&window.THREE)return Promise.resolve(true);
+ if(key==='jszip'&&window.JSZip)return Promise.resolve(true);
+ if(key==='gigapub'&&typeof window.showGiga==='function')return Promise.resolve(true);
+ if(lazyScripts[key])return lazyScripts[key];
+ lazyScripts[key]=new Promise(resolve=>{
+  const script=document.createElement('script');script.src=src;script.async=true;
+  script.onload=()=>resolve(key==='gigapub'?typeof window.showGiga==='function':key==='jszip'?!!window.JSZip:!!window.THREE);
+  script.onerror=()=>{console.warn('Optional library unavailable:',key);resolve(false)};
+  document.head.appendChild(script);
+ });
+ return lazyScripts[key];
+}
+const ensureJSZip=()=>loadExternalScript('jszip','https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+const ensureGigapub=()=>loadExternalScript('gigapub','https://ad.gigapub.tech/script?id=9503');
+const ensureThree=()=>loadExternalScript('three','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js');
+
 const FLAG={ru:'<img class="game-icon" src="assets/icons/flag_russia.png">',en:'<img class="game-icon" src="assets/icons/flag_uk.png">',uk:'<img class="game-icon" src="assets/icons/flag_ukraine.png">'},NAME={ru:'Русский',en:'English',uk:'Українська'};
 
 /* ===== ТЕКСТЫ ===== */
@@ -1954,7 +1974,7 @@ function applyBukvogradBackgrounds(){
 }
 async function loadBukvogradBackgrounds(){
  try{
-  if(!window.JSZip)throw new Error("JSZip library unavailable");
+  if(!await ensureJSZip())throw new Error("JSZip library unavailable");
   const response=await fetch("./tg_game_backgrounds.zip?v=3",{cache:"force-cache"});
   if(!response.ok)throw new Error("tg_game_backgrounds.zip not found");
   const zip=await JSZip.loadAsync(await response.blob());
@@ -1986,14 +2006,12 @@ async function loadBukvogradBackgrounds(){
   applyBukvogradBackgrounds();
  }catch(error){console.warn("Bukvograd background pack could not be loaded.",error);}
 }
-loadBukvogradBackgrounds();
-
-
+ // optional background pack loads after first screen
 // Load the exact transparent mascot PNG from the supplied archive in this repository.
 let BUKVOGRAD_MASCOT_SRC="";
 async function loadBukvogradMascot(){
  try{
-  if(!window.JSZip)throw new Error("JSZip library unavailable");
+  if(!await ensureJSZip())throw new Error("JSZip library unavailable");
   const response=await fetch("./1000013038_clean_transparent.zip?v=1",{cache:"no-cache"});
   if(!response.ok)throw new Error("Mascot archive not found");
   const zip=await JSZip.loadAsync(await response.blob());
@@ -2005,13 +2023,20 @@ async function loadBukvogradMascot(){
   if(img)img.src=BUKVOGRAD_MASCOT_SRC;
  }catch(error){console.warn("Bukvograd mascot could not be loaded.",error);}
 }
-loadBukvogradMascot();
-
+ // optional mascot archive loads after first screen
 /* ===== ЭКРАНЫ ===== */
 let cur='menu',G=null,back='levels';
 const V={},A={};
 function go(n){cur=n;render()}
-function render(){document.body.classList.toggle("menu3d",cur==="menu");document.body.dataset.screen=cur;$('#app').innerHTML=V[cur]();A[cur]&&A[cur]();applyBukvogradBackgrounds();if(cur==="menu"&&window.__bukvogradHero3D)window.__bukvogradHero3D.dispose();}
+function render(){
+ document.body.classList.toggle("menu3d",cur==="menu");document.body.dataset.screen=cur;
+ $('#app').innerHTML=V[cur]();A[cur]&&A[cur]();applyBukvogradBackgrounds();
+ if(cur==="menu"&&window.__bukvogradHero3D)window.__bukvogradHero3D.dispose();
+ // Fetch Three.js and build the scene only when a city screen is actually opened.
+ if(cur==="town"||cur==="city"){
+  ensureThree().then(ok=>{if(ok&&(cur==="town"||cur==="city")){initTown3D();initBukvogradHero3D()}});
+ }
+}
 
 V.menu=()=>`<div class="scr menu premium-home">
 <div class="menu-brand menu-brand-premium"><div class="brand-copy">
@@ -2251,9 +2276,9 @@ async function showGigaReward(kind){
  if(isVipActive())return;
  const limits=GIGA_AD_DAILY_LIMITS,usage=getGigaAdUsage();if(!limits[kind])return;
  if((usage[kind]||0)>=limits[kind]){if(cur==='shop')render();return}
- if(typeof window.showGiga!=='function')return
+
  const btn=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(btn){btn.disabled=true;btn.textContent='…'}
- try{await window.showGiga();usage[kind]=(usage[kind]||0)+1;S.adUsage=usage;save();
+ try{if(!await ensureGigapub()||typeof window.showGiga!=='function')return;await window.showGiga();usage[kind]=(usage[kind]||0)+1;S.adUsage=usage;save();
  if(kind==='coins'){S.coins=(S.coins||0)+60;save();toast(t('adCoinsToast'))}
  else if(!G||cur!=='game'){const key=kind==='letter'?'l':kind==='shuffle'?'s':'w';S.inv=S.inv||{l:0,s:0,w:0};S.inv[key]=(S.inv[key]||0)+(kind==='shuffle'?1:1);save();toast(t('adHintAdded'))}
  else if(kind==='shuffle'){G.letters=shuf(G.letters);G.used++;save();render();toast(t('adShuffled'))}
@@ -2267,9 +2292,10 @@ let winDoubleAdBusy=false;
 async function showWinDoubleReward(button){
   if(isVipActive())return;
   const result=G&&G.res,claim=S.lastWinAd;
-  if(!result||!claim||claim.id!==result.winAdId||claim.claimed||winDoubleAdBusy||typeof window.showGiga!=='function')return;
+  if(!result||!claim||claim.id!==result.winAdId||claim.claimed||winDoubleAdBusy)return;
   winDoubleAdBusy=true;if(button){button.disabled=true;button.textContent='…'}
   try{
+    if(!await ensureGigapub()||typeof window.showGiga!=='function')return;
     await window.showGiga();
     const current=S.lastWinAd;
     if(current&&current.id===result.winAdId&&!current.claimed){
@@ -2291,7 +2317,7 @@ async function continueToNextLevel(button){
   if(interlevelAdBusy)return;
   if((Number(S.levelsSinceAd)||0)<4){goNext();return}
   interlevelAdBusy=true;if(button){button.disabled=true;button.textContent='…'}
-  try{if(typeof window.showGiga==='function')await window.showGiga()}
+  try{if(await ensureGigapub()&&typeof window.showGiga==='function')await window.showGiga()}
   catch(error){console.warn('GigaPub interlevel ad unavailable.',error)}
   finally{S.levelsSinceAd=Math.max(0,(Number(S.levelsSinceAd)||0)-4);save();interlevelAdBusy=false;goNext()}
 }
@@ -2355,7 +2381,7 @@ document.addEventListener('click',e=>{
 function showFirstLanguageScreen(){
  const screen=$('#language-screen');
  screen.innerHTML=`<div class="lang-card">
- <img class="lang-brand-logo" src="assets/logo-ru.png" alt="Буквоград">
+ <img class="lang-brand-logo" src="assets/logo-${S.lang}.png" alt="${t('title')}">
  <h2 class="lang-heading">${t('chl')}</h2>
  <div class="lang-options">
  <button class="lang-choice" data-first-lang="uk"><span class="flag"><img class="game-icon" src="assets/icons/flag_ukraine.png"></span><span class="lang-name">Українська</span><span class="lang-next">${t('selectLanguage')} <b>›</b></span></button>
@@ -2367,6 +2393,10 @@ function showFirstLanguageScreen(){
 /* ===== START ===== */
 document.documentElement.lang=S.lang;
 render();
+// Paint the menu before fetching optional images and archives.
+const startOptionalAssets=()=>{loadBukvogradBackgrounds();loadBukvogradMascot()};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(startOptionalAssets,0),{once:true});
+else setTimeout(startOptionalAssets,0);
 refreshVipStatus(false);
 if(!S.langSet)showFirstLanguageScreen();
 
