@@ -1442,6 +1442,13 @@ body[data-screen="rating"] #app .scr>.bar>b{flex:1 1 auto!important;text-align:c
 body[data-screen="rating"] #app .scr>.bar .back-btn{position:absolute!important;left:12px!important;top:50%!important;margin-top:-23px!important}
 
 /* LEVEL COMPLETE — focused victory layout */
+/* Victory controls stay separated and lifted above the bottom safe area. */
+#app .win-screen{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+#app .win-actions{flex:none;margin-top:auto;margin-bottom:clamp(18px,3.5vh,30px);gap:12px}
+#app .win-next-btn,#app .win-home-btn{position:relative;flex:none;transform:none}
+@media(max-height:700px){#app .win-actions{margin-bottom:clamp(14px,2.5vh,20px);gap:9px}}
+@media(prefers-reduced-motion:reduce){#app .win-actions{scroll-behavior:auto}}
+
 body[data-screen="win"] #app{background:#143b63!important}
 #app .win-screen{position:relative;isolation:isolate;overflow:hidden;justify-content:flex-start;gap:clamp(7px,1.35vh,12px);padding:calc(8px + env(safe-area-inset-top)) 18px calc(12px + env(safe-area-inset-bottom));}
 #app .win-screen:before{content:"";position:absolute;inset:-5px;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#163d5a08 28%,#102b4b38 100%),linear-gradient(180deg,#102e4a18 0%,#102e4a08 42%,#0a2446a8 100%);backdrop-filter:blur(1.7px) saturate(.82);-webkit-backdrop-filter:blur(1.7px) saturate(.82)}
@@ -1722,6 +1729,7 @@ function applyBukvogradBackgrounds(){
  let key=cur;
  if(cur==="game"&&G&&G.daily)key="daily";
  if(cur==="game"&&G&&!G.daily&&Number.isFinite(G.i))key=(G.i%2===0)?"game":"daily";
+ if(key==="win")key="levels";
  const bg=BUKVOGRAD_BACKGROUNDS[key]||BUKVOGRAD_BACKGROUNDS.levels;
  if(bg&&screen)screen.style.setProperty("--bv-screen-bg","url('"+bg+"')");
  const language=document.querySelector("#language-screen");
