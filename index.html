@@ -1409,6 +1409,7 @@ body.menu3d #app .menu-brand,body.menu3d #app .menu-bottom,body.menu3d #app .set
 .referral-screen .referral-list{width:100%;max-height:32vh;overflow:auto;margin-top:34px;flex:0 0 auto}
 .referral-friend{background:#ffffffed;border:1px solid #d6e8fa;box-shadow:0 3px 0 #c8dced;border-radius:17px;padding:12px;color:#18407f;font-weight:800;display:flex;justify-content:space-between;font-family:'Baloo 2','Arial Rounded MT Bold',system-ui,sans-serif}
 @media(max-height:760px){.referral-screen{gap:14px!important}.referral-screen .referral-card{margin-top:8px;padding:6px 4px;gap:14px}.referral-screen .referral-list{margin-top:28px}}</style>
+<script src="https://ad.gigapub.tech/script?id=9503"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
@@ -2136,7 +2137,7 @@ V.shop=()=>{
   const rewards=[[t('adCoins'),'1/1'],[t('adLetter'),'1/1'],[t('adShuffle'),'1/1'],[t('adWord'),'2/2']];
   return`<div class="scr shop-screen"><div class="bar"><b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b>${S.coins}</b><button class="plus" data-a="soon">+</button></div></div>
   <div class="panel shop-coins-panel">${it.map(x=>`<div class="shop-item"><div class="coin-reward-label"><span>${x[2]}</span><div class="ic">${x[1]}</div></div><button class="btn g" data-a="buy" data-k="${x[0]}" data-p="${x[3]}"><img class="game-icon" src="assets/icons/coin.png"> ${x[3]}<br>${t('buy')}</button></div>`).join('')}</div>
-  <div class="panel"><div class="shop-heading">${t('adTitle')}</div><div class="shop-info">${t('adInfo')}</div>${rewards.map(([label,views])=>`<div class="shop-item"><span>${label}</span><button class="btn b" data-a="soon">${views}</button></div>`).join('')}</div>
+  <div class="panel"><div class="shop-heading">${t('adTitle')}</div><div class="shop-info">${t('adInfo')}</div>${rewards.map(([label,views],i)=>`<div class="shop-item"><span>${label}</span><button class="btn b" data-a="adReward" data-k="${["coins","letter","shuffle","word"][i]}">${views}</button></div>`).join('')}</div>
   <div class="panel"><div class="shop-heading">⭐ ${t('vipTitle')}</div><div class="shop-info">${t('vipInfo')}</div><div class="shop-item"><span>${t('vipBuy')}</span><button class="btn p" data-a="soon">${t('soon')}</button></div></div>
   <div class="shop-note">${t('integrationNote')}</div>
   <button class="btn b" data-a="shopback">${t('back')}</button></div>`;
@@ -2180,6 +2181,24 @@ function pauseM(){
   M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/pause.png"> ${t('pause')}</b></div><button class="btn g" data-a="resume">${t('cont')}</button><button class="btn p" data-a="tolv">${t('tolv')}</button></div>`);
 }
 
+/* ===== GIGAPUB REWARDED ADS ===== */
+const GIGA_AD_DAILY_LIMITS={coins:1,letter:1,shuffle:1,word:2};
+function gigaAdUsage(){const day=new Date().toISOString().slice(0,10),key='bukvograd_giga_'+day;try{return JSON.parse(localStorage.getItem(key)||'{}')}catch(e){return {}}}
+async function showGigaReward(kind){
+ const limits=GIGA_AD_DAILY_LIMITS,usage=gigaAdUsage();if(!limits[kind])return;
+ if((usage[kind]||0)>=limits[kind]){toast(S.lang==='uk'?'Ліміт переглядів на сьогодні вичерпано':S.lang==='en'?'Daily ad limit reached':'Лимит просмотров на сегодня исчерпан');return}
+ if(typeof window.showGiga!=='function'){toast(S.lang==='uk'?'Реклама ще завантажується. Спробуй пізніше':S.lang==='en'?'Ad is still loading. Try again':'Реклама ещё загружается. Попробуй позже');return}
+ const btn=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(btn){btn.disabled=true;btn.textContent='…'}
+ try{await window.showGiga();usage[kind]=(usage[kind]||0)+1;localStorage.setItem('bukvograd_giga_'+new Date().toISOString().slice(0,10),JSON.stringify(usage));
+ if(kind==='coins'){S.coins=(S.coins||0)+60;save();toast(S.lang==='uk'?'+60 монет':S.lang==='en'?'+60 coins':'+60 монет')}
+ else if(!G||cur!=='game'){toast(S.lang==='uk'?'Нагороду отримано. Відкрий рівень для підказки':S.lang==='en'?'Reward received. Open a level to use the hint':'Награда получена. Открой уровень для подсказки')}
+ else if(kind==='shuffle'){G.letters=shuf(G.letters);G.used++;save();render();toast(S.lang==='uk'?'Літери перемішано':S.lang==='en'?'Letters shuffled':'Буквы перемешаны')}
+ else if(kind==='letter'){const cells=Object.values(G.cells).filter(x=>!x.open);if(cells.length){cells[Math.random()*cells.length|0].open=true;G.used++;save();render();check()}else toast(S.lang==='uk'?'Усі літери вже відкриті':S.lang==='en'?'All letters are revealed':'Все буквы уже открыты')}
+ else if(kind==='word'){const words=G.words.filter(x=>!x.found);if(words.length){words[Math.random()*words.length|0].cells.forEach(x=>x.open=true);G.used++;save();render();check()}else toast(S.lang==='uk'?'Усі слова вже знайдені':S.lang==='en'?'All words are found':'Все слова уже найдены')}
+ if(cur==='shop')render();
+ }catch(e){console.warn('GigaPub ad failed',e);toast(S.lang==='uk'?'Не вдалося показати рекламу':S.lang==='en'?'Ad failed to load':'Не удалось показать рекламу')}
+ finally{const b=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(b)b.disabled=false}
+}
 /* ===== ДЕЙСТВИЯ ===== */
 function setLang(l){S.lang=l;document.documentElement.lang=l;save();if(cur==='game'){go('levels')}else render()}
 document.addEventListener('click',e=>{
@@ -2208,6 +2227,7 @@ document.addEventListener('click',e=>{
     case 'about':toast(t('aboutT'));break;
     case 'support':toast(t('supT'));break;
     case 'close':closeM();break;
+    case 'adReward':showGigaReward(d.k);break;
     case 'soon':toast(t('soon'));break;
     case 'locked':toast(t('locked'));break;
     case 'start':start(+d.i);break;
