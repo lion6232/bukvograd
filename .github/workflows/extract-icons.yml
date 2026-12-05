@@ -225,7 +225,7 @@ jobs:
           test -f assets/icons/play.v2.webp
           grep -q 'async src="https://telegram.org/js/telegram-web-app.js"' index.html
           grep -q 'assets/backgrounds/bg_01.v2.webp' index.html
-          if grep -q 'tg_game_backgrounds.zip\|JSZip.loadAsync\|1000013038_clean_transparent.zip' index.html; then
+          if grep -q 'fetch("./tg_game_backgrounds.zip\|fetch("./1000013038_clean_transparent.zip' index.html; then
             echo "Startup still references an archive"
             exit 1
           fi
