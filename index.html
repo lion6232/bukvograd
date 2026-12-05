@@ -2130,7 +2130,7 @@ function win(){
   else if(G.e){S.starsE[G.i]=Math.max(S.starsE[G.i]||0,stars);if(G.i+1>S.openE&&G.i+1<LV().length)S.openE=G.i+1}
   else{S.stars[G.i]=Math.max(S.stars[G.i]||0,stars);if(G.i+1>S.open&&G.i+1<LV().length)S.open=G.i+1}
   if(!G.daily)levelPage=Math.floor(OP()/20);
-  S.levelsSinceAd=(Number(S.levelsSinceAd)||0)+1;
+  if(!G.daily)S.levelsSinceAd=(Number(S.levelsSinceAd)||0)+1;
   const winAdId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   S.lastWinAd={id:winAdId,claimed:false,reward};
   save();G.res={stars,reward,time:elapsed(),words:G.words.length,winAdId};beep(880,.3);setTimeout(()=>beep(1175,.4),150);go('win');
@@ -2291,9 +2291,9 @@ async function continueToNextLevel(button){
   if(interlevelAdBusy)return;
   if((Number(S.levelsSinceAd)||0)<4){goNext();return}
   interlevelAdBusy=true;if(button){button.disabled=true;button.textContent='…'}
-  try{if(typeof window.showGiga==='function'){await window.showGiga();S.levelsSinceAd=Math.max(0,(Number(S.levelsSinceAd)||0)-4);save()}}
+  try{if(typeof window.showGiga==='function')await window.showGiga()}
   catch(error){console.warn('GigaPub interlevel ad unavailable.',error)}
-  finally{interlevelAdBusy=false;goNext()}
+  finally{S.levelsSinceAd=Math.max(0,(Number(S.levelsSinceAd)||0)-4);save();interlevelAdBusy=false;goNext()}
 }
 /* ===== ДЕЙСТВИЯ ===== */
 function setLang(l){S.lang=l;document.documentElement.lang=l;save();if(cur==='game'){go('levels')}else render()}
