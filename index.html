@@ -1442,13 +1442,6 @@ body[data-screen="rating"] #app .scr>.bar>b{flex:1 1 auto!important;text-align:c
 body[data-screen="rating"] #app .scr>.bar .back-btn{position:absolute!important;left:12px!important;top:50%!important;margin-top:-23px!important}
 
 /* LEVEL COMPLETE — focused victory layout */
-/* Victory controls stay separated and lifted above the bottom safe area. */
-#app .win-screen{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
-#app .win-actions{flex:none;margin-top:auto;margin-bottom:clamp(18px,3.5vh,30px);gap:12px}
-#app .win-next-btn,#app .win-home-btn{position:relative;flex:none;transform:none}
-@media(max-height:700px){#app .win-actions{margin-bottom:clamp(14px,2.5vh,20px);gap:9px}}
-@media(prefers-reduced-motion:reduce){#app .win-actions{scroll-behavior:auto}}
-
 body[data-screen="win"] #app{background:#143b63!important}
 #app .win-screen{position:relative;isolation:isolate;overflow:hidden;justify-content:flex-start;gap:clamp(7px,1.35vh,12px);padding:calc(8px + env(safe-area-inset-top)) 18px calc(12px + env(safe-area-inset-bottom));}
 #app .win-screen:before{content:"";position:absolute;inset:-5px;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#163d5a08 28%,#102b4b38 100%),linear-gradient(180deg,#102e4a18 0%,#102e4a08 42%,#0a2446a8 100%);backdrop-filter:blur(1.7px) saturate(.82);-webkit-backdrop-filter:blur(1.7px) saturate(.82)}
@@ -1485,6 +1478,12 @@ body[data-screen="win"] #app{background:#143b63!important}
 @media(max-width:390px){#app .win-screen{padding-left:13px;padding-right:13px}#app .win-actions{padding-left:9px;padding-right:9px;gap:8px}#app .double-reward-btn{gap:6px}#app .win-ad-copy{font-size:13px}}
 @media(max-height:700px){#app .win-screen{gap:6px;padding-top:calc(5px + env(safe-area-inset-top))}#app .win-stars{height:58px}#app .win-stars .game-icon{width:54px;height:54px}#app .win-stats{padding:7px}#app .win-actions{gap:7px;padding-top:9px}#app .win-actions .btn{min-height:46px}#app .double-reward-btn{min-height:56px!important}}
 @media(prefers-reduced-motion:reduce){#app .win-stars .game-icon,#app .win-reward,#app .win-actions,#app .win-stats,#app .double-reward-btn{animation:none!important}}
+
+/* Final victory layout overrides: natural button flow, no overlap, lifted from bottom. */
+#app .win-screen{overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain}
+#app .win-actions{flex:none!important;margin-top:auto!important;margin-bottom:clamp(18px,3.5vh,30px)!important;gap:12px!important}
+#app .win-next-btn,#app .win-home-btn{position:relative;flex:none;transform:none}
+@media(max-height:700px){#app .win-actions{margin-bottom:clamp(14px,2.5vh,20px)!important;gap:9px!important}}
 </style>
 </head>
 <body>
