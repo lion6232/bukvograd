@@ -1632,18 +1632,18 @@ function telegramProgressHeaders(){
   const initData=tg&&tg.initData;
   return initData?{'Content-Type':'application/json','x-telegram-init-data':initData}:null;
 }
-async function syncProgressNow(method='POST'){
+async function syncProgressNow(method='POST',keepalive=false){
   const headers=telegramProgressHeaders();
   if(!headers)return false;
   try{
-    const options={method,headers};
+    const options={method,headers,keepalive};
     if(method==='POST')options.body=JSON.stringify({state:S});
     const response=await fetch(PROGRESS_API,options);
     if(!response.ok)throw new Error('HTTP '+response.status);
     return true;
   }catch(error){console.warn('Bukvograd cloud save is temporarily unavailable.',error);return false}
 }
-function queueProgressSync(){
+function flushProgressSync(){const headers=telegramProgressHeaders();if(!headers)return;try{fetch(PROGRESS_API,{method:'POST',headers,body:JSON.stringify({state:S}),keepalive:true}).catch(()=>{})}catch(e){}}\ndocument.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushProgressSync()});\nwindow.addEventListener('pagehide',flushProgressSync);\nfunction queueProgressSync(){
   if(!telegramProgressHeaders())return;
   clearTimeout(progressSyncTimer);
   progressSyncTimer=setTimeout(()=>syncProgressNow('POST'),500);
@@ -2124,7 +2124,7 @@ function win(){
   else if(G.e){S.starsE[G.i]=Math.max(S.starsE[G.i]||0,stars);if(G.i+1>S.openE&&G.i+1<LV().length)S.openE=G.i+1}
   else{S.stars[G.i]=Math.max(S.stars[G.i]||0,stars);if(G.i+1>S.open&&G.i+1<LV().length)S.open=G.i+1}
   if(!G.daily)levelPage=Math.floor(OP()/20);
-  if(!G.daily&&!G.e)S.levelsSinceAd=(Number(S.levelsSinceAd)||0)+1;
+  S.levelsSinceAd=(Number(S.levelsSinceAd)||0)+1;
   save();G.res={stars,reward,time:elapsed(),words:G.words.length};beep(880,.3);setTimeout(()=>beep(1175,.4),150);go('win');
 }
 V.win=()=>{const r=G.res;return`<div class="scr">
@@ -2135,15 +2135,13 @@ V.win=()=>{const r=G.res;return`<div class="scr">
 
 V.shop=()=>{
   const it=[['l','<img class="game-icon" src="assets/icons/bulb.png">',t('bl'),100],['w','<img class="game-icon" src="assets/icons/wand.png">',t('bw'),200],['s','<img class="game-icon" src="assets/icons/refresh.png">',t('bp'),150]];
-  const rewards=[[t('adCoins'),'1/1'],[t('adLetter'),'1/1'],[t('adShuffle'),'1/1'],[t('adWord'),'2/2']];
+  const adKeys=['coins','letter','shuffle','word'],adLabels=[t('adCoins'),t('adLetter'),t('adShuffle'),t('adWord')],usage=getGigaAdUsage();
   return`<div class="scr shop-screen"><div class="bar"><b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.png"> <b>${S.coins}</b><button class="plus" data-a="soon">+</button></div></div>
   <div class="panel shop-coins-panel">${it.map(x=>`<div class="shop-item"><div class="coin-reward-label"><span>${x[2]}</span><div class="ic">${x[1]}</div></div><button class="btn g" data-a="buy" data-k="${x[0]}" data-p="${x[3]}"><img class="game-icon" src="assets/icons/coin.png"> ${x[3]}<br>${t('buy')}</button></div>`).join('')}</div>
-  <div class="panel"><div class="shop-heading">${t('adTitle')}</div><div class="shop-info">${t('adInfo')}</div>${rewards.map(([label,views],i)=>`<div class="shop-item"><span>${label}</span><button class="btn b" data-a="adReward" data-k="${["coins","letter","shuffle","word"][i]}">${views}</button></div>`).join('')}</div>
+  <div class="panel"><div class="shop-heading">${t('adTitle')}</div><div class="shop-info">${t('adInfo')}</div>${adKeys.map((key,i)=>{const limit=GIGA_AD_DAILY_LIMITS[key],left=Math.max(0,limit-(usage[key]||0));return `<div class="shop-item"><span>${adLabels[i]}</span><button class="btn b" data-a="adReward" data-k="${key}" ${left===0?'disabled':''}>${left}/${limit}</button></div>`}).join('')}</div>
   <div class="panel"><div class="shop-heading">⭐ ${t('vipTitle')}</div><div class="shop-info">${t('vipInfo')}</div><div class="shop-item"><span>${t('vipBuy')}</span><button class="btn p" data-a="soon">${t('soon')}</button></div></div>
-  <div class="shop-note">${t('integrationNote')}</div>
-  <button class="btn b" data-a="shopback">${t('back')}</button></div>`;
+  <div class="shop-note">${t('integrationNote')}</div><button class="btn b" data-a="shopback">${t('back')}</button></div>`;
 };
-
 let referralStats={invited:0,earned:0,friends:[]};
 const REFERRAL_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/referral-api';
 async function loadReferralStats(){const h=telegramProgressHeaders();if(!h||!tu)return;try{const r=await fetch(REFERRAL_API,{method:'POST',headers:h});if(!r.ok)throw new Error('HTTP '+r.status);referralStats=await r.json();const count=document.getElementById('ref-invited'),earned=document.getElementById('ref-earned'),list=document.getElementById('ref-friends');if(count)count.textContent=referralStats.invited||0;if(earned)earned.textContent=referralStats.earned||0;if(list)list.innerHTML=(referralStats.friends||[]).map((f,i)=>'<div class="referral-friend"><span>Друг '+(i+1)+'</span><span>+100</span></div>').join('')||'<div class="referral-friend">Пока нет приглашённых друзей</div>'}catch(e){console.warn('Referral data unavailable',e)}}
@@ -2184,42 +2182,33 @@ function pauseM(){
 
 /* ===== GIGAPUB REWARDED ADS ===== */
 const GIGA_AD_DAILY_LIMITS={coins:1,letter:1,shuffle:1,word:2};
-function gigaAdUsage(){const day=new Date().toISOString().slice(0,10),key='bukvograd_giga_'+day;try{return JSON.parse(localStorage.getItem(key)||'{}')}catch(e){return {}}}
+function localAdDay(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function getGigaAdUsage(){if(S.adUsageDate!==localAdDay()){S.adUsageDate=localAdDay();S.adUsage={coins:0,letter:0,shuffle:0,word:0};save()}S.adUsage=S.adUsage||{coins:0,letter:0,shuffle:0,word:0};return S.adUsage}
 async function showGigaReward(kind){
- const limits=GIGA_AD_DAILY_LIMITS,usage=gigaAdUsage();if(!limits[kind])return;
- if((usage[kind]||0)>=limits[kind]){toast(S.lang==='uk'?'Ліміт переглядів на сьогодні вичерпано':S.lang==='en'?'Daily ad limit reached':'Лимит просмотров на сегодня исчерпан');return}
- if(typeof window.showGiga!=='function'){toast(S.lang==='uk'?'Реклама ще завантажується. Спробуй пізніше':S.lang==='en'?'Ad is still loading. Try again':'Реклама ещё загружается. Попробуй позже');return}
+ const limits=GIGA_AD_DAILY_LIMITS,usage=getGigaAdUsage();if(!limits[kind])return;
+ if((usage[kind]||0)>=limits[kind]){if(cur==='shop')render();return}
+ if(typeof window.showGiga!=='function')return
  const btn=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(btn){btn.disabled=true;btn.textContent='…'}
- try{await window.showGiga();usage[kind]=(usage[kind]||0)+1;localStorage.setItem('bukvograd_giga_'+new Date().toISOString().slice(0,10),JSON.stringify(usage));
+ try{await window.showGiga();usage[kind]=(usage[kind]||0)+1;S.adUsage=usage;save();
  if(kind==='coins'){S.coins=(S.coins||0)+60;save();toast(S.lang==='uk'?'+60 монет':S.lang==='en'?'+60 coins':'+60 монет')}
  else if(!G||cur!=='game'){const key=kind==='letter'?'l':kind==='shuffle'?'s':'w';S.inv=S.inv||{l:0,s:0,w:0};S.inv[key]=(S.inv[key]||0)+(kind==='shuffle'?1:1);save();toast(S.lang==='uk'?'Нагороду додано до підказок':S.lang==='en'?'Reward added to hints':'Награда добавлена в подсказки')}
  else if(kind==='shuffle'){G.letters=shuf(G.letters);G.used++;save();render();toast(S.lang==='uk'?'Літери перемішано':S.lang==='en'?'Letters shuffled':'Буквы перемешаны')}
  else if(kind==='letter'){const cells=Object.values(G.cells).filter(x=>!x.open);if(cells.length){cells[Math.random()*cells.length|0].open=true;G.used++;save();render();check()}else toast(S.lang==='uk'?'Усі літери вже відкриті':S.lang==='en'?'All letters are revealed':'Все буквы уже открыты')}
  else if(kind==='word'){const words=G.words.filter(x=>!x.found);if(words.length){words[Math.random()*words.length|0].cells.forEach(x=>x.open=true);G.used++;save();render();check()}else toast(S.lang==='uk'?'Усі слова вже знайдені':S.lang==='en'?'All words are found':'Все слова уже найдены')}
  if(cur==='shop')render();
- }catch(e){console.warn('GigaPub ad failed',e);toast(S.lang==='uk'?'Не вдалося показати рекламу':S.lang==='en'?'Ad failed to load':'Не удалось показать рекламу')}
+ }catch(e){console.warn('GigaPub ad failed',e)}
  finally{const b=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(b)b.disabled=false}
 }
 /* ===== GIGAPUB INTERLEVEL ADS: EVERY FOUR COMPLETED LEVELS ===== */
 let interlevelAdBusy=false;
 async function continueToNextLevel(button){
-  const n=G.i+1;
-  if(G.daily||n>=LV().length){go('levels');return}
+  const n=G.i+1,goNext=()=>{if(G.daily||n>=LV().length)go('levels');else start(n)};
   if(interlevelAdBusy)return;
-  const due=(Number(S.levelsSinceAd)||0)>=4;
-  if(!due){start(n);return}
-  interlevelAdBusy=true;
-  if(button){button.disabled=true;button.textContent='…'}
-  try{
-    if(typeof window.showGiga==='function') await window.showGiga();
-  }catch(error){
-    console.warn('GigaPub interlevel ad unavailable; continuing to next level.',error);
-  }finally{
-    S.levelsSinceAd=Math.max(0,(Number(S.levelsSinceAd)||0)-4);
-    save();
-    interlevelAdBusy=false;
-    start(n);
-  }
+  if((Number(S.levelsSinceAd)||0)<4){goNext();return}
+  interlevelAdBusy=true;if(button){button.disabled=true;button.textContent='…'}
+  try{if(typeof window.showGiga==='function'){await window.showGiga();S.levelsSinceAd=Math.max(0,(Number(S.levelsSinceAd)||0)-4);save()}}
+  catch(error){console.warn('GigaPub interlevel ad unavailable.',error)}
+  finally{interlevelAdBusy=false;goNext()}
 }
 /* ===== ДЕЙСТВИЯ ===== */
 function setLang(l){S.lang=l;document.documentElement.lang=l;save();if(cur==='game'){go('levels')}else render()}
