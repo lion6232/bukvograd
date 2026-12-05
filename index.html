@@ -2062,12 +2062,13 @@ let cur='menu',G=null,back='levels';
 const V={},A={};
 function go(n){cur=n;render()}
 function render(){
+ // Dispose the previous menu scene before replacing its canvas, preventing orphaned RAF loops.
+ if(window.__bukvogradHero3D)window.__bukvogradHero3D.dispose();
  document.body.classList.toggle("menu3d",cur==="menu");document.body.dataset.screen=cur;
  $('#app').innerHTML=V[cur]();A[cur]&&A[cur]();applyBukvogradBackgrounds();
- if(cur==="menu"&&window.__bukvogradHero3D)window.__bukvogradHero3D.dispose();
- // Fetch Three.js and build the scene only when a city screen is actually opened.
- if(cur==="town"||cur==="city"){
-  ensureThree().then(ok=>{if(ok&&(cur==="town"||cur==="city")){initTown3D();initBukvogradHero3D()}});
+ // Show the menu immediately; load Three.js and create its 3D town only after the menu exists.
+ if(cur==="menu"){
+  ensureThree().then(ok=>{if(ok&&cur==="menu")initBukvogradHero3D()});
  }
 }
 
