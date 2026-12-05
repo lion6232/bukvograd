@@ -2191,7 +2191,7 @@ async function showGigaReward(kind){
  const btn=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(btn){btn.disabled=true;btn.textContent='…'}
  try{await window.showGiga();usage[kind]=(usage[kind]||0)+1;localStorage.setItem('bukvograd_giga_'+new Date().toISOString().slice(0,10),JSON.stringify(usage));
  if(kind==='coins'){S.coins=(S.coins||0)+60;save();toast(S.lang==='uk'?'+60 монет':S.lang==='en'?'+60 coins':'+60 монет')}
- else if(!G||cur!=='game'){toast(S.lang==='uk'?'Нагороду отримано. Відкрий рівень для підказки':S.lang==='en'?'Reward received. Open a level to use the hint':'Награда получена. Открой уровень для подсказки')}
+ else if(!G||cur!=='game'){const key=kind==='letter'?'l':kind==='shuffle'?'s':'w';S.inv=S.inv||{l:0,s:0,w:0};S.inv[key]=(S.inv[key]||0)+(kind==='shuffle'?1:1);save();toast(S.lang==='uk'?'Нагороду додано до підказок':S.lang==='en'?'Reward added to hints':'Награда добавлена в подсказки')}
  else if(kind==='shuffle'){G.letters=shuf(G.letters);G.used++;save();render();toast(S.lang==='uk'?'Літери перемішано':S.lang==='en'?'Letters shuffled':'Буквы перемешаны')}
  else if(kind==='letter'){const cells=Object.values(G.cells).filter(x=>!x.open);if(cells.length){cells[Math.random()*cells.length|0].open=true;G.used++;save();render();check()}else toast(S.lang==='uk'?'Усі літери вже відкриті':S.lang==='en'?'All letters are revealed':'Все буквы уже открыты')}
  else if(kind==='word'){const words=G.words.filter(x=>!x.found);if(words.length){words[Math.random()*words.length|0].cells.forEach(x=>x.open=true);G.used++;save();render();check()}else toast(S.lang==='uk'?'Усі слова вже знайдені':S.lang==='en'?'All words are found':'Все слова уже найдены')}
