@@ -1,28 +1,240 @@
-name: Extract Bukvograd icon pack
+name: Optimize Bukvograd static assets
 on:
   push:
     paths:
       - "bukvograd_icon_pack.zip"
+      - "tg_game_backgrounds.zip"
+      - "file_00000000485c8210962e7c59a12a169a.png"
       - ".github/workflows/extract-icons.yml"
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  extract-icons:
+  optimize-assets:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract transparent PNG icons
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image optimizer
+        run: python -m pip install --upgrade Pillow
+      - name: Extract source icon pack
         run: |
           mkdir -p assets/icons
           unzip -o -j bukvograd_icon_pack.zip 'icons/*.png' -d assets/icons
           test "$(find assets/icons -maxdepth 1 -name '*.png' | wc -l)" -ge 50
-      - name: Commit extracted assets
+      - name: Convert images to versioned WebP
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps
+          from io import BytesIO
+          import zipfile, re
+
+          def convert(src, dst, max_side, max_bytes=None, quality=84):
+              im = ImageOps.exif_transpose(Image.open(src))
+              has_alpha = im.mode in ("RGBA", "LA") or "transparency" in im.info
+              im = im.convert("RGBA" if has_alpha else "RGB")
+              im.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+              scale = 1.0
+              while True:
+                  current = im if scale == 1 else im.resize(
+                      (max(1, round(im.width*scale)), max(1, round(im.height*scale))),
+                      Image.Resampling.LANCZOS)
+                  for q in (quality, 78, 72, 66, 60, 54):
+                      buf = BytesIO()
+                      current.save(buf, "WEBP", quality=q, method=6)
+                      data = buf.getvalue()
+                      if max_bytes is None or len(data) <= max_bytes:
+                          Path(dst).parent.mkdir(parents=True, exist_ok=True)
+                          Path(dst).write_bytes(data)
+                          return current.size, len(data)
+                  scale *= .86
+                  if scale < .45:
+                      Path(dst).parent.mkdir(parents=True, exist_ok=True)
+                      current.save(dst, "WEBP", quality=48, method=6)
+                      return current.size, Path(dst).stat().st_size
+
+          report=[]
+          for src in sorted(Path("assets/icons").glob("*.png")):
+              dst=src.with_name(src.stem+".v2.webp")
+              dims,size=convert(src,dst,192,quality=82)
+              report.append((str(src),src.stat().st_size,str(dst),size,dims))
+          for src in sorted(Path("assets").glob("logo-*.png")):
+              dst=src.with_name(src.stem+".v2.webp")
+              dims,size=convert(src,dst,1000,quality=84)
+              report.append((str(src),src.stat().st_size,str(dst),size,dims))
+          mascot=Path("file_00000000485c8210962e7c59a12a169a.png")
+          if mascot.exists():
+              dst=Path("assets/mascot.v2.webp")
+              dims,size=convert(mascot,dst,1000,quality=84)
+              report.append((str(mascot),mascot.stat().st_size,str(dst),size,dims))
+
+          archive=Path("tg_game_backgrounds.zip")
+          if archive.exists():
+              with zipfile.ZipFile(archive) as z:
+                  for name in z.namelist():
+                      base=Path(name).name
+                      if not re.fullmatch(r"bg_0[1-8]\.png",base):
+                          continue
+                      tmp=Path("/tmp")/base
+                      tmp.write_bytes(z.read(name))
+                      dst=Path("assets/backgrounds")/(base[:-4]+".v2.webp")
+                      dims,size=convert(tmp,dst,1920,400*1024,82)
+                      report.append((f"{archive}:{name}",len(z.read(name)),str(dst),size,dims))
+
+          print("SOURCE -> OPTIMIZED (bytes, dimensions)")
+          for src,old,dst,new,dims in report:
+              print(f"{src}: {old:,} -> {dst}: {new:,}, {dims[0]}x{dims[1]}")
+          PY
+      - name: Update app to use optimized assets and non-blocking startup
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          p=Path("index.html")
+          s=p.read_text(encoding="utf-8")
+
+          # All PNG game icons and language logos are now served as versioned WebP.
+          s=re.sub(r"(assets/icons/[^\\\"'\\s)]+)\\.png",r"\\1.v2.webp",s)
+          s=re.sub(r"(assets/logo-[^\\\"'\\s)]+)\\.png",r"\\1.v2.webp",s)
+          s=s.replace("./file_00000000485c8210962e7c59a12a169a.png","./assets/mascot.v2.webp")
+
+          # These archives were downloaded and unpacked during every app startup.
+          # Backgrounds now load individually only when their screen is opened.
+          start=s.index("const BUKVOGRAD_BACKGROUNDS={};")
+          end=s.index("/* ===== ЭКРАНЫ ===== */",start)
+          background_code='''const BUKVOGRAD_BACKGROUNDS={
+           menu:"./assets/backgrounds/bg_01.v2.webp",
+           levels:"./assets/backgrounds/bg_02.v2.webp",
+           game:"./assets/backgrounds/bg_03.v2.webp",
+           win:"./assets/backgrounds/bg_04.v2.webp",
+           rating:"./assets/backgrounds/bg_05.v2.webp",
+           shop:"./assets/backgrounds/bg_06.v2.webp",
+           daily:"./assets/backgrounds/bg_07.v2.webp",
+           language:"./assets/backgrounds/bg_08.v2.webp"
+          };
+          function applyBukvogradBackgrounds(){
+           const screen=document.querySelector("#app .scr");
+           let key=cur;
+           if(cur==="game"&&G&&G.daily)key="daily";
+           if(cur==="game"&&G&&!G.daily&&Number.isFinite(G.i))key=(G.i%2===0)?"game":"daily";
+           const bg=BUKVOGRAD_BACKGROUNDS[key]||BUKVOGRAD_BACKGROUNDS.levels;
+           if(bg&&screen)screen.style.setProperty("--bv-screen-bg","url('"+bg+"')");
+           const language=document.querySelector("#language-screen");
+           if(language&&BUKVOGRAD_BACKGROUNDS.language)language.style.setProperty("--bv-screen-bg","url('"+BUKVOGRAD_BACKGROUNDS.language+"')");
+          }
+
+          '''
+          s=s[:start]+background_code+s[end:]
+
+          # Remove blocking/unused third-party dependencies.
+          s=s.replace('<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>','')
+          s=s.replace('<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>','')
+          s=s.replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>',
+                      '<script async src="https://telegram.org/js/telegram-web-app.js" onload="window.dispatchEvent(new Event(\'telegram-webapp-ready\'))"></script>')
+          s=s.replace('<script src="https://ad.gigapub.tech/script?id=9503"></script>',
+                      '<script async src="https://ad.gigapub.tech/script?id=9503"></script>')
+          s=re.sub(r'<link rel="preconnect" href="https://fonts\\.(?:googleapis|gstatic)\\.com"[^>]*>\\s*','',s)
+          s=re.sub(r'<link href="https://fonts\\.googleapis\\.com/css2\\?family=Fredoka:[^"]+" rel="stylesheet">\\s*','',s)
+
+          # Preload only the first-screen artwork and controls.
+          preload='''<link rel="preload" as="image" href="./assets/logo-ru.v2.webp" fetchpriority="high">
+          <link rel="preload" as="image" href="./assets/mascot.v2.webp" fetchpriority="high">
+          <link rel="preload" as="image" href="./bukvograd-world.svg" fetchpriority="high">
+          <link rel="preload" as="image" href="./assets/icons/play.v2.webp" fetchpriority="high">
+          <link rel="preload" as="image" href="./assets/icons/shop.v2.webp" fetchpriority="high">
+          <link rel="preload" as="image" href="./assets/icons/trophy.v2.webp" fetchpriority="high">
+          <link rel="preload" as="image" href="./assets/icons/settings.v2.webp" fetchpriority="high">'''
+          s=s.replace('<title>Буквоград</title>','<title>Буквоград</title>\\n'+preload)
+
+          boot_css='''
+
+          #boot-screen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:linear-gradient(180deg,#65d4fa,#c7f3ff 58%,#8fdc94);opacity:1;visibility:visible;transition:opacity .18s ease,visibility .18s ease}
+          #boot-screen img{display:block;width:min(58vw,250px);height:auto;object-fit:contain}
+          html.app-ready #boot-screen{opacity:0;visibility:hidden;pointer-events:none}
+          '''
+          s=s.replace('</style>',boot_css+'</style>',1)
+          s=s.replace('<body>','<body>\\n<div id="boot-screen" aria-hidden="true"><img src="./assets/logo-ru.v2.webp" alt=""></div>',1)
+
+          # SDK is optional for local play; initialize Telegram when its async script arrives.
+          s=s.replace('const tg=window.Telegram&&Telegram.WebApp;','let tg=window.Telegram&&Telegram.WebApp;')
+          s=s.replace('const tu=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;','let tu=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;')
+          s=s.replace('let tg=window.Telegram&&Telegram.WebApp;','let tg=window.Telegram&&Telegram.WebApp;let telegramBootSyncDone=false;',1)
+
+          old_render='''function render(){document.body.classList.toggle("menu3d",cur==="menu");document.body.dataset.screen=cur;$('#app').innerHTML=V[cur]();A[cur]&&A[cur]();applyBukvogradBackgrounds();if(cur==="menu"&&window.__bukvogradHero3D)window.__bukvogradHero3D.dispose();}'''
+          new_render='''function render(){
+           document.body.classList.toggle("menu3d",cur==="menu");
+           document.body.dataset.screen=cur;
+           $('#app').innerHTML=V[cur]();
+           A[cur]&&A[cur]();
+           const logo=document.querySelector("#app .brand-lockup");
+           if(logo){
+            let preload=document.getElementById("selected-logo-preload");
+            if(!preload){preload=document.createElement("link");preload.id="selected-logo-preload";preload.rel="preload";preload.as="image";preload.fetchPriority="high";document.head.appendChild(preload);}
+            preload.href="./assets/logo-"+S.lang+".v2.webp";
+           }
+           document.querySelectorAll("#app img,#language-screen img").forEach(img=>{
+            img.decoding="async";
+            if(img.matches(".brand-lockup,.mascot-art,.storybook-art,.play-cta img,.menu-secondary img,.rating-short img,.settings-short img")){
+             img.loading="eager";img.fetchPriority="high";
+            }else{img.loading="lazy";}
+           });
+           applyBukvogradBackgrounds();
+           if(cur==="menu"&&window.__bukvogradHero3D)window.__bukvogradHero3D.dispose();
+           document.documentElement.classList.add("app-ready");
+          }'''
+          if old_render not in s:
+              raise SystemExit("Could not find exact render() implementation; refusing partial rewrite")
+          s=s.replace(old_render,new_render,1)
+
+          # Telegram may arrive after the first local screen is already visible.
+          marker='''restoreBukvogradProgress();
+          setTimeout(()=>{if(tu)loadReferralStats()},1800);'''
+          replacement='''if(tg){telegramBootSyncDone=true;restoreBukvogradProgress();}
+          setTimeout(()=>{if(tu)loadReferralStats()},1800);
+          function handleTelegramWebAppReady(){
+           tg=window.Telegram&&Telegram.WebApp;
+           if(!tg)return;
+           try{tg.ready();tg.expand();if(typeof tg.disableVerticalSwipes==="function")tg.disableVerticalSwipes();}catch(e){}
+           tu=tg.initDataUnsafe&&tg.initDataUnsafe.user;
+           const telegramLang=(tu&&tu.language_code||"").slice(0,2);
+           if(!S.langSet&&T[telegramLang]&&S.lang!==telegramLang){
+            S.lang=telegramLang;document.documentElement.lang=S.lang;save();render();
+            if(!S.langSet)showFirstLanguageScreen();
+           }
+           refreshVipStatus(false);
+           if(!telegramBootSyncDone){telegramBootSyncDone=true;restoreBukvogradProgress();}
+           if(tu)loadReferralStats();
+          }
+          window.addEventListener("telegram-webapp-ready",handleTelegramWebAppReady);
+          if(tg)handleTelegramWebAppReady();'''
+          if marker not in s:
+              raise SystemExit("Could not find startup sync marker; refusing partial rewrite")
+          s=s.replace(marker,replacement,1)
+
+          p.write_text(s,encoding="utf-8")
+          PY
+      - name: Verify generated assets and app references
+        run: |
+          test -f assets/mascot.v2.webp
+          test -f assets/backgrounds/bg_01.v2.webp
+          test -f assets/backgrounds/bg_08.v2.webp
+          test -f assets/icons/play.v2.webp
+          grep -q 'async src="https://telegram.org/js/telegram-web-app.js"' index.html
+          grep -q 'assets/backgrounds/bg_01.v2.webp' index.html
+          if grep -q 'tg_game_backgrounds.zip\|JSZip.loadAsync\|1000013038_clean_transparent.zip' index.html; then
+            echo "Startup still references an archive"
+            exit 1
+          fi
+      - name: Commit optimized assets and app
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/icons
+          git add index.html assets
           if ! git diff --cached --quiet; then
-            git commit -m "Add extracted Bukvograd game icons"
+            git commit -m "Optimize Bukvograd startup assets"
             git push
           fi
