@@ -1831,81 +1831,101 @@ let toastT;function toast(m){const message=String(m??'').trim();if(!message||mes
 /* ===== BUKVOGRAD ORIGINAL GAME SOUNDTRACK =====
    Four-bar looping soundtrack: warm pads, plucked arpeggios,
    melodic lead and soft bass. Starts only after player interaction. */
-let AC,musicTimer=null,musicStep=0,musicNextTime=0,musicMaster=null;
-const MUSIC_BPM=112,MUSIC_BEAT=60/MUSIC_BPM;
+let AC,musicTimer=null,musicStep=0,musicNextTime=0,musicMaster=null,musicDelay=null;
+const MUSIC_BPM=76,MUSIC_BEAT=60/MUSIC_BPM;
 function getAudioContext(){
  try{
   AC=AC||new(window.AudioContext||window.webkitAudioContext)();
   if(AC.state==='suspended')AC.resume().catch(()=>{});
   if(!musicMaster&&AC){
    const comp=AC.createDynamicsCompressor();
-   comp.threshold.value=-20;comp.knee.value=18;comp.ratio.value=3;
-   comp.attack.value=.015;comp.release.value=.25;
-   musicMaster=AC.createGain();musicMaster.gain.value=.72;
+   comp.threshold.value=-24;comp.knee.value=24;comp.ratio.value=2.2;
+   comp.attack.value=.025;comp.release.value=.45;
+   musicMaster=AC.createGain();musicMaster.gain.value=.48;
    musicMaster.connect(comp);comp.connect(AC.destination);
   }
   return AC;
  }catch(e){return null}
 }
-function musicVoice(freq,time,duration,volume,wave='sine',attack=.025,release=.2,detune=0){
+/* Тёплое фортепиано: несколько мягких гармоник с естественным затуханием. */
+function pianoTone(freq,time,velocity=.12){
+ const ctx=getAudioContext();if(!ctx||!S.music)return;
+ try{
+  const out=ctx.createGain(),filter=ctx.createBiquadFilter();
+  filter.type='lowpass';filter.frequency.setValueAtTime(3600,time);filter.Q.value=.55;
+  out.gain.setValueAtTime(.0001,time);
+  out.gain.linearRampToValueAtTime(velocity,time+.008);
+  out.gain.exponentialRampToValueAtTime(.0001,time+1.65);
+  filter.connect(out);out.connect(musicMaster||ctx.destination);
+  [[1,1],[2,.34],[3,.12],[4,.045]].forEach(([multiple,level])=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='sine';osc.frequency.setValueAtTime(freq*multiple,time);
+   gain.gain.value=level;osc.connect(gain);gain.connect(filter);
+   osc.start(time);osc.stop(time+1.72);
+  });
+ }catch(e){}
+}
+/* Мягкая струнная подкладка без резких атак и электронных щелчков. */
+function stringPad(notes,time,duration){
+ const ctx=getAudioContext();if(!ctx||!S.music)return;
+ notes.forEach((freq,index)=>{
+  try{
+   const osc=ctx.createOscillator(),voice=ctx.createGain(),filter=ctx.createBiquadFilter();
+   osc.type='sawtooth';osc.frequency.setValueAtTime(freq,time);osc.detune.value=index%2? -5:5;
+   filter.type='lowpass';filter.frequency.setValueAtTime(850,time);filter.Q.value=.4;
+   voice.gain.setValueAtTime(.0001,time);
+   voice.gain.linearRampToValueAtTime(.012,time+.65);
+   voice.gain.setValueAtTime(.012,time+duration-.45);
+   voice.gain.linearRampToValueAtTime(.0001,time+duration);
+   osc.connect(filter);filter.connect(voice);voice.connect(musicMaster||ctx.destination);
+   osc.start(time);osc.stop(time+duration+.03);
+  }catch(e){}
+ });
+}
+function warmBass(freq,time){
  const ctx=getAudioContext();if(!ctx||!S.music)return;
  try{
   const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
-  osc.type=wave;osc.frequency.setValueAtTime(freq,time);osc.detune.value=detune;
-  filter.type='lowpass';filter.frequency.setValueAtTime(wave==='sawtooth'?1500:4200,time);
-  gain.gain.setValueAtTime(.0001,time);
-  gain.gain.linearRampToValueAtTime(volume,time+attack);
-  gain.gain.setValueAtTime(volume,time+Math.max(attack,duration-release));
-  gain.gain.exponentialRampToValueAtTime(.0001,time+duration);
+  osc.type='sine';osc.frequency.setValueAtTime(freq,time);
+  filter.type='lowpass';filter.frequency.value=260;
+  gain.gain.setValueAtTime(.0001,time);gain.gain.linearRampToValueAtTime(.045,time+.08);
+  gain.gain.exponentialRampToValueAtTime(.0001,time+1.7);
   osc.connect(filter);filter.connect(gain);gain.connect(musicMaster||ctx.destination);
-  osc.start(time);osc.stop(time+duration+.025);
+  osc.start(time);osc.stop(time+1.75);
  }catch(e){}
-}
-function musicChord(root,time){
- const notes=[root,root*1.2599,root*1.4983,root*2];
- notes.forEach((f,i)=>musicVoice(f,time,1.95,i===3?.006:.009,'triangle',.28,.55,i%2?4:-4));
-}
-function musicBass(freq,time){
- musicVoice(freq,time,.62,.035,'triangle',.012,.2);
- musicVoice(freq/2,time,.48,.012,'sine',.01,.18);
-}
-function musicPluck(freq,time,vol=.022){
- musicVoice(freq,time,.38,vol,'triangle',.004,.25);
- musicVoice(freq*2,time,.19,vol*.18,'sine',.003,.12);
 }
 function scheduleBukvogradMusic(){
  const ctx=getAudioContext();if(!ctx||!S.music)return;
- const stepDur=MUSIC_BEAT/2;
- const roots=[110,87.31,65.41,98]; // Am, F, C, G
- const chords=[[220,261.63,329.63],[174.61,220,261.63],[130.81,164.81,196],[196,246.94,293.66]];
- const lead=[
-  [440,523.25,659.25,523.25,783.99,659.25,523.25,587.33],
-  [523.25,659.25,783.99,659.25,880,783.99,659.25,587.33],
-  [392,493.88,587.33,493.88,659.25,587.33,493.88,523.25],
-  [440,523.25,659.25,783.99,659.25,587.33,523.25,440]
+ const barDur=MUSIC_BEAT*4;
+ const progression=[
+  {bass:130.81,chord:[261.63,329.63,392,493.88],arp:[523.25,659.25,783.99,659.25,587.33,659.25,783.99,659.25]},
+  {bass:110,chord:[220,261.63,329.63,440],arp:[523.25,659.25,783.99,659.25,523.25,587.33,659.25,587.33]},
+  {bass:87.31,chord:[174.61,220,261.63,349.23],arp:[493.88,587.33,698.46,587.33,523.25,587.33,698.46,587.33]},
+  {bass:98,chord:[196,246.94,293.66,392],arp:[493.88,587.33,739.99,587.33,523.25,587.33,659.25,587.33]}
  ];
- const arp=[[659.25,783.99,880,783.99],[523.25,659.25,783.99,659.25],[392,493.88,587.33,493.88],[587.33,739.99,880,739.99]];
- while(musicNextTime<ctx.currentTime+.22){
-  const step=musicStep%64,bar=Math.floor(step/16),within=step%16,half=within%8;
-  const t=musicNextTime;
-  if(within===0)musicChord(chords[bar%4][0],t);
-  if(within===0||within===8)musicBass(roots[bar%4],t);
-  if(within%2===0)musicPluck(arp[bar%4][Math.floor(within/2)%4],t,.018);
-  if(within%2===0)musicVoice(lead[bar%4][half],t,.34,.031,'sine',.018,.22);
-  if(within===6||within===14)musicPluck(lead[bar%4][half]*2,t,.008);
-  musicNextTime+=stepDur;musicStep++;
+ while(musicNextTime<ctx.currentTime+.28){
+  const bar=Math.floor(musicStep/8)%4,slot=musicStep%8,p=progression[bar],at=musicNextTime;
+  if(slot===0){
+   stringPad(p.chord,at,barDur+.12);
+   warmBass(p.bass,at);
+   pianoTone(p.chord[0],at,.075);
+   pianoTone(p.chord[2],at+MUSIC_BEAT*1.5,.052);
+   pianoTone(p.chord[1],at+MUSIC_BEAT*2.5,.048);
+  }
+  pianoTone(p.arp[slot],at,.065);
+  musicNextTime+=MUSIC_BEAT/2;musicStep++;
  }
- musicTimer=setTimeout(scheduleBukvogradMusic,75);
+ musicTimer=setTimeout(scheduleBukvogradMusic,90);
 }
 function stopBackgroundMusic(){
  if(musicTimer){clearTimeout(musicTimer);musicTimer=null}
- if(AC&&musicMaster){try{musicMaster.gain.setTargetAtTime(.0001,AC.currentTime,.06)}catch(e){}}
+ if(AC&&musicMaster){try{musicMaster.gain.setTargetAtTime(.0001,AC.currentTime,.35)}catch(e){}}
 }
 function startBackgroundMusic(){
  if(!S.music||musicTimer)return;
  const ctx=getAudioContext();if(!ctx)return;
- if(musicMaster)musicMaster.gain.setTargetAtTime(.72,ctx.currentTime,.12);
- musicNextTime=ctx.currentTime+.06;
+ if(musicMaster)musicMaster.gain.setTargetAtTime(.48,ctx.currentTime,.5);
+ musicNextTime=ctx.currentTime+.08;musicStep=0;
  scheduleBukvogradMusic();
 }
 function beep(f,d=.12,ty='sine',v=.07){
