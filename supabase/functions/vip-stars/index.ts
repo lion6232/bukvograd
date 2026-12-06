@@ -61,17 +61,23 @@ async function dbFetch(url: string, key: string, init: RequestInit = {}) {
 async function processUpdate(update: any, token: string, supabaseUrl: string, secretKey: string) {
   if (update?.pre_checkout_query) {
     const q = update.pre_checkout_query;
-    const match = /^vip7:([0-9a-f-]{36})$/i.exec(String(q.invoice_payload || ""));
+    const match = /^(vip7|coins):([0-9a-f-]{36})$/i.exec(String(q.invoice_payload || ""));
     let ok = false;
-    if (match && q.currency === "XTR" && Number(q.total_amount) === 49) {
-      const url = supabaseUrl.replace(/\/$/, "") + "/rest/v1/vip_orders?id=eq." + encodeURIComponent(match[1]) +
-        "&select=id,telegram_user_id,amount,currency,status&limit=1";
+    if (match && q.currency === "XTR") {
+      const url = supabaseUrl.replace(/\/$/, "") + "/rest/v1/vip_orders?id=eq." + encodeURIComponent(match[2]) +
+        "&select=id,telegram_user_id,product_code,amount,currency,status&limit=1";
       const result = await dbFetch(url, secretKey);
       if (result.ok) {
         const rows = await result.json();
         const order = rows[0];
-        ok = !!order && String(order.telegram_user_id) === String(q.from?.id) &&
-          order.amount === 49 && order.currency === "XTR" && order.status === "pending";
+        const expected = order?.product_code === "vip_7d" ? 49 :
+          order?.product_code === "coins_100" ? 10 :
+          order?.product_code === "coins_1000" ? 90 : 0;
+        const payloadMatches = (match[1] === "vip7" && order?.product_code === "vip_7d") ||
+          (match[1] === "coins" && ["coins_100", "coins_1000"].includes(order?.product_code));
+        ok = !!order && payloadMatches && String(order.telegram_user_id) === String(q.from?.id) &&
+          order.amount === expected && Number(q.total_amount) === expected &&
+          order.currency === "XTR" && order.status === "pending";
       }
     }
     await botApi(token, "answerPreCheckoutQuery", {
@@ -84,9 +90,9 @@ async function processUpdate(update: any, token: string, supabaseUrl: string, se
   const message = update?.message;
   const payment = message?.successful_payment;
   if (!payment) return;
-  const match = /^vip7:([0-9a-f-]{36})$/i.exec(String(payment.invoice_payload || ""));
-  if (!match || payment.currency !== "XTR" || Number(payment.total_amount) !== 49 ||
-      !message.from?.id || !payment.telegram_payment_charge_id) {
+  const match = /^(vip7|coins):([0-9a-f-]{36})$/i.exec(String(payment.invoice_payload || ""));
+  const expectedAmount = match?.[1] === "vip7" ? 49 : null;
+  if (!match || payment.currency !== "XTR" || !message.from?.id || !payment.telegram_payment_charge_id) {
     console.error("Rejected malformed VIP payment update");
     return;
   }
@@ -94,7 +100,7 @@ async function processUpdate(update: any, token: string, supabaseUrl: string, se
   const result = await dbFetch(url, secretKey, {
     method: "POST",
     body: JSON.stringify({
-      p_order_id: match[1],
+      p_order_id: match[2],
       p_telegram_user_id: String(message.from.id),
       p_charge_id: payment.telegram_payment_charge_id,
       p_amount: Number(payment.total_amount),
@@ -134,7 +140,34 @@ Deno.serve(async (req: Request) => {
       const rows = await result.json();
       return json({ vip_until: rows[0]?.vip_until || null });
     }
+    if (body.action === "order_status") {
+      const orderId = String(body.order_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(orderId)) return json({ error: "Invalid order" }, 400);
+      const orderResult = await dbFetch(base + "/rest/v1/vip_orders?id=eq." + encodeURIComponent(orderId) +
+        "&telegram_user_id=eq." + encodeURIComponent(telegramUserId) +
+        "&select=status,product_code&limit=1", secretKey);
+      if (!orderResult.ok) throw new Error("Could not read purchase status");
+      const orders = await orderResult.json();
+      const order = orders[0];
+      if (!order) return json({ error: "Order not found" }, 404);
+      if (order.status !== "paid") return json({ status: order.status });
+      const progressResult = await dbFetch(base + "/rest/v1/player_progress?telegram_user_id=eq." +
+        encodeURIComponent(telegramUserId) + "&select=state&limit=1", secretKey);
+      if (!progressResult.ok) throw new Error("Could not read player balance");
+      const progressRows = await progressResult.json();
+      return json({ status: "paid", product_code: order.product_code,
+        coins: Number(progressRows[0]?.state?.coins || 0) });
+    }
     if (body.action !== "create_invoice") return json({ error: "Unknown action" }, 400);
+
+    const products = {
+      vip_7d: { amount: 49, title: "VIP Буквоград", description: "7 дней игры без рекламы.", payload: "vip7:" },
+      coins_100: { amount: 10, title: "100 монет — Буквоград", description: "100 монет для игры.", payload: "coins:" },
+      coins_1000: { amount: 90, title: "1000 монет — Буквоград", description: "1000 монет для игры.", payload: "coins:" },
+    } as const;
+    const productCode = String(body.product || "vip_7d") as keyof typeof products;
+    const product = products[productCode];
+    if (!product) return json({ error: "Unknown product" }, 400);
 
     const orderId = crypto.randomUUID();
     const orderInsert = await dbFetch(base + "/rest/v1/vip_orders", secretKey, {
@@ -143,8 +176,8 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({
         id: orderId,
         telegram_user_id: telegramUserId,
-        product_code: "vip_7d",
-        amount: 49,
+        product_code: productCode,
+        amount: product.amount,
         currency: "XTR",
         status: "pending",
       }),
@@ -155,11 +188,11 @@ Deno.serve(async (req: Request) => {
     }
     try {
       const invoiceUrl = await botApi(token, "createInvoiceLink", {
-        title: "VIP Буквоград",
-        description: "7 дней игры без рекламы. Без автопродления.",
-        payload: "vip7:" + orderId,
+        title: product.title,
+        description: product.description,
+        payload: product.payload + orderId,
         currency: "XTR",
-        prices: [{ label: "VIP на 7 дней", amount: 49 }],
+        prices: [{ label: product.title, amount: product.amount }],
       });
       return json({ invoice_url: invoiceUrl, order_id: orderId });
     } catch (error) {
