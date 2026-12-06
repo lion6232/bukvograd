@@ -1664,12 +1664,26 @@ const $=s=>document.querySelector(s);
 /* ===== LAZY EXTERNAL LIBRARIES ===== */
 const lazyScripts={};
 function loadExternalScript(key,src){
- if(key==='gigapub'&&typeof window.showGiga==='function')return Promise.resolve(true);
  if(lazyScripts[key])return lazyScripts[key];
  lazyScripts[key]=new Promise(resolve=>{
-  const script=document.createElement('script');script.src=src;script.async=true;
-  script.onload=()=>resolve(typeof window.showGiga==='function');
-  script.onerror=()=>{console.warn('Optional library unavailable:',key);resolve(false)};
+  const script=document.createElement('script');
+  script.src=src;script.async=true;
+  if(key==='gigapub'){
+   script.dataset.gigapubProject='9503';
+   script.onload=()=>{
+    const ready=typeof window.showGiga==='function';
+    if(!ready)delete lazyScripts[key];
+    resolve(ready);
+   };
+   script.onerror=()=>{
+    console.warn('GigaPub SDK failed to load for project 9503:',src);
+    delete lazyScripts[key];
+    resolve(false);
+   };
+  }else{
+   script.onload=()=>resolve(true);
+   script.onerror=()=>{console.warn('Optional library unavailable:',key);delete lazyScripts[key];resolve(false)};
+  }
   document.head.appendChild(script);
  });
  return lazyScripts[key];
