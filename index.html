@@ -1675,7 +1675,8 @@ async function monetagApi(action,payload){
 }
 async function showMonetagAd(requestVar,ymid){const ready=await window.loadMonetagSdk();if(!ready)throw new Error('Monetag consent not granted or SDK unavailable');return await window.show_12436719({type:'end',ymid,requestVar:requestVar||'general'})}
 async function showMonetagReward(requestVar,kind,rewardRef){
- await syncProgressNow('POST');
+ const ready=await window.loadMonetagSdk();if(!ready)throw new Error('Monetag consent not granted or SDK unavailable');
+ const synced=await syncProgressNow('POST');if(!synced)throw new Error('Не удалось сохранить прогресс перед рекламой. Попробуй ещё раз.');
  const ymid=monetagYmid();
  await monetagApi('register',{ymid,reward_kind:kind,reward_ref:rewardRef||null});
  const result=await showMonetagAd(requestVar,ymid);
