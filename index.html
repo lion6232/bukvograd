@@ -2197,7 +2197,13 @@ V.shop=()=>{
   const adKeys=['coins','letter','shuffle','word'],adLabels=[t('adCoins'),t('adLetter'),t('adShuffle'),t('adWord')],usage=getAdsgramAdUsage();
   const active=isVipActive(),until=vipUntil?new Date(vipUntil).toLocaleDateString(S.lang==='en'?'en-GB':S.lang==='uk'?'uk-UA':'ru-RU'):'';
   const adsPanel=active?'':`<div class="panel"><div class="shop-heading">${t('adTitle')}</div><div class="shop-info">${t('adInfo')}</div>${adKeys.map((key,i)=>{const limit=ADSGRAM_AD_DAILY_LIMITS[key],left=Math.max(0,limit-(usage[key]||0));return `<div class="shop-item"><span>${adLabels[i]}</span><button class="btn b" data-a="adReward" data-k="${key}" ${left===0?'disabled':''}>${left}/${limit}</button></div>`}).join('')}</div>`;
-  return`<div class="scr shop-screen"><div class="bar">${backBtn('shopback')}<b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.webp"> <b>${S.coins}</b><button class="plus" data-a="soon">+</button></div></div>
+  const coinPackTitle=S.lang==='uk'?'Купити монети':S.lang==='en'?'Buy coins':'Купить монеты';
+  const coinPackInfo=S.lang==='uk'?'Поповніть баланс монетами за Telegram Stars':S.lang==='en'?'Add coins with Telegram Stars':'Пополните баланс монетами за Telegram Stars';
+  const buyLabel=S.lang==='uk'?'Купити':S.lang==='en'?'Buy':'Купить';
+  return`<div class="scr shop-screen"><div class="bar">${backBtn('shopback')}<b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.webp"> <b>${S.coins}</b><button class="plus" data-a="coinPacks">+</button></div></div>
+  <div class="panel stars-coins-panel" id="coin-packs"><div class="shop-heading">${coinPackTitle}</div><div class="shop-info">${coinPackInfo}</div>
+  <div class="shop-item"><span>100 <img class="game-icon" src="assets/icons/coin.webp" alt=""></span><button class="btn g" data-a="buyCoins" data-product="coins_100">${buyLabel} · 10 ⭐</button></div>
+  <div class="shop-item"><span>1000 <img class="game-icon" src="assets/icons/coin.webp" alt=""></span><button class="btn g" data-a="buyCoins" data-product="coins_1000">${buyLabel} · 90 ⭐</button></div></div>
   <div class="panel shop-coins-panel">${it.map(x=>`<div class="shop-item"><div class="coin-reward-label"><span>${x[2]}</span><div class="ic">${x[1]}</div></div><button class="btn g" data-a="buy" data-k="${x[0]}" data-p="${x[3]}"><img class="game-icon" src="assets/icons/coin.webp"> ${x[3]}<br>${t('buy')}</button></div>`).join('')}</div>
   ${adsPanel}
   <div class="panel vip-panel"><div class="shop-heading">⭐ ${t('vipTitle')}</div><div class="shop-info">${t('vipInfo')}</div><div class="shop-item vip-shop-item"><div class="vip-price">${active?`<span class="vip-active-until">${t('vipActive')} ${until}</span>`:`<strong>${VIP_PRICE_STARS} ⭐</strong><small>${t('vipPricePeriod')}</small>`}</div><button class="btn p vip-buy-btn" data-a="buyVip" ${active||!vipStatusReady?'disabled':''}>${active?t('vipActiveShort'):t('vipBuyShort')}</button></div></div>
@@ -2382,6 +2388,37 @@ async function buyVipStars(button){
     });
   }catch(error){vipPurchaseBusy=false;console.warn('VIP Stars checkout failed',error);toast(error.message||t('vipPaymentError'));if(cur==='shop')render()}
 }
+let coinPurchaseBusy=false;
+async function buyCoinsStars(productCode,button){
+  if(coinPurchaseBusy||!['coins_100','coins_1000'].includes(productCode))return;
+  if(!tg||typeof tg.openInvoice!=='function'){toast(S.lang==='en'?'Payments are available in Telegram only':'Оплата доступна только в Telegram');return}
+  const headers=telegramProgressHeaders();if(!headers){toast(t('referralOpenTelegram'));return}
+  coinPurchaseBusy=true;if(button){button.disabled=true;button.textContent='…'}
+  try{
+    const response=await fetch(VIP_API,{method:'POST',headers,body:JSON.stringify({action:'create_invoice',product:productCode})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.invoice_url||!data.order_id)throw new Error(data.error||t('vipPaymentError'));
+    tg.openInvoice(data.invoice_url,async status=>{
+      coinPurchaseBusy=false;
+      if(status==='paid'){
+        let confirmed=false;
+        for(let i=0;i<12;i++){
+          try{
+            const check=await fetch(VIP_API,{method:'POST',headers,body:JSON.stringify({action:'order_status',order_id:data.order_id})});
+            const result=await check.json();
+            if(check.ok&&result.status==='paid'&&Number.isFinite(Number(result.coins))){
+              S.coins=Number(result.coins);S._localUpdatedAt=Date.now();save();await syncProgressNow('POST');confirmed=true;break;
+            }
+          }catch(e){}
+          await new Promise(resolve=>setTimeout(resolve,800));
+        }
+        render();
+        toast(confirmed?(S.lang==='uk'?'Монети зараховано!':S.lang==='en'?'Coins added!':'Монеты зачислены'):(S.lang==='uk'?'Оплату отримано, монети зараховуються':S.lang==='en'?'Payment received; coins are processing':'Оплата получена, монеты зачисляются'));
+      }else if(status==='failed'){toast(t('vipPaymentError'));if(cur==='shop')render()}
+      else if(cur==='shop')render();
+    });
+  }catch(error){coinPurchaseBusy=false;console.warn('Coin pack checkout failed',error);toast(error.message||t('vipPaymentError'));if(cur==='shop')render()}
+}
 /* ===== ADSGRAM REWARDED ADS ===== */
 const ADSGRAM_AD_DAILY_LIMITS={coins:1,letter:1,shuffle:1,word:2};
 function localAdDay(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -2465,6 +2502,8 @@ document.addEventListener('click',e=>{
     case 'adReward':showAdsgramRewardForKind(d.k);break;
     case 'doubleReward':showWinDoubleReward(el);break;
      case 'buyVip':buyVipStars(el);break;
+     case 'buyCoins':buyCoinsStars(d.product,el);break;
+     case 'coinPacks':document.getElementById('coin-packs')?.scrollIntoView({behavior:'smooth',block:'start'});break;
     case 'soon':toast(t('soon'));break;
     case 'locked':toast(t('locked'));break;
     case 'start':start(+d.i);break;
