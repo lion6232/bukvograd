@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Буквоград</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script>(function(){let loading=null;window.loadMonetagSdk=async()=>{if(typeof window.show_12436719==='function')return true;if(loading)return loading;loading=new Promise(resolve=>{const existing=document.querySelector('script[data-sdk="show_12436719"]');if(existing){existing.addEventListener('load',()=>resolve(typeof window.show_12436719==='function'),{once:true});existing.addEventListener('error',()=>resolve(false),{once:true});return}const s=document.createElement('script');s.src='https://libtl.com/sdk.js';s.async=true;s.dataset.zone='12436719';s.dataset.sdk='show_12436719';s.onload=()=>resolve(typeof window.show_12436719==='function');s.onerror=()=>resolve(false);document.head.appendChild(s)});return loading}})();</script>
+<script src='//libtl.com/sdk.js' data-zone='12436719' data-sdk='show_12436719' onerror="window.__monetagSdkError='SDK load failed'"></script>
 <link rel="preload" as="image" href="assets/bg/bg_01.webp">
 <script>
 (function(){
@@ -1673,9 +1673,9 @@ async function monetagApi(action,payload){
  if(!response.ok||data.ok===false)throw new Error(data.error||'Не удалось зарегистрировать рекламу');
  return data;
 }
-async function showMonetagAd(requestVar,ymid){const ready=await window.loadMonetagSdk();if(!ready)throw new Error('Monetag consent not granted or SDK unavailable');return await window.show_12436719({type:'end',ymid,requestVar:requestVar||'general'})}
+async function showMonetagAd(requestVar,ymid){if(typeof window.show_12436719!=='function')throw new Error(window.__monetagSdkError||'Monetag SDK не загрузился');return await window.show_12436719({type:'end',ymid,requestVar:requestVar||'general'})}
 async function showMonetagReward(requestVar,kind,rewardRef){
- const ready=await window.loadMonetagSdk();if(!ready)throw new Error('Monetag consent not granted or SDK unavailable');
+ if(typeof window.show_12436719!=='function')throw new Error(window.__monetagSdkError||'Monetag SDK не загрузился');
  const synced=await syncProgressNow('POST');if(!synced)throw new Error('Не удалось сохранить прогресс перед рекламой. Попробуй ещё раз.');
  const ymid=monetagYmid();
  await monetagApi('register',{ymid,reward_kind:kind,reward_ref:rewardRef||null});
