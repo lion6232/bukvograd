@@ -1922,11 +1922,7 @@ function stopBackgroundMusic(){
  if(AC&&musicMaster){try{musicMaster.gain.setTargetAtTime(.0001,AC.currentTime,.35)}catch(e){}}
 }
 function startBackgroundMusic(){
- if(!S.music||musicTimer)return;
- const ctx=getAudioContext();if(!ctx)return;
- if(musicMaster)musicMaster.gain.setTargetAtTime(.48,ctx.currentTime,.5);
- musicNextTime=ctx.currentTime+.08;musicStep=0;
- scheduleBukvogradMusic();
+ stopBackgroundMusic();
 }
 function beep(f,d=.12,ty='sine',v=.07){
  if(!S.sfx)return;
@@ -2312,7 +2308,7 @@ function settingsM(){
   const tog=(k,l)=>`<div class="set"><span>${l}</span><i class="sw ${S[k]?'on':''}" data-a="tog" data-k="${k}"></i></div>`;
   M(`<div class="mod"><div class="mh"><span style="width:36px"></span><b>${t('set')}</b><button class="x" data-a="close"><img class="game-icon" src="assets/icons/close.webp"></button></div>
   <div class="set"><span>${t('lang')}</span><span>${['uk','ru','en'].map(l=>`<button class="fl ${S.lang===l?'on':''}" data-a="setlang" data-l="${l}">${FLAG[l]}</button>`).join('')}</span></div>
-  ${tog('sfx',t('sfx'))}${tog('music',t('mus'))}${tog('notif',t('ntf'))}
+  ${tog('sfx',t('sfx'))}${tog('notif',t('ntf'))}
   <button class="btn b" data-a="homeShortcut">${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button>
   <button class="btn p" data-a="tutorialReplay">${t('tutorialTitle')}</button>
   <div class="two"><button class="btn b" data-a="about">${t('about')}</button><button class="btn b" data-a="support">${t('sup')}</button></div>
