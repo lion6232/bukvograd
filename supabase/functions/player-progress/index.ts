@@ -155,24 +155,24 @@ Deno.serve(async (req: Request) => {
     const stateJson = JSON.stringify(body.state);
     if (stateJson.length > 200000) return response({ error: "Progress is too large" }, 413);
 
-    const result = await fetch(base + "?on_conflict=telegram_user_id", {
+    const rpcUrl = supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/save_player_progress";
+    const result = await fetch(rpcUrl, {
       method: "POST",
-      headers: { ...headers, "Prefer": "resolution=merge-duplicates,return=minimal" },
+      headers,
       body: JSON.stringify({
-        telegram_user_id: telegramUserId,
-        state: body.state,
-        telegram_first_name: telegramUser.first_name || null,
-        telegram_last_name: telegramUser.last_name || null,
-        telegram_username: telegramUser.username || null,
-        schema_version: 1,
-        updated_at: new Date().toISOString(),
+        p_telegram_user_id: telegramUserId,
+        p_state: body.state,
+        p_first_name: telegramUser.first_name || null,
+        p_last_name: telegramUser.last_name || null,
+        p_username: telegramUser.username || null,
       }),
     });
     if (!result.ok) {
       console.error("Progress save failed", result.status, await result.text());
       return response({ error: "Could not save progress" }, 500);
     }
-    return response({ ok: true });
+    const applied = await result.json();
+    return response({ ok: true, applied: applied === true });
   } catch (error) {
     console.error("Unexpected progress function error", error);
     return response({ error: "Internal server error" }, 500);
