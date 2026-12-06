@@ -2093,7 +2093,7 @@ A.win=()=>{const el=document.querySelector('.win-coin-value');if(!el)return;cons
 
 V.shop=()=>{
   const it=[['l','<img class="game-icon" src="assets/icons/bulb.webp">',t('bl'),100],['w','<img class="game-icon" src="assets/icons/wand.webp">',t('bw'),200],['s','<img class="game-icon" src="assets/icons/refresh.webp">',t('bp'),150]];
-  const adKeys=['coins','letter','shuffle','word'],adLabels=[t('adCoins'),t('adLetter'),t('adShuffle'),t('adWord')],usage=getGigaAdUsage();
+  const adKeys=['coins','letter','shuffle','word'],adLabels=[t('adCoins'),t('adLetter'),t('adShuffle'),t('adWord')],usage=getMonetagAdUsage();
   const active=isVipActive(),until=vipUntil?new Date(vipUntil).toLocaleDateString(S.lang==='en'?'en-GB':S.lang==='uk'?'uk-UA':'ru-RU'):'';
   const adsPanel=active?'':`<div class="panel"><div class="shop-heading">${t('adTitle')}</div><div class="shop-info">${t('adInfo')}</div>${adKeys.map((key,i)=>{const limit=MONETAG_AD_DAILY_LIMITS[key],left=Math.max(0,limit-(usage[key]||0));return `<div class="shop-item"><span>${adLabels[i]}</span><button class="btn b" data-a="adReward" data-k="${key}" ${left===0?'disabled':''}>${left}/${limit}</button></div>`}).join('')}</div>`;
   return`<div class="scr shop-screen"><div class="bar">${backBtn('shopback')}<b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.webp"> <b>${S.coins}</b><button class="plus" data-a="soon">+</button></div></div>
