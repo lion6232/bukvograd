@@ -83,7 +83,7 @@ async function processUpdate(update: any, token: string, supabaseUrl: string, se
     await botApi(token, "answerPreCheckoutQuery", {
       pre_checkout_query_id: q.id,
       ok,
-      ...(!ok ? { error_message: "Заказ VIP недействителен. Закройте счёт и попробуйте снова." } : {}),
+      ...(!ok ? { error_message: "Заказ недействителен. Закройте счёт и попробуйте снова." } : {}),
     });
     return;
   }
@@ -91,7 +91,6 @@ async function processUpdate(update: any, token: string, supabaseUrl: string, se
   const payment = message?.successful_payment;
   if (!payment) return;
   const match = /^(vip7|coins):([0-9a-f-]{36})$/i.exec(String(payment.invoice_payload || ""));
-  const expectedAmount = match?.[1] === "vip7" ? 49 : null;
   if (!match || payment.currency !== "XTR" || !message.from?.id || !payment.telegram_payment_charge_id) {
     console.error("Rejected malformed VIP payment update");
     return;
