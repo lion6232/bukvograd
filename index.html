@@ -1664,11 +1664,29 @@ const $=s=>document.querySelector(s);
 
 /* ===== MONETAG SDK ===== */
 const MONETAG_ZONE_ID='12436719';
+const MONETAG_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/monetag-api';
 function monetagYmid(){return 'bg_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,14)}
-async function showMonetagAd(requestVar){const ready=await window.loadMonetagSdk();if(!ready)throw new Error('Monetag consent not granted or SDK unavailable');return await window.show_12436719({type:'end',ymid:monetagYmid(),requestVar:requestVar||'general'})}
-async function showMonetagReward(requestVar){
- const result=await showMonetagAd(requestVar);
- return !!(result&&result.reward_event_type==='valued');
+async function monetagApi(action,payload){
+ const initData=tg&&tg.initData;if(!initData)throw new Error('Открой игру через Telegram');
+ const response=await fetch(MONETAG_API,{method:'POST',headers:{'Content-Type':'application/json','x-telegram-init-data':initData},body:JSON.stringify({action,...payload})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||data.ok===false)throw new Error(data.error||'Не удалось зарегистрировать рекламу');
+ return data;
+}
+async function showMonetagAd(requestVar,ymid){const ready=await window.loadMonetagSdk();if(!ready)throw new Error('Monetag consent not granted or SDK unavailable');return await window.show_12436719({type:'end',ymid,requestVar:requestVar||'general'})}
+async function showMonetagReward(requestVar,kind,rewardRef){
+ await syncProgressNow('POST');
+ const ymid=monetagYmid();
+ await monetagApi('register',{ymid,reward_kind:kind,reward_ref:rewardRef||null});
+ const result=await showMonetagAd(requestVar,ymid);
+ if(!(result&&result.reward_event_type==='valued'))return false;
+ for(let attempt=0;attempt<20;attempt++){
+  await new Promise(resolve=>setTimeout(resolve,1500));
+  const status=await monetagApi('status',{ymid});
+  if(status.status==='valued')return true;
+  if(status.status==='non_valued'||status.status==='rejected')return false;
+ }
+ throw new Error('Подтверждение рекламы задерживается. Награда появится после проверки.');
 }
 
 const FLAG={ru:'<img class="game-icon" src="assets/icons/flag_russia.webp">',en:'<img class="game-icon" src="assets/icons/flag_uk.webp">',uk:'<img class="game-icon" src="assets/icons/flag_ukraine.webp">'},NAME={ru:'Русский',en:'English',uk:'Українська'};
@@ -2272,7 +2290,7 @@ async function showMonetagRewardForKind(kind){
  if((usage[kind]||0)>=limits[kind]){if(cur==='shop')render();return}
  const btn=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(btn){btn.disabled=true;btn.textContent='…'}
  try{
-  const valued=await showMonetagReward('reward_'+kind);
+  const valued=await showMonetagReward('reward_'+kind,kind);
   if(!valued){toast(t('adNotValued'));return}
   usage[kind]=(usage[kind]||0)+1;S.adUsage=usage;save();
   if(kind==='coins'){S.coins=(S.coins||0)+60;save();toast(t('adCoinsToast'))}
@@ -2291,7 +2309,7 @@ async function showWinDoubleReward(button){
  if(!result||!claim||claim.id!==result.winAdId||claim.claimed||winDoubleAdBusy)return;
  winDoubleAdBusy=true;if(button){button.disabled=true;button.textContent='…'}
  try{
-  const valued=await showMonetagReward('win_double');
+  const valued=await showMonetagReward('win_double','win_double',claim.id);
   if(!valued){toast(t('adNotValued'));return}
   const current=S.lastWinAd;
   if(current&&current.id===result.winAdId&&!current.claimed){
