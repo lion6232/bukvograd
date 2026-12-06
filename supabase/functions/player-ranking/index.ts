@@ -130,15 +130,24 @@ Deno.serve(async (req: Request) => {
     const headers = { apikey: secretKey, "Content-Type": "application/json" };
     const query = new URLSearchParams({
       select: "telegram_user_id,state,telegram_first_name,telegram_last_name,telegram_username,updated_at",
-      limit: "1000",
     });
-    const result = await fetch(base + "?" + query.toString(), { headers });
-    if (!result.ok) {
-      console.error("Player ranking read failed", result.status, await result.text());
-      return response({ error: "Could not load player ranking" }, 500);
+    const rows: any[] = [];
+    for (let offset = 0; ; offset += 1000) {
+      const result = await fetch(base + "?" + query.toString(), {
+        headers: { ...headers, "Range": offset + "-" + (offset + 999) },
+      });
+      if (!result.ok) {
+        console.error("Player ranking read failed", result.status, await result.text());
+        return response({ error: "Could not load player ranking" }, 500);
+      }
+      const page = await result.json();
+      if (!Array.isArray(page)) {
+        console.error("Player ranking returned an invalid page");
+        return response({ error: "Could not load player ranking" }, 500);
+      }
+      rows.push(...page);
+      if (page.length < 1000) break;
     }
-
-    const rows = await result.json();
     const candidates = rows.map((row: any) => {
       const state = row.state && typeof row.state === "object" ? row.state : {};
       const stars = countStars(state.stars) + countStars(state.starsE);
