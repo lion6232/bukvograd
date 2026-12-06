@@ -2277,7 +2277,7 @@ async function showGigaReward(kind){
  if((usage[kind]||0)>=limits[kind]){if(cur==='shop')render();return}
 
  const btn=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(btn){btn.disabled=true;btn.textContent='…'}
- try{if(!await ensureGigapub()||typeof window.showGiga!=='function')return;await window.showGiga();usage[kind]=(usage[kind]||0)+1;S.adUsage=usage;save();
+ try{if(!await ensureGigapub()||typeof window.showGiga!=='function')return;await window.showGiga("main");usage[kind]=(usage[kind]||0)+1;S.adUsage=usage;save();
  if(kind==='coins'){S.coins=(S.coins||0)+60;save();toast(t('adCoinsToast'))}
  else if(!G||cur!=='game'||G.over){const key=kind==='letter'?'l':kind==='shuffle'?'s':'w';S.inv=S.inv||{l:0,s:0,w:0};S.inv[key]=(S.inv[key]||0)+(kind==='shuffle'?1:1);save();toast(t('adHintAdded'))}
  else if(kind==='shuffle'){G.letters=shuf(G.letters);G.used++;save();render();toast(t('adShuffled'))}
@@ -2295,7 +2295,7 @@ async function showWinDoubleReward(button){
   winDoubleAdBusy=true;if(button){button.disabled=true;button.textContent='…'}
   try{
     if(!await ensureGigapub()||typeof window.showGiga!=='function'){if(button){button.disabled=false;button.textContent=t('doubleReward')}return}
-    await window.showGiga();
+    await window.showGiga("main");
     const current=S.lastWinAd;
     if(current&&current.id===result.winAdId&&!current.claimed){
       S.coins=(Number(S.coins)||0)+result.reward;
@@ -2316,7 +2316,7 @@ async function continueToNextLevel(button){
   if(interlevelAdBusy)return;
   if((Number(S.levelsSinceAd)||0)<4){goNext();return}
   interlevelAdBusy=true;if(button){button.disabled=true;button.textContent='…'}
-  try{if(await ensureGigapub()&&typeof window.showGiga==='function')await window.showGiga()}
+  try{if(await ensureGigapub()&&typeof window.showGiga==='function')await window.showGiga("main")}
   catch(error){console.warn('GigaPub interlevel ad unavailable.',error)}
   finally{S.levelsSinceAd=Math.max(0,(Number(S.levelsSinceAd)||0)-4);save();interlevelAdBusy=false;goNext()}
 }
