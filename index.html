@@ -2034,7 +2034,7 @@ A.game=()=>{
   const P=G.letters.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[C+R*Math.cos(a),C+R*Math.sin(a)]});
   let sel=[],pt=null,down=false;
   const pos=e=>{const r=w.getBoundingClientRect();return[(e.clientX-r.left)*260/r.width,(e.clientY-r.top)*260/r.height]};
-  const hit=p=>P.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<30);
+  const hit=p=>{let best=-1,bestD=30*30;P.forEach((q,i)=>{const dx=q[0]-p[0],dy=q[1]-p[1],d=dx*dx+dy*dy;if(d<=bestD){bestD=d;best=i}});return best};
   const draw=()=>{
     const pts=sel.map(i=>P[i]);if(pt&&down&&pts.length)pts.push(pt);
     $('#trail').innerHTML=pts.length>1?`<polyline points="${pts.map(p=>p.join(',')).join(' ')}"/>`:'';
