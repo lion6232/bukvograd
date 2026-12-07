@@ -2461,9 +2461,34 @@ async function showWinDoubleReward(button){
  }catch(error){console.warn('AdsGram double-reward ad failed',error);toast(t('adFailed'))}
  finally{winDoubleAdBusy=false;const current=document.querySelector('[data-a="doubleReward"]');if(current&&cur==='win')current.disabled=false}
 }
-/* ===== ADSGRAM INTERLEVEL ADS: DISABLED ===== */
+/* ===== ADSGRAM INTERLEVEL ADS: EVERY 4 COMPLETED LEVELS ===== */
 let interlevelAdBusy=false;
-async function continueToNextLevel(button){const n=G.i+1;if(G.daily||n>=LV().length)go('levels');else start(n)}
+async function continueToNextLevel(button){
+ const n=G.i+1;
+ if(G.daily||n>=LV().length){go('levels');return}
+ if(interlevelAdBusy)return;
+ if(isVipActive()){
+  if(Number(S.levelsSinceAd)>0){S.levelsSinceAd=0;save()}
+  start(n);return;
+ }
+ if(Number(S.levelsSinceAd)>=4){
+  interlevelAdBusy=true;
+  if(button){button.disabled=true;button.textContent='…'}
+  try{
+   const valued=await showAdsgramReward();
+   if(valued){
+    S.levelsSinceAd=0;
+    save();
+    await syncProgressNow('POST');
+   }
+  }catch(error){
+   console.warn('AdsGram interlevel ad failed',error);
+  }finally{
+   interlevelAdBusy=false;
+  }
+ }
+ start(n);
+}
 /* ===== ДЕЙСТВИЯ ===== */
 function setLang(l){S.lang=l;document.documentElement.lang=l;save();if(cur==='game'){go('levels')}else render()}
 document.addEventListener('click',e=>{
