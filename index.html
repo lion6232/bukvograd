@@ -2309,11 +2309,11 @@ async function loadReferralStats(){
   referralStats=await r.json();
   const count=document.getElementById('ref-invited'),earned=document.getElementById('ref-earned'),vipDays=document.getElementById('ref-vip-days');
   if(count)count.textContent=referralStats.invited||0;if(earned)earned.textContent=referralStats.earned||0;if(vipDays)vipDays.textContent=referralStats.vip_days||0;
-  if(list)list.innerHTML=(referralStats.friends||[]).map((f,i)=>'<div class="referral-friend"><span>'+t('referralFriend')+' '+(i+1)+'</span><span>+'+Number(f.coins||100)+' 🪙 · +1 VIP</span></div>').join('')||'<div class="referral-friend">'+t('referralEmpty')+'</div>';
+  if(list)list.innerHTML=(referralStats.friends||[]).map((f,i)=>'<div class="referral-friend"><span>'+t('referralFriend')+' '+(i+1)+'</span><span>+'+Number(f.coins||100)+' 🪙'+(Number(f.vip_days)>0?' · +1 VIP':'')+'</span></div>').join('')||'<div class="referral-friend">'+t('referralEmpty')+'</div>';
  }catch(e){console.warn('Referral data unavailable',e);if(list)list.textContent=t('referralLoadError')}
 }
 V.referrals=()=>{const link=tu?'https://t.me/BukvogradGameBot?startapp=ref_'+tu.id:'';return '<div class="scr referral-screen"><div class="bar">'+backBtn('menu')+'<b>'+t('friendsTitle')+'</b></div><div class="referral-card"><div class="referral-title">'+t('referralTitle')+'</div><div class="referral-description">'+t('referralDescription')+'</div><div class="panel referral-stats"><div><b id="ref-invited">0</b><span>'+t('referralInvited')+'</span></div><div><b id="ref-earned">0</b><span>'+t('referralEarned')+'</span></div><div><b id="ref-vip-days">0</b><span>'+t('referralVipDays')+'</span></div></div><div class="referral-link">'+(link||t('referralOpenTelegram'))+'</div><div class="referral-actions"><button class="btn g" data-a="shareReferral">'+t('referralShare')+'</button><button class="btn b" data-a="copyReferral">'+t('referralCopy')+'</button></div></div><div class="referral-list" id="ref-friends"><div class="referral-friend">'+t('referralLoading')+'</div></div></div>'};
-A.referrals=()=>loadReferralStats();
+A.referrals=()=>{loadReferralStats();refreshVipStatus(false)};
 let playerRankingRequest=0;
 const PLAYER_RANKING_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/player-ranking';
 function escapeRatingText(value){
