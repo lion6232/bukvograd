@@ -2229,10 +2229,17 @@ V.shop=()=>{
   ${chestPanel}
   <div class="panel stars-coins-panel" id="coin-packs"><div class="shop-heading">${coinPackTitle}</div><div class="shop-info">${coinPackInfo}</div>
   <div class="shop-item"><span>100 <img class="game-icon" src="assets/icons/coin.webp" alt=""></span><button class="btn g" data-a="buyCoins" data-product="coins_100">${buyLabel} · 10 ⭐</button></div>
-  <div class="shop-item"><span>1000 <img class="game-icon" src="assets/icons/coin.webp" alt=""></span><button class="btn g" data-a="buyCoins" data-product="coins_1000">${buyLabel} · 90 ⭐</button></div></div>
-  <div class="panel shop-coins-panel">${it.map(x=>`<div class="shop-item"><div class="coin-reward-label"><span>${x[2]}</span><div class="ic">${x[1]}</div></div><button class="btn g" data-a="buy" data-k="${x[0]}" data-p="${x[3]}"><img class="game-icon" src="assets/icons/coin.webp"> ${x[3]}<br>${t('buy')}</button></div>`).join('')}</div>
+  <div class="shop-item"><span>1 000 <img class="game-icon" src="assets/icons/coin.webp" alt=""></span><button class="btn g" data-a="buyCoins" data-product="coins_1000">${buyLabel} · 90 ⭐</button></div>
+  <div class="shop-item shop-featured"><div><b>3 000 <img class="game-icon" src="assets/icons/coin.webp" alt=""></b><small>${S.lang==='uk'?'Найкраща ціна за монету':S.lang==='en'?'Best value per coin':'Лучшая цена за монету'}</small></div><button class="btn g" data-a="buyCoins" data-product="coins_3000">${buyLabel} · 199 ⭐</button></div></div>
+  <div class="panel stars-coins-panel"><div class="shop-heading">${S.lang==='uk'?'Набір підказок':S.lang==='en'?'Hint pack':'Набор подсказок'}</div><div class="shop-info">${S.lang==='uk'?'10 підказок «Показати літеру»':S.lang==='en'?'10 “Reveal a letter” hints':'10 подсказок «Показать букву»'}</div><div class="shop-item shop-featured"><div><b>💡 ×10</b><small>${S.lang==='uk'?'Вистачить на складні рівні':S.lang==='en'?'For difficult levels':'Для сложных уровней'}</small></div><button class="btn p" data-a="buyCoins" data-product="hints_10">${buyLabel} · 49 ⭐</button></div></div>
+  <div class="panel shop-coins-panel">${it.map(x=>'<div class="shop-item"><div class="coin-reward-label"><span>'+x[2]+'</span><div class="ic">'+x[1]+'</div></div><button class="btn g" data-a="buy" data-k="'+x[0]+'" data-p="'+x[3]+'"><img class="game-icon" src="assets/icons/coin.webp"> '+x[3]+'<br>'+t('buy')+'</button></div>').join('')}</div>
   ${adsPanel}
-  <div class="panel vip-panel"><div class="shop-heading">⭐ ${t('vipTitle')}</div><div class="shop-info">${t('vipInfo')}</div><div class="shop-item vip-shop-item"><div class="vip-price">${active?`<span class="vip-active-until">${t('vipActive')} ${until}</span>`:`<strong>${VIP_PRICE_STARS} ⭐</strong><small>${t('vipPricePeriod')}</small>`}</div><button class="btn p vip-buy-btn" data-a="buyVip" ${active||!vipStatusReady?'disabled':''}>${active?t('vipActiveShort'):t('vipBuyShort')}</button></div></div>
+  <div class="panel vip-panel"><div class="shop-heading">⭐ ${t('vipTitle')}</div><div class="shop-info">${S.lang==='uk'?'Без реклами та безкоштовна щоденна скриня':S.lang==='en'?'Ad-free play and a free daily chest':'Без рекламы и бесплатный ежедневный сундук'}</div>
+  ${active?'<div class="vip-active-until">'+t('vipActive')+' '+until+'</div>':'<div class="vip-offers">'+
+    '<div class="shop-item"><div class="vip-price"><b>7 '+(S.lang==='en'?'days':S.lang==='uk'?'днів':'дней')+'</b><strong>39 ⭐</strong></div><button class="btn p vip-buy-btn" data-a="buyVip" data-product="vip_7d" '+(!vipStatusReady?'disabled':'')+'>'+buyLabel+'</button></div>'+
+    '<div class="shop-item shop-featured"><div class="vip-price"><b>30 '+(S.lang==='en'?'days':S.lang==='uk'?'днів':'дней')+'</b><strong>99 ⭐</strong><small>'+(S.lang==='uk'?'Вигідний вибір':S.lang==='en'?'Popular choice':'Популярный выбор')+'</small></div><button class="btn p vip-buy-btn" data-a="buyVip" data-product="vip_30d" '+(!vipStatusReady?'disabled':'')+'>'+buyLabel+'</button></div>'+
+    '<div class="shop-item"><div class="vip-price"><b>90 '+(S.lang==='en'?'days':S.lang==='uk'?'днів':'дней')+'</b><strong>249 ⭐</strong><small>'+(S.lang==='uk'?'Максимальна економія':S.lang==='en'?'Best long-term value':'Максимальная экономия')+'</small></div><button class="btn p vip-buy-btn" data-a="buyVip" data-product="vip_90d" '+(!vipStatusReady?'disabled':'')+'>'+buyLabel+'</button></div></div>'}
+  </div>
   <button class="btn b" data-a="shopback">${t('back')}</button></div>`;
 };
 
@@ -2447,13 +2454,14 @@ async function refreshVipStatus(rerender=true){
     return true;
   }catch(error){vipStatusReady=true;console.warn('VIP status is temporarily unavailable.',error);return false}
 }
-async function buyVipStars(button){
+async function buyVipStars(button,productCode='vip_7d'){
   if(vipPurchaseBusy||isVipActive())return;
   if(!tg||typeof tg.openInvoice!=='function'){toast(t('vipPaymentError'));return}
   const headers=telegramProgressHeaders();if(!headers){toast(t('referralOpenTelegram'));return}
   vipPurchaseBusy=true;if(button){button.disabled=true;button.textContent='…'}
   try{
-    const response=await fetch(VIP_API,{method:'POST',headers,body:JSON.stringify({action:'create_invoice'})});
+    if(!['vip_7d','vip_30d','vip_90d'].includes(productCode))return;
+    const response=await fetch(VIP_API,{method:'POST',headers,body:JSON.stringify({action:'create_invoice',product:productCode})});
     const data=await response.json().catch(()=>({}));
     if(!response.ok||!data.invoice_url)throw new Error(data.error||t('vipPaymentError'));
     tg.openInvoice(data.invoice_url,async status=>{
@@ -2472,7 +2480,7 @@ async function buyVipStars(button){
 }
 let coinPurchaseBusy=false;
 async function buyCoinsStars(productCode,button){
-  if(coinPurchaseBusy||!['coins_100','coins_1000'].includes(productCode))return;
+  if(coinPurchaseBusy||!['coins_100','coins_1000','coins_3000','hints_10'].includes(productCode))return;
   if(!tg||typeof tg.openInvoice!=='function'){toast(S.lang==='en'?'Payments are available in Telegram only':'Оплата доступна только в Telegram');return}
   const headers=telegramProgressHeaders();if(!headers){toast(t('referralOpenTelegram'));return}
   coinPurchaseBusy=true;if(button){button.disabled=true;button.textContent='…'}
@@ -2488,14 +2496,14 @@ async function buyCoinsStars(productCode,button){
           try{
             const check=await fetch(VIP_API,{method:'POST',headers,body:JSON.stringify({action:'order_status',order_id:data.order_id})});
             const result=await check.json();
-            if(check.ok&&result.status==='paid'&&Number.isFinite(Number(result.coins))){
-              S.coins=Number(result.coins);S._localUpdatedAt=Date.now();save();await syncProgressNow('POST');confirmed=true;break;
+            if(check.ok&&result.status==='paid'&&Number.isFinite(Number(result.coins))&&Number.isFinite(Number(result.hints))){
+              S.coins=Number(result.coins);S.inv=S.inv||{l:0,w:0,s:0};S.inv.l=Number(result.hints);S._localUpdatedAt=Date.now();save();await syncProgressNow('POST');confirmed=true;break;
             }
           }catch(e){}
           await new Promise(resolve=>setTimeout(resolve,800));
         }
         render();
-        toast(confirmed?(S.lang==='uk'?'Монети зараховано!':S.lang==='en'?'Coins added!':'Монеты зачислены'):(S.lang==='uk'?'Оплату отримано, монети зараховуються':S.lang==='en'?'Payment received; coins are processing':'Оплата получена, монеты зачисляются'));
+        toast(confirmed?(productCode==='hints_10'?(S.lang==='uk'?'10 підказок додано!':S.lang==='en'?'10 hints added!':'Добавлено 10 подсказок'):(S.lang==='uk'?'Монети зараховано!':S.lang==='en'?'Coins added!':'Монеты зачислены')):(S.lang==='uk'?'Оплату отримано, нагорода зараховується':S.lang==='en'?'Payment received; reward is processing':'Оплата получена, награда зачисляется'));
       }else if(status==='failed'){toast(t('vipPaymentError'));if(cur==='shop')render()}
       else if(cur==='shop')render();
     });
@@ -2611,7 +2619,7 @@ document.addEventListener('click',e=>{
     case 'close':closeM();break;
     case 'adReward':showAdsgramRewardForKind(d.k);break;
     case 'doubleReward':showWinDoubleReward(el);break;
-     case 'buyVip':buyVipStars(el);break;
+     case 'buyVip':buyVipStars(el,d.product);break;
      case 'buyCoins':buyCoinsStars(d.product,el);break;
      case 'coinPacks':document.getElementById('coin-packs')?.scrollIntoView({behavior:'smooth',block:'start'});break;
     case 'soon':toast(t('soon'));break;
@@ -2633,7 +2641,7 @@ document.addEventListener('click',e=>{
       if(G.over)break;
       if(G.e){toast(t('noHint'));break}
       const w=a==='hintw';
-      if(S.inv[w?'w':'l']<=0){back='game';go('shop');break}
+      if(S.inv[w?'w':'l']<=0){if(!w){const copy=S.lang==='uk'?['Підказки закінчилися','Отримай 10 підказок «Показати літеру» за 49 ⭐','Купити 10 підказок']:S.lang==='en'?['No hints left','Get 10 “Reveal a letter” hints for 49 ⭐','Buy 10 hints']:['Подсказки закончились','Получи 10 подсказок «Показать букву» за 49 ⭐','Купить 10 подсказок'];M('<div class="mod"><div class="mh"><b>💡 '+copy[0]+'</b><button class="x" data-a="close">×</button></div><p>'+copy[1]+'</p><button class="btn p" data-a="buyCoins" data-product="hints_10">'+copy[2]+' · 49 ⭐</button><button class="btn b" data-a="shop">'+t('shop')+'</button></div>')}else{back='game';go('shop')}break}
       if(w){const c=G.words.filter(x=>!x.found);if(!c.length)break;c[Math.random()*c.length|0].cells.forEach(x=>x.open=true);S.inv.w--}
       else{const c=Object.values(G.cells).filter(x=>!x.open);if(!c.length)break;c[Math.random()*c.length|0].open=true;S.inv.l--}
       G.used++;save();beep(660,.2);render();check();break}
@@ -2702,3 +2710,14 @@ setTimeout(()=>{if(tu)loadReferralStats()},1800);
 </script>
 </body>
 </html>
+
+<style>
+#app .shop-featured{border:1px solid #f0cb70;background:linear-gradient(120deg,#fff9e7,#ffedbd);box-shadow:0 3px #e0b65b}
+#app .shop-featured>div{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+#app .shop-featured small{font-size:12px;color:#94631d;font-weight:800}
+#app .shop-featured .btn{white-space:nowrap;padding:9px 12px}
+#app .vip-offers{display:flex;flex-direction:column;gap:8px}
+#app .vip-price{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+#app .vip-price strong{font-size:21px;color:#7041bb}
+#app .vip-active-until{padding:10px;border-radius:12px;background:#e1f8df;color:#28783b;font-weight:900;text-align:center}
+</style>
