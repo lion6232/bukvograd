@@ -1662,6 +1662,15 @@ body[data-screen="win"] #app{background:#143b63!important}
 #app .chest-counter,#app .chest-vip{font-size:17px;font-weight:900}
 #app .chest-card .btn{width:100%;min-height:52px}
 
+
+/* DAILY CHEST IN REWARD SHOP */
+#app .shop-chest-panel{display:flex;flex-direction:column;align-items:stretch;gap:12px;border:2px solid #f5d27b;background:linear-gradient(145deg,#fff9e8,#fff0c7);color:#704719}
+#app .shop-chest-panel .shop-heading{font-size:20px;font-weight:1000}
+#app .shop-chest-panel .shop-info{line-height:1.4}
+#app .shop-chest-panel .chest-reward-preview{align-self:center;padding:8px 14px;border-radius:14px;background:#ffe5a0;color:#80501b;font-size:19px;font-weight:1000}
+#app .shop-chest-panel .chest-counter,#app .shop-chest-panel .chest-vip{text-align:center;font-weight:900}
+#app .shop-chest-panel .btn{width:100%;min-height:48px}
+
 </style>
 </head>
 <body>
@@ -2073,7 +2082,7 @@ V.menu=()=>`<div class="scr menu premium-home">
 <div class="mascot-wrap"><img class="mascot-art" id="bukvograd-mascot" src="assets/mascot.webp" alt="${S.lang==='uk'?'Кіт-мандрівник':S.lang==='en'?'Travelling cat':'Кот-путешественник'}" draggable="false"></div>
 <div class="scene-letter letter-a">${S.lang==='en'?'A':'А'}</div><div class="scene-letter letter-b">${S.lang==='en'?'B':'В'}</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
-<div class="menu-bottom"><button class="btn chest-entry" data-a="dailyChest">🎁 ${t('chestTitle')}</button><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="referrals">👥 ${t('friendsBtn')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.webp"> ${t('shop')}</button></div><button class="btn b home-shortcut" data-a="homeShortcut">⌂ ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
+<div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="referrals">👥 ${t('friendsBtn')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.webp"> ${t('shop')}</button></div><button class="btn b home-shortcut" data-a="homeShortcut">⌂ ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
 
 V.levels=()=>{
   const n=LV().length,pages=Math.ceil(n/20);
@@ -2205,6 +2214,10 @@ ${(!reward||isVipActive())?'':`<button class="btn p double-reward-btn" data-a="d
 A.win=()=>{const el=document.querySelector('.win-coin-value');if(!el)return;const target=Math.max(0,Number(el.dataset.target)||0),start=performance.now(),duration=850;const tick=now=>{const p=Math.min(1,(now-start)/duration),eased=1-Math.pow(1-p,3);el.textContent='+'+Math.round(target*eased);if(p<1)requestAnimationFrame(tick)};if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent='+'+target;return}requestAnimationFrame(tick)};
 
 V.shop=()=>{
+  const chest=dailyChestStatus||{},chestVip=!!chest.vip,chestClaimed=!!chest.claimed,chestViews=Number(chest.ad_views)||0;
+  const chestDescription=chestClaimed?t('chestClaimed'):chestVip?t('chestVip'):t('chestAds');
+  const chestAction=chestClaimed?'<button class="btn b" disabled>'+t('chestClaimed')+'</button>':chestVip?'<button class="btn g" data-a="claimChest">'+t('chestOpen')+'</button>':chestViews<5?'<button class="btn b" data-a="chestAd">'+t('chestWatch')+'</button>':'<button class="btn g" data-a="claimChest">'+t('chestOpen')+'</button>';
+  const chestPanel='<div class="panel shop-chest-panel"><div class="shop-heading">🎁 '+t('chestTitle')+'</div><div class="shop-info">'+(chest.day?chestDescription:t('chestLoading'))+'</div><div class="chest-reward-preview">🪙 50–100&nbsp;&nbsp; 💡 +1</div>'+(chestVip?'<div class="chest-vip">⭐ VIP · бесплатно</div>':'<div class="chest-counter">'+t('chestProgress')+': <b>'+(chest.day?chestViews:0)+'/5</b></div>')+chestAction+'</div>';
   const it=[['l','<img class="game-icon" src="assets/icons/bulb.webp">',t('bl'),100],['w','<img class="game-icon" src="assets/icons/wand.webp">',t('bw'),200],['s','<img class="game-icon" src="assets/icons/refresh.webp">',t('bp'),150]];
   const adKeys=['coins','letter','shuffle','word'],adLabels=[t('adCoins'),t('adLetter'),t('adShuffle'),t('adWord')],usage=getAdsgramAdUsage();
   const active=isVipActive(),until=vipUntil?new Date(vipUntil).toLocaleDateString(S.lang==='en'?'en-GB':S.lang==='uk'?'uk-UA':'ru-RU'):'';
@@ -2213,6 +2226,7 @@ V.shop=()=>{
   const coinPackInfo=S.lang==='uk'?'Поповніть баланс монетами за Telegram Stars':S.lang==='en'?'Add coins with Telegram Stars':'Пополните баланс монетами за Telegram Stars';
   const buyLabel=S.lang==='uk'?'Купити':S.lang==='en'?'Buy':'Купить';
   return`<div class="scr shop-screen"><div class="bar">${backBtn('shopback')}<b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.webp"> <b>${S.coins}</b><button class="plus" data-a="coinPacks">+</button></div></div>
+  ${chestPanel}
   <div class="panel stars-coins-panel" id="coin-packs"><div class="shop-heading">${coinPackTitle}</div><div class="shop-info">${coinPackInfo}</div>
   <div class="shop-item"><span>100 <img class="game-icon" src="assets/icons/coin.webp" alt=""></span><button class="btn g" data-a="buyCoins" data-product="coins_100">${buyLabel} · 10 ⭐</button></div>
   <div class="shop-item"><span>1000 <img class="game-icon" src="assets/icons/coin.webp" alt=""></span><button class="btn g" data-a="buyCoins" data-product="coins_1000">${buyLabel} · 90 ⭐</button></div></div>
@@ -2611,7 +2625,7 @@ document.addEventListener('click',e=>{
     case 'rating':closeM();go('rating');break;
     case 'ratingRefresh':loadPlayerRanking();break;
     case 'shuf':if(G.over)break;if(S.inv.s<=0){back='game';go('shop');break}S.inv.s--;save();G.letters=shuf(G.letters);beep(500,.1);render();break;
-    case 'shop':back=cur;go('shop');break;
+    case 'shop':{back=cur;dailyChestStatus=null;go('shop');dailyChestRequest('status').then(data=>{dailyChestStatus=data;if(cur==='shop')render()}).catch(e=>console.warn('Daily chest status failed',e));break}
     case 'shopback':go(back==='game'&&G&&!G.over?'game':back==='menu'?'menu':'levels');break;
     case 'buy':{const p=+d.p;if(S.coins<p){toast(t('poor'));beep(180,.2,'square',.04);break}
       S.coins-=p;S.inv[d.k]+=(d.k==='s'?3:1);save();beep(900,.2);toast(t('bought'));render();break}
