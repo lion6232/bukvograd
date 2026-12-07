@@ -2706,8 +2706,8 @@ async function restoreBukvogradProgress(){
     console.warn('Bukvograd cloud progress could not be restored; local progress remains available.',error);
   }
 }
-restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFirstRunTutorial()});
-setTimeout(()=>{if(tu)loadReferralStats()},1800);
+restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFirstRunTutorial();if(tu)loadReferralStats()});
+
 </script>
 </body>
 </html>
