@@ -2491,6 +2491,7 @@ async function buyCoinsStars(productCode,button){
     tg.openInvoice(data.invoice_url,async status=>{
       coinPurchaseBusy=false;
       if(status==='paid'){
+        if(productCode==='hints_10')closeM();
         let confirmed=false;
         for(let i=0;i<12;i++){
           try{
