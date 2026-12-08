@@ -2350,11 +2350,10 @@ async function loadPlayerRanking(){
   const players=Array.isArray(data.players)?data.players:[];
   if(!players.length){list.innerHTML='<div class="rating-state">'+t('ratingEmpty')+'</div>';return}
   list.innerHTML=players.map(player=>{
-   const name=escapeRatingText(player.name||'');
-   const username=player.username?'<small class="rating-username">@'+escapeRatingText(player.username)+'</small>':'';
+   const maskedId=escapeRatingText(player.masked_id||'');
    const you=player.is_me?'<small class="rating-you">'+t('ratingYou')+'</small>':'';
-   const initial=escapeRatingText((player.name||'?').trim().charAt(0).toUpperCase()||'?');
-   return '<div class="row rating-player'+(player.is_me?' me':player.rank===1?' first':'')+'"><b>'+Number(player.rank||0)+'</b><i class="rating-avatar">'+initial+'</i><span class="rating-name">'+name+username+you+'</span><strong class="rating-score">'+Number(player.points||0).toLocaleString()+' <small>'+t('ratingPoints')+'</small></strong></div>';
+   const initial='ID';
+   return '<div class="row rating-player'+(player.is_me?' me':player.rank===1?' first':'')+'"><b>'+Number(player.rank||0)+'</b><i class="rating-avatar">'+initial+'</i><span class="rating-name">ID: '+maskedId+you+'</span><strong class="rating-score">'+Number(player.points||0).toLocaleString()+' <small>'+t('ratingPoints')+'</small></strong></div>';
   }).join('');
  }catch(error){
   if(requestId!==playerRankingRequest||cur!=='rating')return;
