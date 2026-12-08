@@ -22,6 +22,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@800&display=swap" rel="stylesheet">
 <link rel="preload" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Fredoka:wght@500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -2886,5 +2887,89 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
   color:#fff;
   filter:drop-shadow(0 1px 1px rgba(7,17,44,.35));
   text-shadow:0 1px 2px rgba(0,0,0,.22);
+}
+</style>
+
+<style id="bukvograd-text-cleanup-layout-fix">
+/* Чистая типографика меню наград: без обводки и многослойных теней */
+#app .ex-menu-btn{
+  color:#fff!important;
+  -webkit-text-stroke:0!important;
+  -webkit-text-fill-color:#fff!important;
+  text-shadow:0 2px 0 rgba(0,0,0,.35)!important;
+  font-family:'Rubik',system-ui,sans-serif!important;
+  font-size:clamp(16px,4.3vw,19px)!important;
+  font-weight:800!important;
+  font-synthesis:none;
+  letter-spacing:.2px!important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  transform:none;
+  filter:none!important;
+  gap:12px!important;
+}
+#app .ex-menu-btn>span{
+  width:40px!important;
+  min-width:40px!important;
+  height:40px;
+  flex:0 0 40px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  filter:none!important;
+  text-shadow:none!important;
+}
+#app .ex-menu-btn>i{
+  text-shadow:none!important;
+  -webkit-text-stroke:0!important;
+}
+#app .ex-header>b{
+  color:#fff!important;
+  -webkit-text-stroke:0!important;
+  -webkit-text-fill-color:#fff!important;
+  text-shadow:0 2px 0 rgba(0,0,0,.35)!important;
+  font-family:'Rubik',system-ui,sans-serif!important;
+  font-weight:800!important;
+  letter-spacing:.2px!important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  transform:none!important;
+  filter:none!important;
+}
+/* Поднимаем шапку экрана наград; не центрируем список по высоте */
+#app .ex-hub{
+  justify-content:flex-start!important;
+  align-items:stretch!important;
+  padding-top:calc(12px + env(safe-area-inset-top))!important;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom))!important;
+  transform:none!important;
+}
+#app .ex-hub>.ex-header{
+  position:relative!important;
+  top:auto!important;
+  margin:0!important;
+  flex:0 0 auto!important;
+  transform:none!important;
+}
+#app .ex-hub .ex-menu-list{
+  margin:0!important;
+  padding-top:0!important;
+}
+/* Игровой счётчик на голубом небе */
+#app .game-progress,
+#app .game-progress>span,
+#app .game-progress .count{
+  color:#fff!important;
+  font-family:'Rubik',system-ui,sans-serif!important;
+  font-size:16px!important;
+  font-weight:800!important;
+  letter-spacing:.2px!important;
+  text-shadow:0 2px 0 rgba(0,40,100,.6)!important;
+  -webkit-text-stroke:0!important;
+  -webkit-text-fill-color:#fff!important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  transform:none!important;
+  filter:none!important;
 }
 </style>
