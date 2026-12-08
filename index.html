@@ -2103,7 +2103,7 @@ V.menu=()=>`<div class="scr menu premium-home">
 <div class="mascot-wrap"><img class="mascot-art" id="bukvograd-mascot" src="assets/mascot.webp" alt="${S.lang==='uk'?'Кіт-мандрівник':S.lang==='en'?'Travelling cat':'Кот-путешественник'}" draggable="false"></div>
 <div class="scene-letter letter-a">${S.lang==='en'?'A':'А'}</div><div class="scene-letter letter-b">${S.lang==='en'?'B':'В'}</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
-<div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="extras" aria-label="Rewards">👥 ${t('friendsBtn')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.webp"> ${t('shop')}</button></div><button class="btn b home-shortcut" data-a="homeShortcut">⌂ ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
+<div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="referrals">👥 ${t('friendsBtn')}</button><button class="btn b" data-a="extras">🏅 ${S.lang==='en'?'Rewards':S.lang==='uk'?'Нагороди':'Награды'}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.webp"> ${t('shop')}</button></div><button class="btn b home-shortcut" data-a="homeShortcut">⌂ ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
 
 V.levels=()=>{
   const n=LV().length,pages=Math.ceil(n/20);
