@@ -2150,17 +2150,17 @@ function start(i,daily){
   if(!S.tutorialSeenByLang[S.lang]){M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/puzzle.webp"> ${t('tutorialTitle')}</b></div><div style="font-size:18px;line-height:1.5;text-align:center;padding:8px 4px">${t('tutorialText')}</div><button class="btn g" data-a="tutorialDone">${t('tutorialOk')}</button></div>`);}
 }
 V.game=()=>{
-  const n=G.letters.length,R=92,C=130;
+  const n=G.letters.length,R=98.8,C=130;
   const gs=G.e?'':(G.used===0?3:G.used<=1?2:1),gst=gs?`<span class="game-stars">${Array.from({length:3},(_,i)=>'<img class="game-icon" src="assets/icons/star.webp" style="width:15px;opacity:'+(i<gs?'1':'.25')+'">').join('')}</span>`:'';
-  const lt=G.letters.map((ch,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;const x=(C+R*Math.cos(a))/260*100,y=(C+R*Math.sin(a))/260*100;return`<div class="lt" style="left:calc(${x}% - 25px);top:calc(${y}% - 25px)">${ch}</div>`}).join('');
+  const lt=G.letters.map((ch,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return`<div class="lt" style="left:50%;top:50%;--letter-angle:${a}rad;transform:translate(-50%,-50%) rotate(${a}rad) translateX(98.8px) rotate(${-a}rad)">${ch}</div>`}).join('');
   return `<div class="scr"><div class="hud"><button class="ib" data-a="pause"><img class="game-icon" src="assets/icons/pause.webp"></button>
   <div class="coin"><img class="game-icon" src="assets/icons/coin.webp"> <b id="cn">${S.coins}</b><button class="plus" data-a="shop">+</button></div>
   <div class="lvb">${t('lvl')} ${G.i+1}${G.daily?' <img class="game-icon" src="assets/icons/calendar.webp">':G.e?' 🧠':''}${gst}${G.e?' <span id="expert-clock" class="expert-clock">03:00</span>':''}</div></div>
   <div class="game-progress"><span>${t('progress')}</span><div class="track"><div class="fill" id="progress-fill"></div></div><span class="count" id="progress-count">0/${G.words.length}</span></div>
   <div id="gridw"><div id="grid"></div></div><div id="prev"></div>
-  <div class="wheelw"><button class="ib sq l" data-a="shuf"><img class="game-icon" src="assets/icons/refresh.webp"><i>${S.inv.s}</i></button>
+  <div class="wheelw"><div class="wheel-tools wheel-tools-left"><button class="ib sq l" data-a="shuf"><img class="game-icon" src="assets/icons/refresh.webp"><i>${S.inv.s}</i></button></div>
   <div id="wheel">${lt}<svg id="trail" viewBox="0 0 260 260"></svg></div>
-  <button class="ib sq r" data-a="hint"><img class="game-icon" src="assets/icons/bulb.webp"><i>${S.inv.l}</i></button><button class="ib sq r2" data-a="hintw"><img class="game-icon" src="assets/icons/wand.webp"><i>${S.inv.w}</i></button></div></div>`;
+  <div class="wheel-tools wheel-tools-right"><button class="ib sq r" data-a="hint"><img class="game-icon" src="assets/icons/bulb.webp"><i>${S.inv.l}</i></button><button class="ib sq r2" data-a="hintw"><img class="game-icon" src="assets/icons/wand.webp"><i>${S.inv.w}</i></button></div></div></div>`;
 };
 function updateProgress(){
   if(!G)return;
@@ -3097,6 +3097,101 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
 
 </body>
 </html>
+
+<style id="bukvograd-game-wheel-hints-layout-fix">
+/* Игровой низ: колесо по центру, подсказки в отдельных боковых колонках */
+#app .scr:not(.menu) .wheelw{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:64px minmax(0,min(78vw,360px)) 64px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  justify-items:center!important;
+  column-gap:10px!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:12px 0 18px!important;
+  margin:0!important;
+  overflow:visible!important;
+}
+#app .scr:not(.menu) #wheel{
+  grid-column:2!important;grid-row:1!important;
+  width:min(78vw,360px)!important;height:auto!important;
+  aspect-ratio:1!important;flex:none!important;
+  margin:0!important;justify-self:center!important;
+  container-type:inline-size!important;
+}
+#app .scr:not(.menu) .wheel-tools{
+  position:static!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  gap:14px!important;min-width:0!important;
+  width:64px!important;height:auto!important;
+  overflow:visible!important;
+}
+#app .scr:not(.menu) .wheel-tools-left{grid-column:1!important;grid-row:1!important}
+#app .scr:not(.menu) .wheel-tools-right{grid-column:3!important;grid-row:1!important}
+#app .scr:not(.menu) button.ib.sq{
+  position:relative!important;inset:auto!important;
+  display:grid!important;place-items:center!important;
+  width:64px!important;height:64px!important;
+  min-width:64px!important;min-height:64px!important;
+  max-width:64px!important;max-height:64px!important;
+  flex:0 0 64px!important;flex-shrink:0!important;
+  aspect-ratio:1!important;border-radius:20px!important;
+  padding:0!important;margin:0!important;
+  overflow:visible!important;line-height:1!important;
+}
+#app .scr:not(.menu) button.ib.sq::after{
+  inset:3px 3px auto!important;height:38%!important;
+  border-radius:15px 15px 11px 11px!important;
+}
+#app .scr:not(.menu) button.ib.sq .game-icon{
+  display:block!important;width:34px!important;height:34px!important;
+  min-width:34px!important;max-width:34px!important;
+  object-fit:contain!important;margin:0!important;
+}
+#app .scr:not(.menu) button.ib.sq>i{
+  position:absolute!important;right:-6px!important;bottom:-6px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:24px!important;width:auto!important;height:24px!important;
+  padding:0 5px!important;border:2px solid #fff!important;
+  border-radius:12px!important;box-sizing:border-box!important;
+  background:#ffad19!important;color:#603600!important;
+  font-size:12px!important;font-style:normal!important;font-weight:900!important;
+  line-height:1!important;text-align:center!important;
+  white-space:nowrap!important;z-index:2!important;
+}
+#app .scr:not(.menu) .lt{
+  left:50%!important;top:50%!important;
+  transform:translate(-50%,-50%) rotate(var(--letter-angle)) translateX(38cqi) rotate(calc(var(--letter-angle) * -1))!important;
+}
+@media(max-width:480px){
+  #app .scr:not(.menu) .wheelw{
+    grid-template-columns:56px minmax(0,min(58vw,360px)) 56px!important;
+    column-gap:6px!important;
+  }
+  #app .scr:not(.menu) #wheel{width:min(58vw,360px)!important}
+  #app .scr:not(.menu) .wheel-tools{width:56px!important}
+  #app .scr:not(.menu) button.ib.sq{
+    width:56px!important;height:56px!important;
+    min-width:56px!important;min-height:56px!important;
+    max-width:56px!important;max-height:56px!important;
+    flex-basis:56px!important;
+  }
+}
+@media(max-width:370px){
+  #app .scr:not(.menu) .wheelw{
+    grid-template-columns:56px minmax(0,min(54vw,360px)) 56px!important;
+  }
+  #app .scr:not(.menu) #wheel{width:min(54vw,360px)!important}
+}
+@media(max-height:700px){
+  #app .scr:not(.menu) .wheelw{padding-top:8px!important;padding-bottom:12px!important}
+}
+</style>
+
 
 <style>
 #app .shop-featured{border:1px solid #f0cb70;background:linear-gradient(120deg,#fff9e7,#ffedbd);box-shadow:0 3px #e0b65b}
