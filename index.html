@@ -2234,7 +2234,39 @@ ${(!reward||isVipActive())?'':`<button class="btn p double-reward-btn" data-a="d
 <button class="btn g big win-next-btn" data-a="next">${t('next')}</button>
 <button class="btn p win-home-btn" data-a="tolv" aria-label="${t('chats')}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m5 22 19-16 19 16M11 19v22h26V19M20 41V27h8v14"/></svg><span>${t('chats')}</span></button>
 </div></div>`};
-A.win=()=>{const el=document.querySelector('.win-coin-value');if(!el)return;const target=Math.max(0,Number(el.dataset.target)||0),start=performance.now(),duration=850;const tick=now=>{const p=Math.min(1,(now-start)/duration),eased=1-Math.pow(1-p,3);el.textContent='+'+Math.round(target*eased);if(p<1)requestAnimationFrame(tick)};if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent='+'+target;return}requestAnimationFrame(tick)};
+A.win=()=>{
+ const el=document.querySelector('.win-coin-value');
+ if(!el)return;
+ const target=Math.max(0,Number(el.dataset.target)||0);
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const screen=document.querySelector('.win-screen');
+ if(screen&&!reduced&&!screen.querySelector('.win-confetti')){
+  const layer=document.createElement('div');
+  layer.className='win-confetti';layer.setAttribute('aria-hidden','true');
+  for(let i=0;i<34;i++){
+   const piece=document.createElement('i');
+   const left=(i*37+11)%100;
+   const drift=((i*29)%150)-75;
+   piece.style.left=left+'%';
+   piece.style.setProperty('--confetti-drift',drift+'px');
+   piece.style.setProperty('--confetti-rotate',((i*71)%720)+'deg');
+   piece.style.animationDelay=((i%9)*35)+'ms';
+   piece.className='win-confetti-piece c'+(i%6);
+   layer.appendChild(piece);
+  }
+  screen.appendChild(layer);
+ }
+ if(reduced){el.textContent='+'+target;return}
+ const coin=el.parentElement&&el.parentElement.querySelector('.game-icon');
+ if(coin)coin.classList.add('win-coin-pop');
+ const start=performance.now(),duration=900;
+ const tick=now=>{
+  const p=Math.min(1,(now-start)/duration),eased=1-Math.pow(1-p,3);
+  el.textContent='+'+Math.round(target*eased);
+  if(p<1)requestAnimationFrame(tick);
+ };
+ requestAnimationFrame(tick);
+};
 
 V.shop=()=>{
   const chest=dailyChestStatus||{},chestVip=!!chest.vip,chestClaimed=!!chest.claimed,chestViews=Number(chest.ad_views)||0;
@@ -2706,4 +2738,48 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
 #app .vip-price{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 #app .vip-price strong{font-size:21px;color:#7041bb}
 #app .vip-active-until{padding:10px;border-radius:12px;background:#e1f8df;color:#28783b;font-weight:900;text-align:center}
+</style>
+
+<style>
+
+
+/* Reward celebration: lightweight DOM confetti, no external assets */
+#app .win-screen{isolation:isolate}
+#app .win-confetti{position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none}
+#app .win-confetti-piece{position:absolute;top:-18px;width:8px;height:13px;border-radius:2px;opacity:0;animation:winConfettiFall 1.65s cubic-bezier(.2,.65,.35,1) forwards}
+#app .win-confetti-piece.c0{background:#ffe05c}
+#app .win-confetti-piece.c1{background:#ff6e91}
+#app .win-confetti-piece.c2{background:#62e6a0}
+#app .win-confetti-piece.c3{background:#67c8ff}
+#app .win-confetti-piece.c4{background:#b58aff}
+#app .win-confetti-piece.c5{background:#fff}
+@keyframes winConfettiFall{
+ 0%{opacity:0;transform:translate3d(0,-8px,0) rotate(0) scale(.5)}
+ 12%{opacity:1}
+ 100%{opacity:0;transform:translate3d(var(--confetti-drift),82vh,0) rotate(var(--confetti-rotate)) scale(1)}
+}
+#app .win-coin-pop{animation:winCoinPop .72s cubic-bezier(.2,.9,.25,1.35) both}
+@keyframes winCoinPop{0%{transform:scale(.45) rotate(-24deg)}65%{transform:scale(1.28) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+
+/* Physical press feedback: sink the control and compress its shadow */
+#app button.btn:not(:disabled),#app button.ib:not(:disabled),#app button.tile:not(:disabled),
+#app button.tab:not(:disabled),#app button.home-shortcut:not(:disabled),
+#app button.settings-short:not(:disabled){
+ transition:transform .11s cubic-bezier(.2,.8,.25,1),filter .11s,box-shadow .11s!important;
+ transform:translateY(0);
+}
+#app button.btn:not(:disabled):active,#app button.ib:not(:disabled):active,
+#app button.tile:not(:disabled):active,#app button.tab:not(:disabled):active,
+#app button.home-shortcut:not(:disabled):active,#app button.settings-short:not(:disabled):active{
+ transform:translateY(4px) scale(.985)!important;
+ filter:brightness(.96) saturate(1.05)!important;
+ box-shadow:inset 0 3px 6px rgba(0,0,0,.2),0 1px 0 rgba(0,0,0,.12)!important;
+}
+@media(prefers-reduced-motion:reduce){
+ #app .win-confetti{display:none!important}
+ #app .win-coin-pop{animation:none!important}
+ #app button.btn,#app button.ib,#app button.tile,#app button.tab,
+ #app button.home-shortcut,#app button.settings-short{transition:none!important}
+}
+
 </style>
