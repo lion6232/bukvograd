@@ -2271,11 +2271,14 @@ A.win=()=>{
  requestAnimationFrame(tick);
 };
 
-V.shop=()=>{
+function renderDailyChestShopPanel(){
   const chest=dailyChestStatus||{},chestVip=!!chest.vip,chestClaimed=!!chest.claimed,chestViews=Number(chest.ad_views)||0;
   const chestDescription=chestClaimed?t('chestClaimed'):chestVip?t('chestVip'):t('chestAds');
   const chestAction=chestClaimed?'<button class="btn b" disabled>'+t('chestClaimed')+'</button>':chestVip?'<button class="btn g" data-a="claimChest">'+t('chestOpen')+'</button>':chestViews<5?'<button class="btn b" data-a="chestAd">'+t('chestWatch')+'</button>':'<button class="btn g" data-a="claimChest">'+t('chestOpen')+'</button>';
-  const chestPanel='<div class="panel shop-chest-panel"><div class="shop-heading">🎁 '+t('chestTitle')+'</div><div class="shop-info">'+(chest.day?chestDescription:t('chestLoading'))+'</div><div class="chest-reward-preview">🪙 50–100&nbsp;&nbsp; 💡 +1</div>'+(chestVip?'<div class="chest-vip">⭐ VIP · бесплатно</div>':'<div class="chest-counter">'+t('chestProgress')+': <b>'+(chest.day?chestViews:0)+'/5</b></div>')+chestAction+'</div>';
+  return '<div class="panel shop-chest-panel"><div class="shop-heading">🎁 '+t('chestTitle')+'</div><div class="shop-info">'+(chest.day?chestDescription:t('chestLoading'))+'</div><div class="chest-reward-preview">🪙 50–100&nbsp;&nbsp; 💡 +1</div>'+(chestVip?'<div class="chest-vip">⭐ VIP · бесплатно</div>':'<div class="chest-counter">'+t('chestProgress')+': <b>'+(chest.day?chestViews:0)+'/5</b></div>')+chestAction+'</div>';
+}
+V.shop=()=>{
+  const chestPanel=renderDailyChestShopPanel();
   const it=[['l','<img class="game-icon" src="assets/icons/bulb.webp">',t('bl'),100],['w','<img class="game-icon" src="assets/icons/wand.webp">',t('bw'),200],['s','<img class="game-icon" src="assets/icons/refresh.webp">',t('bp'),150]];
   const adKeys=['coins','letter','shuffle','word'],adLabels=[t('adCoins'),t('adLetter'),t('adShuffle'),t('adWord')],usage=getAdsgramAdUsage();
   const active=isVipActive(),until=vipUntil?new Date(vipUntil).toLocaleDateString(S.lang==='en'?'en-GB':S.lang==='uk'?'uk-UA':'ru-RU'):'';
@@ -2681,7 +2684,7 @@ document.addEventListener('click',e=>{
     case 'rating':closeM();go('rating');break;
     case 'ratingRefresh':loadPlayerRanking();break;
     case 'shuf':if(G.over)break;if(S.inv.s<=0){back='game';go('shop');break}S.inv.s--;save();G.letters=shuf(G.letters);beep(500,.1);render();break;
-    case 'shop':{back=cur;dailyChestStatus=null;go('shop');dailyChestRequest('status').then(data=>{dailyChestStatus=data;if(cur==='shop')render()}).catch(e=>console.warn('Daily chest status failed',e));break}
+    case 'shop':{back=cur;dailyChestStatus=null;go('shop');dailyChestRequest('status').then(data=>{dailyChestStatus=data;if(cur==='shop'){const panel=document.querySelector('.shop-chest-panel');if(panel)panel.outerHTML=renderDailyChestShopPanel()}}).catch(e=>console.warn('Daily chest status failed',e));break}
     case 'shopback':go(back==='game'&&G&&!G.over?'game':back==='menu'?'menu':'levels');break;
     case 'buy':{const p=+d.p;if(S.coins<p){toast(t('poor'));beep(180,.2,'square',.04);break}
       S.coins-=p;S.inv[d.k]+=(d.k==='s'?3:1);save();beep(900,.2);toast(t('bought'));render();break}
@@ -2715,7 +2718,14 @@ document.documentElement.lang=S.lang;
 render();
 checkHomeScreenShortcut();
 // Paint the menu before loading optional local images.
-const startOptionalAssets=()=>{loadBukvogradBackgrounds()};
+const startOptionalAssets=()=>{
+ loadBukvogradBackgrounds();
+ // Warm the small shop icon assets while the player is on the menu/level screen.
+ ['assets/icons/coin.webp','assets/icons/bulb.webp','assets/icons/wand.webp','assets/icons/refresh.webp','assets/icons/back.webp'].forEach(src=>{
+  const img=new Image();img.decoding='async';img.src=src;
+  if(img.decode)img.decode().catch(()=>{});
+ });
+};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(startOptionalAssets,0),{once:true});
 else setTimeout(startOptionalAssets,0);
 refreshVipStatus(false);
