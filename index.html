@@ -2152,7 +2152,7 @@ function start(i,daily){
 V.game=()=>{
   const n=G.letters.length,R=92,C=130;
   const gs=G.e?'':(G.used===0?3:G.used<=1?2:1),gst=gs?`<span class="game-stars">${Array.from({length:3},(_,i)=>'<img class="game-icon" src="assets/icons/star.webp" style="width:15px;opacity:'+(i<gs?'1':'.25')+'">').join('')}</span>`:'';
-  const lt=G.letters.map((ch,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return`<div class="lt" style="left:${C+R*Math.cos(a)-25}px;top:${C+R*Math.sin(a)-25}px">${ch}</div>`}).join('');
+  const lt=G.letters.map((ch,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;const x=(C+R*Math.cos(a))/260*100,y=(C+R*Math.sin(a))/260*100;return`<div class="lt" style="left:calc(${x}% - 25px);top:calc(${y}% - 25px)">${ch}</div>`}).join('');
   return `<div class="scr"><div class="hud"><button class="ib" data-a="pause"><img class="game-icon" src="assets/icons/pause.webp"></button>
   <div class="coin"><img class="game-icon" src="assets/icons/coin.webp"> <b id="cn">${S.coins}</b><button class="plus" data-a="shop">+</button></div>
   <div class="lvb">${t('lvl')} ${G.i+1}${G.daily?' <img class="game-icon" src="assets/icons/calendar.webp">':G.e?' 🧠':''}${gst}${G.e?' <span id="expert-clock" class="expert-clock">03:00</span>':''}</div></div>
@@ -2945,6 +2945,39 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
 #app button.btn-3d.play-cta .game-icon{width:42px;height:42px}
 #app button.btn-3d.home-shortcut{font-size:15px!important;line-height:1.2!important;white-space:normal!important}
 #app button.btn-3d.ib{min-width:44px;min-height:44px}
+
+/* Keep the daily-level card content aligned after the shared 3D button styling. */
+#app button.daily.btn-3d{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;gap:12px!important;text-align:left!important;
+  white-space:normal!important;line-height:1.2!important;text-shadow:none!important;
+  padding:10px 14px!important;min-width:0!important;
+}
+#app button.daily.btn-3d>img.game-icon{
+  display:block!important;flex:0 0 34px!important;width:34px!important;height:34px!important;
+  max-width:34px!important;object-fit:contain!important;
+}
+#app button.daily.btn-3d>span{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;gap:3px!important;
+  min-width:0!important;position:relative!important;z-index:1!important;
+}
+#app button.daily.btn-3d>span>b,
+#app button.daily.btn-3d>span>small{
+  display:block!important;width:100%!important;min-width:0!important;
+  text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  line-height:1.2!important;
+}
+#app button.daily.btn-3d>span>b{font-size:16px!important;font-weight:900!important;color:#173e76!important}
+#app button.daily.btn-3d>span>small{font-size:12px!important;font-weight:700!important;color:#315f8d!important}
+#app button.daily.btn-3d>em{
+  display:grid!important;flex:0 0 38px!important;place-items:center!important;
+  width:38px!important;height:38px!important;margin-left:auto!important;
+}
+#app button.daily.btn-3d>em .game-icon{
+  display:block!important;width:26px!important;height:26px!important;
+  max-width:26px!important;object-fit:contain!important;
+}
 </style>
 
 <script id="bukvograd-apply-btn-3d">
