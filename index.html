@@ -3366,6 +3366,15 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
 #app .vip-offers{display:flex;flex-direction:column;gap:8px}
 #app .vip-price{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 #app .vip-price strong{font-size:21px;color:#7041bb}
+
+/* Keep all VIP purchase buttons the same width, including the featured 30-day offer */
+#app .shop-screen .vip-offers .shop-item.shop-featured{grid-template-columns:minmax(0,1fr) 112px}
+#app .shop-screen .vip-offers .shop-item .vip-buy-btn{box-sizing:border-box;width:112px;min-width:112px;max-width:112px;flex:0 0 112px;justify-self:end}
+@media(max-width:380px){
+ #app .shop-screen .vip-offers .shop-item.shop-featured{grid-template-columns:minmax(0,1fr) 108px}
+ #app .shop-screen .vip-offers .shop-item .vip-buy-btn{width:108px;min-width:108px;max-width:108px;flex-basis:108px}
+}
+
 #app .vip-active-until{padding:10px;border-radius:12px;background:#e1f8df;color:#28783b;font-weight:900;text-align:center}
 </style>
 
