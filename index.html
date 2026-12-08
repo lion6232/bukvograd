@@ -2296,13 +2296,14 @@ V.shop=()=>{
   const buyLabel=S.lang==='uk'?'Купити':S.lang==='en'?'Buy':'Купить';
   return`<div class="scr shop-screen"><div class="bar">${backBtn('shopback')}<b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.webp"> <b>${S.coins}</b><button class="plus" data-a="coinPacks">+</button></div></div>
   ${chestPanel}
+  ${adsPanel}
+
+  <div class="panel shop-coins-panel">${it.map(x=>'<div class="shop-item"><div class="coin-reward-label"><span>'+x[2]+'</span><div class="ic">'+x[1]+'</div></div><button class="btn g" data-a="buy" data-k="'+x[0]+'" data-p="'+x[3]+'"><img class="game-icon" src="assets/icons/coin.webp"> '+x[3]+'<br>'+t('buy')+'</button></div>').join('')}</div>
   <div class="panel stars-coins-panel" id="coin-packs"><div class="shop-heading">${coinPackTitle}</div><div class="shop-info">${coinPackInfo}</div>
   <div class="shop-item"><span>100 <img class="game-icon" src="assets/icons/coin.webp" alt=""></span><button class="btn g" data-a="buyCoins" data-product="coins_100">${buyLabel} · 10 ⭐</button></div>
   <div class="shop-item"><span>1 000 <img class="game-icon" src="assets/icons/coin.webp" alt=""></span><button class="btn g" data-a="buyCoins" data-product="coins_1000">${buyLabel} · 90 ⭐</button></div>
   <div class="shop-item shop-featured"><div><b>3 000 <img class="game-icon" src="assets/icons/coin.webp" alt=""></b><small>${S.lang==='uk'?'Найкраща ціна за монету':S.lang==='en'?'Best value per coin':'Лучшая цена за монету'}</small></div><button class="btn g" data-a="buyCoins" data-product="coins_3000">${buyLabel} · 199 ⭐</button></div></div>
   <div class="panel stars-coins-panel"><div class="shop-heading">${S.lang==='uk'?'Набір підказок':S.lang==='en'?'Hint pack':'Набор подсказок'}</div><div class="shop-info">${S.lang==='uk'?'10 підказок «Показати літеру»':S.lang==='en'?'10 “Reveal a letter” hints':'10 подсказок «Показать букву»'}</div><div class="shop-item shop-featured"><div><b>💡 ×10</b><small>${S.lang==='uk'?'Вистачить на складні рівні':S.lang==='en'?'For difficult levels':'Для сложных уровней'}</small></div><button class="btn p" data-a="buyCoins" data-product="hints_10">${buyLabel} · 49 ⭐</button></div></div>
-  <div class="panel shop-coins-panel">${it.map(x=>'<div class="shop-item"><div class="coin-reward-label"><span>'+x[2]+'</span><div class="ic">'+x[1]+'</div></div><button class="btn g" data-a="buy" data-k="'+x[0]+'" data-p="'+x[3]+'"><img class="game-icon" src="assets/icons/coin.webp"> '+x[3]+'<br>'+t('buy')+'</button></div>').join('')}</div>
-  ${adsPanel}
   <div class="panel vip-panel"><div class="shop-heading">⭐ ${t('vipTitle')}</div><div class="shop-info">${S.lang==='uk'?'Без реклами та безкоштовна щоденна скриня':S.lang==='en'?'Ad-free play and a free daily chest':'Без рекламы и бесплатный ежедневный сундук'}</div>
   ${active?'<div class="vip-active-until">'+t('vipActive')+' '+until+'</div>':'<div class="vip-offers">'+
     '<div class="shop-item"><div class="vip-price"><b>7 '+(S.lang==='en'?'days':S.lang==='uk'?'днів':'дней')+'</b><strong>39 ⭐</strong></div><button class="btn p vip-buy-btn" data-a="buyVip" data-product="vip_7d" '+(!vipStatusReady?'disabled':'')+'>'+buyLabel+'</button></div>'+
