@@ -3677,8 +3677,8 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
  display:block!important;min-width:0!important;white-space:nowrap!important;color:#fff!important;font-size:22px!important;
  font-weight:800!important;line-height:1!important;text-align:center!important;text-shadow:0 2px 0 rgba(0,0,0,.35)!important;-webkit-text-stroke:0!important
 }
-#app .scr:not(.menu):not(.levels-screen)>.hud{display:flex!important;align-items:stretch!important}
-#app .scr:not(.menu):not(.levels-screen)>.hud>.coin{height:64px!important;min-height:64px!important;align-self:stretch!important}
+#app .scr:has(>.hud>button[data-a="pause"])>.hud{display:flex!important;align-items:stretch!important}
+#app .scr:has(>.hud>button[data-a="pause"])>.hud>.coin{height:64px!important;min-height:64px!important;align-self:stretch!important}
 #app .levels-screen .level-page-btn:disabled{opacity:.6!important;filter:none!important}
 #app .levels-screen .level-page-btn .pager-arrow{color:#fff!important;opacity:1!important;-webkit-text-fill-color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.3)!important}
 #app .levels-screen button.daily{
