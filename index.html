@@ -2412,7 +2412,7 @@ function exA(){const n=Object.keys(S.stars||{}).length+Object.keys(S.starsE||{})
 function exT(){const q=exQ();return [{id:"win",title:ex("t1"),v:q.wins,g:1,r:25,icon:"🎯"},{id:"words",title:ex("t2"),v:q.words,g:8,r:35,icon:"🔤"},{id:"perfect",title:ex("t3"),v:q.perfect,g:1,r:40,icon:"🌟"}]}
 function exCard(x,claimed,action){const progress=Math.min(x.v,x.g),pct=Math.min(100,x.v/x.g*100);return '<article class="ex-card'+(claimed?' is-claimed':action?' is-ready':'')+'"><div class="ex-card-main"><div class="ex-card-icon">'+x.icon+'</div><div class="ex-card-copy"><b class="ex-card-title">'+x.title+'</b>'+(x.desc?'<div class="ex-card-desc">'+x.desc+'</div>':'')+'</div><div class="ex-card-count">'+progress+'/'+x.g+'</div></div><div class="ex-progress" role="progressbar" aria-valuemin="0" aria-valuemax="'+x.g+'" aria-valuenow="'+progress+'"><span style="width:'+pct+'%"></span></div><div class="ex-card-foot"><div class="ex-reward"><span class="ex-coin">🪙</span><span>'+ex("reward")+'</span><strong>'+x.r+'</strong></div>'+(claimed?'<span class="ex-claimed">✓ '+ex("claimed")+'</span>':action?'<button class="btn g ex-claim" data-a="'+action+'" data-id="'+x.id+'">'+ex("claim")+'</button>':'')+'</div></article>'}
 V.extras=()=>'<div class="scr ex-screen ex-hub"><div class="bar ex-header">'+backBtn("menu")+'<b>'+ex("hub")+'</b><span></span></div><div class="ex-menu-list"><button class="btn b ex-menu-btn" data-a="achievements"><span>🏅</span>'+ex("ach")+'<i>›</i></button><button class="btn g ex-menu-btn" data-a="challenges"><span>🎯</span>'+ex("daily")+'<i>›</i></button><button class="btn p ex-menu-btn" data-a="league"><span>🏆</span>'+ex("league")+'<i>›</i></button></div></div>';
-V.achievements=()=>'<div class="scr ex-screen ex-list-screen"><div class="bar ex-header">'+backBtn("extras")+'<b>'+ex("ach")+'</b><span></span></div><div class="ex-list">'+exA().map(x=>exCard(x,(S.medals||[]).includes(x.id),x.v>=x.g&&!((S.medals||[]).includes(x.id))?"claimMedal":null)).join("")+'</div></div>';
+V.achievements=()=>'<div class="scr ex-screen ex-list-screen ex-achievements-screen"><div class="bar ex-header">'+backBtn("extras")+'<b>'+ex("ach")+'</b><span></span></div><div class="ex-list">'+exA().map(x=>exCard(x,(S.medals||[]).includes(x.id),x.v>=x.g&&!((S.medals||[]).includes(x.id))?"claimMedal":null)).join("")+'</div></div>';
 V.challenges=()=>'<div class="scr ex-screen ex-list-screen"><div class="bar ex-header">'+backBtn("extras")+'<b>'+ex("daily")+'</b><span></span></div><div class="ex-list">'+exT().map(x=>exCard(x,exQ().claimed.includes(x.id),x.v>=x.g&&!exQ().claimed.includes(x.id)?"claimChallenge":null)).join("")+'</div></div>';
 let exReq=0;
 async function loadWeeklyLeague(){const id=++exReq,box=document.getElementById("weekly-list");if(!box)return;box.innerHTML='<div class="ex-loading">'+ex("loading")+'</div>';const h=telegramProgressHeaders();if(!h){box.textContent=ex("error");return}try{const r=await fetch(PLAYER_RANKING_API,{headers:h,cache:"no-store"});if(!r.ok)throw Error();const d=await r.json();if(id!==exReq||cur!=="league")return;const rows=Array.isArray(d.weekly_players)?d.weekly_players:[];box.innerHTML=rows.length?'<div class="ex-league-rows">'+rows.map(p=>'<div class="row rating-player'+(p.is_me?" me":"")+'"><b>'+p.rank+'</b><i class="rating-avatar">🏅</i><span class="rating-name">'+(p.is_me?"You":"ID: "+escapeRatingText(p.masked_id||""))+'</span><strong class="rating-score">'+Number(p.points||0).toLocaleString()+' <small>'+ex("points")+'</small></strong></div>').join("")+'</div>':'<div class="ex-empty"><div class="ex-trophy">🏆</div><h2>'+ex("emptyTitle")+'</h2><p>'+ex("emptyText")+'</p><button class="btn g" data-a="play">'+ex("play")+'</button></div>'}catch(e){if(id===exReq)box.textContent=ex("error")}}
@@ -2874,4 +2874,17 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
 <style id="bukvograd-daily-third-icon-fix">
 #app .ex-list-screen .ex-list>.ex-card:nth-child(3) .ex-card-icon{background:linear-gradient(145deg,#5144a8 0%,#30266f 100%);box-shadow:0 4px 0 #21194f,0 6px 12px rgba(38,29,99,.3),inset 0 2px 0 rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.65)}
 #app .ex-list-screen .ex-list>.ex-card:nth-child(3) .ex-card-icon{filter:drop-shadow(0 1px 2px rgba(20,15,60,.25))}
+</style>
+
+
+<style id="bukvograd-achievement-emoji-unified">
+/* Единый контрастный фон значков только на экране достижений */
+#app .ex-achievements-screen .ex-card-icon{
+  background:linear-gradient(145deg,#344f91 0%,#1c2e62 100%) !important;
+  border:1px solid rgba(211,229,255,.9);
+  box-shadow:0 4px 0 #14234d,0 7px 13px rgba(10,24,61,.34),inset 0 2px 0 rgba(255,255,255,.28) !important;
+  color:#fff;
+  filter:drop-shadow(0 1px 1px rgba(7,17,44,.35));
+  text-shadow:0 1px 2px rgba(0,0,0,.22);
+}
 </style>
