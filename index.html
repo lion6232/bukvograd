@@ -3716,3 +3716,116 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
  #app .levels-bottom{padding-bottom:calc(env(safe-area-inset-bottom) + 12px)!important}
 }
 </style>
+
+<style id="bukvograd-levels-green-readability-fix">
+/* Экран «Выбор уровня»: зелёная кнопка плюса без декоративных накладок */
+#app .levels-screen>.hud>.coin{
+  box-sizing:border-box!important;
+  padding-right:8px!important;
+}
+#app .levels-screen>.hud>.coin>.plus{
+  position:relative!important;display:block!important;box-sizing:border-box!important;
+  flex:0 0 44px!important;width:44px!important;height:44px!important;
+  min-width:44px!important;min-height:44px!important;margin:0!important;padding:0!important;
+  border:3px solid #fff!important;border-radius:14px!important;
+  background:linear-gradient(180deg,#8df06f 0%,#3fc23a 55%,#1f9a2a 100%)!important;
+  background-image:none!important;
+  box-shadow:0 5px 0 #14701c,inset 0 2px 0 rgba(255,255,255,.55)!important;
+  color:transparent!important;font-size:0!important;line-height:0!important;
+  overflow:visible!important;
+}
+#app .levels-screen>.hud>.coin>.plus::before,
+#app .levels-screen>.hud>.coin>.plus::after{
+  content:""!important;display:block!important;position:absolute!important;
+  top:50%!important;left:50%!important;z-index:2!important;
+  width:18px!important;height:6px!important;border:0!important;border-radius:3px!important;
+  background:#fff!important;box-shadow:0 2px 0 rgba(0,0,0,.35)!important;
+  transform:translate(-50%,-50%)!important;opacity:1!important;
+}
+#app .levels-screen>.hud>.coin>.plus::after{
+  width:6px!important;height:18px!important;
+}
+
+/* Ежедневный уровень: контрастный зелёный фон и свободная ширина заголовка */
+#app .levels-screen button.daily{
+  display:grid!important;grid-template-columns:52px minmax(0,1fr) 60px!important;
+  align-items:center!important;column-gap:10px!important;
+  box-sizing:border-box!important;width:100%!important;height:auto!important;
+  min-height:96px!important;max-height:none!important;
+  padding:12px 14px!important;overflow:visible!important;
+  border:3px solid #fff!important;border-radius:20px!important;
+  background:linear-gradient(180deg,#247f2d 0%,#238b2e 55%,#176d24 100%)!important;
+  background-image:linear-gradient(180deg,#247f2d 0%,#238b2e 55%,#176d24 100%)!important;
+  box-shadow:0 8px 0 #14701c,0 14px 18px rgba(0,40,20,.35),inset 0 3px 0 rgba(255,255,255,.5)!important;
+  text-shadow:0 2px 0 rgba(0,60,20,.7)!important;
+  -webkit-text-stroke:0!important;white-space:normal!important;
+}
+#app .levels-screen button.daily::before,
+#app .levels-screen button.daily::after{
+  content:none!important;display:none!important;opacity:0!important;
+}
+#app .levels-screen button.daily>.daily-calendar{
+  display:block!important;flex:0 0 52px!important;
+  width:52px!important;height:52px!important;max-width:52px!important;
+  object-fit:contain!important;
+}
+#app .levels-screen button.daily>.daily-copy{
+  display:flex!important;flex:initial!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;gap:5px!important;
+  min-width:0!important;overflow:visible!important;position:relative!important;z-index:1!important;
+}
+#app .levels-screen button.daily>.daily-copy>b{
+  display:block!important;width:100%!important;min-width:0!important;
+  color:#fff!important;font-size:clamp(17px,4.8vw,21px)!important;
+  font-weight:900!important;line-height:1.15!important;
+  text-align:left!important;text-shadow:0 2px 0 rgba(0,60,20,.7)!important;
+  white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+  -webkit-text-stroke:0!important;
+}
+#app .levels-screen button.daily>.daily-copy>small{
+  display:flex!important;align-items:center!important;gap:7px!important;
+  width:auto!important;color:#fff3b0!important;font-size:20px!important;
+  font-weight:800!important;line-height:1.1!important;white-space:nowrap!important;
+  text-shadow:0 2px 0 rgba(0,60,20,.7)!important;-webkit-text-stroke:0!important;
+}
+#app .levels-screen button.daily .daily-clock{
+  width:22px!important;height:22px!important;flex:0 0 22px!important;max-width:22px!important;
+}
+#app .levels-screen button.daily>em{
+  display:grid!important;place-items:center!important;justify-self:end!important;
+  align-self:center!important;flex:0 0 60px!important;
+  width:60px!important;height:60px!important;min-width:60px!important;
+  margin:0!important;position:relative!important;z-index:1!important;
+}
+#app .levels-screen button.daily>em .game-icon{
+  display:block!important;width:36px!important;height:36px!important;
+  max-width:36px!important;object-fit:contain!important;
+}
+
+/* На узком экране заголовок переносится, таймер располагается под ним */
+@media(max-width:380px){
+  #app .levels-screen button.daily{
+    grid-template-columns:48px minmax(0,1fr) 52px!important;
+    column-gap:8px!important;padding:10px 10px!important;
+    min-height:112px!important;
+  }
+  #app .levels-screen button.daily>.daily-calendar{
+    flex-basis:48px!important;width:48px!important;height:48px!important;
+  }
+  #app .levels-screen button.daily>.daily-copy{
+    align-self:center!important;gap:6px!important;
+  }
+  #app .levels-screen button.daily>.daily-copy>b{
+    white-space:normal!important;overflow-wrap:anywhere!important;
+  }
+  #app .levels-screen button.daily>.daily-copy>small{font-size:17px!important;gap:5px!important}
+  #app .levels-screen button.daily .daily-clock{width:20px!important;height:20px!important;flex-basis:20px!important}
+  #app .levels-screen button.daily>em{
+    flex-basis:52px!important;width:52px!important;height:52px!important;min-width:52px!important;
+  }
+  #app .levels-screen button.daily>em .game-icon{width:32px!important;height:32px!important;max-width:32px!important}
+}
+@media(max-height:700px){
+  #app .levels-screen button.daily{height:auto!important;min-height:96px!important;max-height:none!important}
+}
+</style>
