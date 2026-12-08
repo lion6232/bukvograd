@@ -2104,7 +2104,7 @@ V.menu=()=>`<div class="scr menu premium-home">
 <div class="mascot-wrap"><img class="mascot-art" id="bukvograd-mascot" src="assets/mascot.webp" alt="${S.lang==='uk'?'Кіт-мандрівник':S.lang==='en'?'Travelling cat':'Кот-путешественник'}" draggable="false"></div>
 <div class="scene-letter letter-a">${S.lang==='en'?'A':'А'}</div><div class="scene-letter letter-b">${S.lang==='en'?'B':'В'}</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
-<div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="referrals">👥 ${t('friendsBtn')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.webp"> ${t('shop')}</button></div><button class="btn b" data-a="extras">🏅 ${S.lang==='en'?'Rewards':S.lang==='uk'?'Нагороди':'Награды'}</button><button class="btn b home-shortcut" data-a="homeShortcut">⌂ ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
+<div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="referrals">👥 ${t('friendsBtn')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.webp"> ${S.lang==='en'?'Shop':'Магазин'}</button></div><button class="btn b" data-a="extras">🏅 ${S.lang==='en'?'Rewards':S.lang==='uk'?'Нагороди':'Награды'}</button><button class="btn b home-shortcut" data-a="homeShortcut">⌂ ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
 
 V.levels=()=>{
   const n=LV().length,pages=Math.ceil(n/20);
@@ -2973,6 +2973,95 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
  if(modal)new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(scan))).observe(modal,{childList:true,subtree:true});
 })();
 </script>
+
+<style id="bukvograd-home-menu-only-fix">
+/* Только главное меню: логотип, кот, буквы и нижний блок кнопок */
+#app .scr.menu.premium-home{
+  padding-top:calc(13px + env(safe-area-inset-top))!important;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom))!important;
+}
+#app .scr.menu.premium-home .menu-brand{
+  position:relative!important;inset:auto!important;
+  width:100%!important;
+  height:calc(min(65vw,420px) + 12px)!important;
+  min-height:0!important;max-height:none!important;
+  flex:0 0 auto!important;
+  display:flex!important;align-items:flex-start!important;justify-content:center!important;
+  margin:0!important;padding:0!important;z-index:10!important;
+}
+#app .scr.menu.premium-home .brand-copy{
+  position:relative!important;
+  width:min(65vw,420px)!important;max-width:65vw!important;
+  height:auto!important;max-height:none!important;aspect-ratio:1/1!important;
+  flex:0 0 auto!important;margin:0 auto!important;padding:0!important;
+  display:block!important;filter:none!important;
+}
+#app .scr.menu.premium-home .brand-lockup{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;
+  aspect-ratio:1/1!important;object-fit:contain!important;
+}
+#app .scr.menu.premium-home button.rating-short{
+  top:0!important;left:12px!important;right:auto!important;
+}
+#app .scr.menu.premium-home button.settings-short{
+  top:0!important;right:12px!important;left:auto!important;
+}
+#app .scr.menu.premium-home .storybook-scene{
+  position:relative!important;inset:auto!important;
+  flex:1 1 0!important;min-height:0!important;max-height:none!important;
+  width:100%!important;height:auto!important;margin:0!important;padding:0!important;
+  overflow:visible!important;isolation:isolate!important;
+}
+#app .scr.menu.premium-home .mascot-wrap{
+  position:absolute!important;left:0!important;right:auto!important;
+  top:auto!important;bottom:0!important;
+  width:58vw!important;max-width:300px!important;
+  height:auto!important;aspect-ratio:2/3!important;
+  min-height:0!important;max-height:none!important;
+  display:block!important;overflow:visible!important;
+  z-index:2!important;
+  transform:translateY(45%)!important;transform-origin:bottom left!important;
+  animation:none!important;transition:none!important;
+  filter:none!important;will-change:auto!important;
+}
+#app .scr.menu.premium-home .mascot-wrap::before{display:none!important;content:none!important}
+#app .scr.menu.premium-home .mascot-art{
+  display:block!important;position:relative!important;z-index:1!important;
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  object-fit:contain!important;object-position:left bottom!important;
+  clip-path:none!important;overflow:visible!important;
+  filter:drop-shadow(0 10px 14px rgba(0,30,80,.3))!important;
+  animation:none!important;transition:none!important;
+  transform:none!important;will-change:auto!important;
+}
+#app .scr.menu.premium-home .scene-letter{
+  z-index:4!important;
+}
+#app .scr.menu.premium-home .letter-a{
+  left:62%!important;right:auto!important;top:8%!important;bottom:auto!important;
+}
+#app .scr.menu.premium-home .letter-b{
+  left:81%!important;right:auto!important;top:34%!important;bottom:auto!important;
+}
+#app .scr.menu.premium-home .menu-bottom{
+  position:relative!important;z-index:8!important;
+  flex:0 0 auto!important;
+  gap:14px!important;
+  padding-bottom:0!important;
+}
+#app .scr.menu.premium-home .menu-secondary{gap:14px!important}
+#app .scr.menu.premium-home .menu-secondary button[data-a="shop"]{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:6px!important;font-size:17px!important;white-space:nowrap!important;
+  text-align:center!important;
+}
+@media(max-width:380px){
+  #app .scr.menu.premium-home .brand-copy{width:65vw!important;max-width:65vw!important}
+  #app .scr.menu.premium-home .mascot-wrap{width:58vw!important}
+}
+</style>
+
 </body>
 </html>
 
