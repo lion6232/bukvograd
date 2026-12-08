@@ -2103,7 +2103,7 @@ V.menu=()=>`<div class="scr menu premium-home">
 <div class="mascot-wrap"><img class="mascot-art" id="bukvograd-mascot" src="assets/mascot.webp" alt="${S.lang==='uk'?'Кіт-мандрівник':S.lang==='en'?'Travelling cat':'Кот-путешественник'}" draggable="false"></div>
 <div class="scene-letter letter-a">${S.lang==='en'?'A':'А'}</div><div class="scene-letter letter-b">${S.lang==='en'?'B':'В'}</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
-<div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="referrals">👥 ${t('friendsBtn')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.webp"> ${t('shop')}</button></div><button class="btn b home-shortcut" data-a="homeShortcut">⌂ ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
+<div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="extras" aria-label="Rewards">👥 ${t('friendsBtn')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.webp"> ${t('shop')}</button></div><button class="btn b home-shortcut" data-a="homeShortcut">⌂ ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
 
 V.levels=()=>{
   const n=LV().length,pages=Math.ceil(n/20);
@@ -2217,6 +2217,8 @@ function win(){
   else if(G.e){S.starsE[G.i]=Math.max(S.starsE[G.i]||0,stars);if(G.i+1>S.openE&&G.i+1<LV().length)S.openE=G.i+1}
   else{S.stars[G.i]=Math.max(S.stars[G.i]||0,stars);if(G.i+1>S.open&&G.i+1<LV().length)S.open=G.i+1}
   if(!G.daily){levelPage=Math.floor(OP()/20);if(firstCompletion)S.levelsSinceAd=(Number(S.levelsSinceAd)||0)+1}
+  if(firstCompletion&&!G.daily){const wk=exWeek();if(!S.weeklyLeague||S.weeklyLeague.week!==wk)S.weeklyLeague={week:wk,points:0};S.weeklyLeague.points+=10+stars*5;const q=exQ();q.wins++;q.words+=G.words.length;if(G.used===0){q.perfect++;S.perfectLevels=(Number(S.perfectLevels)||0)+1}}
+  else if(G.daily){const q=exQ();q.wins++;q.words+=G.words.length;if(G.used===0)q.perfect++}
   const winAdId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   S.lastWinAd={id:winAdId,claimed:reward<=0,reward};
   void completeVerifiedLevel(G);save();G.res={stars,reward,time:elapsed(),words:G.words.length,winAdId};beep(880,.3);setTimeout(()=>beep(1175,.4),150);go('win');
@@ -2395,6 +2397,27 @@ async function loadPlayerRanking(){
 }
 V.rating=()=>'<div class="scr rating-screen"><div class="bar">'+backBtn('menu')+'<b>'+t('rate')+'</b><span style="width:46px"></span></div><div class="panel" id="rating-list"><div class="rating-state">'+t('ratingLoading')+'</div></div><button class="btn b" data-a="ratingRefresh">'+t('ratingRefresh')+'</button><button class="btn p" data-a="menu">'+t('chats')+'</button></div>';
 A.rating=()=>loadPlayerRanking();
+
+
+// ACHIEVEMENTS / DAILY TASKS / WEEKLY LEAGUE
+const EX={
+ru:{hub:"Награды и соревнования",ach:"Достижения и медали",daily:"Ежедневные испытания",league:"Еженедельная лига",a1:"Первый шаг",a2:"Исследователь",a3:"Мастер слов",a4:"Коллекционер",a5:"Самостоятельный",d1:"Пройди первый уровень",d2:"Пройди 5 уровней",d3:"Пройди 20 уровней",d4:"Получи 30 звёзд",d5:"Пройди 5 уровней без подсказок",t1:"Пройди 1 уровень",t2:"Найди 8 слов",t3:"Пройди уровень без подсказок",claim:"Забрать",claimed:"Получено",info:"Очки начисляются за впервые пройденные уровни. Лига обновляется каждый понедельник UTC.",loading:"Загружаем…",empty:"Пока нет участников",error:"Не удалось загрузить лигу.",points:"очков",reward:"Награда"},
+uk:{hub:"Нагороди та змагання",ach:"Досягнення та медалі",daily:"Щоденні випробування",league:"Щотижнева ліга",a1:"Перший крок",a2:"Дослідник",a3:"Майстер слів",a4:"Колекціонер",a5:"Самостійний",d1:"Пройди перший рівень",d2:"Пройди 5 рівнів",d3:"Пройди 20 рівнів",d4:"Отримай 30 зірок",d5:"Пройди 5 рівнів без підказок",t1:"Пройди 1 рівень",t2:"Знайди 8 слів",t3:"Пройди рівень без підказок",claim:"Забрати",claimed:"Отримано",info:"Очки нараховуються за вперше пройдені рівні. Ліга оновлюється щопонеділка UTC.",loading:"Завантаження…",empty:"Поки немає учасників",error:"Не вдалося завантажити лігу.",points:"очок",reward:"Нагорода"},
+en:{hub:"Rewards & competitions",ach:"Achievements & medals",daily:"Daily challenges",league:"Weekly league",a1:"First step",a2:"Explorer",a3:"Word master",a4:"Collector",a5:"Independent",d1:"Complete your first level",d2:"Complete 5 levels",d3:"Complete 20 levels",d4:"Earn 30 stars",d5:"Complete 5 levels without hints",t1:"Complete 1 level",t2:"Find 8 words",t3:"Complete a level without hints",claim:"Claim",claimed:"Claimed",info:"Points are awarded for first-time level completions. The league resets every Monday UTC.",loading:"Loading…",empty:"No players yet",error:"Could not load the league.",points:"points",reward:"Reward"}};
+const ex=k=>(EX[S.lang]||EX.ru)[k]||k;
+const exWeek=()=>{const d=new Date();d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)};
+const exDay=()=>new Date().toISOString().slice(0,10);
+function exQ(){if(!S.challengeStats||S.challengeStats.day!==exDay())S.challengeStats={day:exDay(),wins:0,words:0,perfect:0,claimed:[]};return S.challengeStats}
+function exA(){const n=Object.keys(S.stars||{}).length+Object.keys(S.starsE||{}).length,st=Object.values(S.stars||{}).concat(Object.values(S.starsE||{})).reduce((a,b)=>a+(Number(b)||0),0),p=Number(S.perfectLevels)||0;return [{id:"a1",title:ex("a1"),desc:ex("d1"),v:n,g:1,r:30,icon:"🥉"},{id:"a2",title:ex("a2"),desc:ex("d2"),v:n,g:5,r:60,icon:"🥈"},{id:"a3",title:ex("a3"),desc:ex("d3"),v:n,g:20,r:150,icon:"🥇"},{id:"a4",title:ex("a4"),desc:ex("d4"),v:st,g:30,r:100,icon:"⭐"},{id:"a5",title:ex("a5"),desc:ex("d5"),v:p,g:5,r:100,icon:"🏅"}]}
+function exT(){const q=exQ();return [{id:"win",title:ex("t1"),v:q.wins,g:1,r:25,icon:"🎯"},{id:"words",title:ex("t2"),v:q.words,g:8,r:35,icon:"🔤"},{id:"perfect",title:ex("t3"),v:q.perfect,g:1,r:40,icon:"🌟"}]}
+function exCard(x,claimed,action){return '<div class="panel" style="margin:10px 0;padding:14px"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:26px">'+x.icon+'</span><div style="flex:1"><b>'+x.title+'</b><div style="font-size:12px;opacity:.7">'+(x.desc||"")+'</div></div><b>'+Math.min(x.v,x.g)+'/'+x.g+'</b></div><div style="height:8px;background:#dce7f2;border-radius:8px;overflow:hidden;margin:10px 0"><div style="height:100%;width:'+Math.min(100,x.v/x.g*100)+'%;background:#55c779"></div></div><div style="display:flex;justify-content:space-between"><small>'+ex("reward")+': 🪙 '+x.r+'</small>'+(claimed?ex("claimed"):action?'<button class="btn g" data-a="'+action+'" data-id="'+x.id+'">'+ex("claim")+'</button>':'')+'</div></div>'}
+V.extras=()=>'<div class="scr"><div class="bar">'+backBtn("menu")+'<b>'+ex("hub")+'</b><span></span></div><button class="btn b" data-a="achievements">🏅 '+ex("ach")+'</button><button class="btn g" data-a="challenges">🎯 '+ex("daily")+'</button><button class="btn p" data-a="league">🏆 '+ex("league")+'</button></div>';
+V.achievements=()=>'<div class="scr"><div class="bar">'+backBtn("extras")+'<b>'+ex("ach")+'</b><span></span></div>'+exA().map(x=>exCard(x,(S.medals||[]).includes(x.id),x.v>=x.g&&!((S.medals||[]).includes(x.id))?"claimMedal":null)).join("")+'</div>';
+V.challenges=()=>'<div class="scr"><div class="bar">'+backBtn("extras")+'<b>'+ex("daily")+'</b><span></span></div>'+exT().map(x=>exCard(x,exQ().claimed.includes(x.id),x.v>=x.g&&!exQ().claimed.includes(x.id)?"claimChallenge":null)).join("")+'</div>';
+let exReq=0;
+async function loadWeeklyLeague(){const id=++exReq,box=document.getElementById("weekly-list");if(!box)return;box.textContent=ex("loading");const h=telegramProgressHeaders();if(!h){box.textContent=ex("error");return}try{const r=await fetch(PLAYER_RANKING_API,{headers:h,cache:"no-store"});if(!r.ok)throw Error();const d=await r.json();if(id!==exReq||cur!=="league")return;const rows=Array.isArray(d.weekly_players)?d.weekly_players:[];box.innerHTML=rows.length?rows.map(p=>'<div class="row rating-player'+(p.is_me?" me":"")+'"><b>'+p.rank+'</b><i class="rating-avatar">🏅</i><span class="rating-name">'+(p.is_me?"You":"ID: "+escapeRatingText(p.masked_id||""))+'</span><strong class="rating-score">'+Number(p.points||0).toLocaleString()+' <small>'+ex("points")+'</small></strong></div>').join(""):ex("empty")}catch(e){if(id===exReq)box.textContent=ex("error")}}
+V.league=()=>'<div class="scr rating-screen"><div class="bar">'+backBtn("extras")+'<b>'+ex("league")+'</b><span></span></div><div class="panel" id="weekly-list">'+ex("loading")+'</div><div class="panel" style="padding:12px">'+ex("info")+'</div></div>';
+A.league=()=>loadWeeklyLeague();
 
 /* ===== МОДАЛКИ ===== */
 const M=h=>{const m=$('#modal');m.innerHTML=h;m.classList.add('on')};
@@ -2607,6 +2630,12 @@ document.addEventListener('click',e=>{
   const a=el.dataset.a,d=el.dataset;
   switch(a){
     case 'dailyChest':openDailyChestScreen();break;
+    case 'extras':go('extras');break;
+    case 'achievements':go('achievements');break;
+    case 'challenges':go('challenges');break;
+    case 'league':go('league');break;
+    case 'claimChallenge':{const q=exQ(),x=exT().find(z=>z.id===d.id);if(x&&x.v>=x.g&&!q.claimed.includes(x.id)){q.claimed.push(x.id);S.coins=(Number(S.coins)||0)+x.r;save();render()}break}
+    case 'claimMedal':{const x=exA().find(z=>z.id===d.id);if(x&&x.v>=x.g){S.medals=S.medals||[];if(!S.medals.includes(x.id)){S.medals.push(x.id);S.coins=(Number(S.coins)||0)+x.r;save();render()}}break}
     case 'chestAd':watchDailyChestAd(el);break;
     case 'claimChest':claimDailyChest(el);break;
     case 'play':go('levels');break;
