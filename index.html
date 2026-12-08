@@ -2266,15 +2266,8 @@ V.chest=()=>{
  return '<div class="scr chest-screen"><div class="bar">'+backBtn('menu')+'<b>'+t('chestTitle')+'</b><div class="coin"><img class="game-icon" src="assets/icons/coin.webp"><b>'+S.coins+'</b></div></div><div class="chest-card"><div class="chest-emoji">🎁</div><div class="chest-heading">'+t('chestTitle')+'</div><div class="chest-description">'+(s.day?description:t('chestLoading'))+'</div><div class="chest-reward-preview">🪙 50–100&nbsp;&nbsp; 💡 +1</div>'+(vip?'<div class="chest-vip">⭐ VIP · бесплатно</div>':'<div class="chest-counter">'+t('chestProgress')+': <b>'+(s.day?views:0)+'/5</b></div>')+action+'</div><button class="btn b" data-a="menu">'+t('back')+'</button></div>';
 };
 async function watchDailyChestAd(button){
- if(dailyChestBusy)return;
- dailyChestBusy=true;if(button){button.disabled=true;button.textContent='…'}
- try{
-  const valued=await showAdsgramReward();
-  if(!valued){toast(t('adNotValued'));return}
-  dailyChestStatus=await dailyChestRequest('ad_view');
-  render();
- }catch(e){console.warn('Daily chest ad failed',e);toast(t('adFailed'))}
- finally{dailyChestBusy=false}
+ const message=S.lang==='uk'?'Нагороди за рекламу тимчасово вимкнені до підключення серверної перевірки.':S.lang==='en'?'Ad rewards are temporarily disabled until server-side verification is enabled.':'Награды за рекламу временно отключены до подключения серверной проверки.';
+ toast(message);
 }
 async function claimDailyChest(button){
  if(dailyChestBusy)return;
@@ -2515,42 +2508,12 @@ const ADSGRAM_AD_DAILY_LIMITS={coins:1,letter:1,shuffle:1,word:2};
 function localAdDay(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function getAdsgramAdUsage(){if(S.adUsageDate!==localAdDay()){S.adUsageDate=localAdDay();S.adUsage={coins:0,letter:0,shuffle:0,word:0};save()}S.adUsage=S.adUsage||{coins:0,letter:0,shuffle:0,word:0};return S.adUsage}
 async function showAdsgramRewardForKind(kind){
- if(isVipActive())return;
- const limits=ADSGRAM_AD_DAILY_LIMITS,usage=getAdsgramAdUsage();if(!limits[kind])return;
- if((usage[kind]||0)>=limits[kind]){if(cur==='shop')render();return}
- const btn=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(btn){btn.disabled=true;btn.textContent='…'}
- try{
-  const valued=await showAdsgramReward();
-  if(!valued){toast(t('adNotValued'));return}
-  if(kind==='coins')S.coins=(Number(S.coins)||0)+60;
-  else if(kind==='letter')S.inv.l=(Number(S.inv.l)||0)+1;
-  else if(kind==='shuffle')S.inv.s=(Number(S.inv.s)||0)+1;
-  else if(kind==='word')S.inv.w=(Number(S.inv.w)||0)+1;
-  usage[kind]=(usage[kind]||0)+1;S.adUsage=usage;
-  if(kind==='coins'){toast(t('adCoinsToast'))}
-  else if(!G||cur!=='game'||G.over){toast(t('adHintAdded'))}
-  else if(kind==='shuffle'){S.inv.s=Math.max(0,(S.inv.s||0)-1);G.letters=shuf(G.letters);G.used++;save();render();toast(t('adShuffled'))}
-  else if(kind==='letter'){const cells=Object.values(G.cells).filter(x=>!x.open);if(cells.length){S.inv.l=Math.max(0,(S.inv.l||0)-1);cells[Math.random()*cells.length|0].open=true;G.used++;save();render();check()}else toast(t('adAllLetters'))}
-  else if(kind==='word'){const words=G.words.filter(x=>!x.found);if(words.length){S.inv.w=Math.max(0,(S.inv.w||0)-1);words[Math.random()*words.length|0].cells.forEach(x=>x.open=true);G.used++;save();render();check()}else toast(t('adAllWords'))}
-  save();await syncProgressNow('POST');
-  if(cur==='shop')render();
- }catch(e){console.warn('AdsGram rewarded ad failed',e);toast(t('adFailed'))}
- finally{const b=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(b)b.disabled=false}
+ const message=S.lang==='uk'?'Нагороди за рекламу тимчасово вимкнені до підключення серверної перевірки.':S.lang==='en'?'Ad rewards are temporarily disabled until server-side verification is enabled.':'Награды за рекламу временно отключены до подключения серверной проверки.';
+ toast(message);
 }
-let winDoubleAdBusy=false;
-async function showWinDoubleReward(button){
- if(isVipActive())return;
- const result=G&&G.res,claim=S.lastWinAd;
- if(!result||!claim||claim.id!==result.winAdId||claim.claimed||winDoubleAdBusy)return;
- winDoubleAdBusy=true;if(button){button.disabled=true;button.textContent='…'}
- try{
-  const valued=await showAdsgramReward();
-  if(!valued){toast(t('adNotValued'));return}
-  S.coins=(Number(S.coins)||0)+(Number(claim.reward)||0);
-  claim.claimed=true;save();await syncProgressNow('POST');
-  if(cur==='win')render();
- }catch(error){console.warn('AdsGram double-reward ad failed',error);toast(t('adFailed'))}
- finally{winDoubleAdBusy=false;const current=document.querySelector('[data-a="doubleReward"]');if(current&&cur==='win')current.disabled=false}
+function showWinDoubleReward(button){
+ const message=S.lang==='uk'?'Подвоєння нагороди тимчасово вимкнене до серверної перевірки реклами.':S.lang==='en'?'Double rewards are temporarily disabled until server-side ad verification is enabled.':'Удвоение награды временно отключено до серверной проверки рекламы.';
+ toast(message);
 }
 /* ===== ADSGRAM INTERLEVEL ADS: EVERY 4 COMPLETED LEVELS ===== */
 let interlevelAdBusy=false;
