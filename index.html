@@ -1692,52 +1692,37 @@ const tg=window.Telegram&&Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();if(typeof tg.disableVerticalSwipes==='function')tg.disableVerticalSwipes();}catch(e){}}
 const $=s=>document.querySelector(s);
 
-/* ===== MONETAG SDK + SERVER-VERIFIED REWARDS ===== */
-const MONETAG_ZONE_ID='12436719';
-const MONETAG_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/monetag-api';
-let monetagSdkPromise=null;
-function monetagYmid(){return 'bg_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,14)}
-async function loadMonetagSdk(){
- if(typeof window['show_'+MONETAG_ZONE_ID]==='function')return true;
- if(!monetagSdkPromise){
-  monetagSdkPromise=new Promise(resolve=>{
-   const script=document.createElement('script');
-   script.src='https://libtl.com/sdk.js';script.async=true;
-   script.dataset.zone=MONETAG_ZONE_ID;script.dataset.sdk='show_'+MONETAG_ZONE_ID;
-   script.onload=()=>resolve(typeof window['show_'+MONETAG_ZONE_ID]==='function');
-   script.onerror=()=>resolve(false);
+/* ===== ADSGRAM SDK ===== */
+const ADSGRAM_BLOCK_ID='63973';
+let adsgramController=null,adsgramSdkPromise=null;
+function loadAdsgramSdk(){
+ if(window.Adsgram&&typeof window.Adsgram.init==='function')return Promise.resolve();
+ if(!adsgramSdkPromise){
+  adsgramSdkPromise=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');script.src='https://sad.adsgram.ai/js/sad.min.js';script.async=true;
+   script.onload=()=>{if(window.Adsgram&&typeof window.Adsgram.init==='function')resolve();else{adsgramSdkPromise=null;reject(new Error('AdsGram SDK не загрузился. Обнови игру и попробуй ещё раз.'))}};
+   script.onerror=()=>{adsgramSdkPromise=null;reject(new Error('Не удалось загрузить AdsGram. Проверь соединение и попробуй ещё раз.'))};
    document.head.appendChild(script);
-  }).then(ok=>{if(!ok)monetagSdkPromise=null;return ok});
+  });
  }
- return monetagSdkPromise;
+ return adsgramSdkPromise;
 }
-async function monetagApi(action,payload){
- const initData=tg&&tg.initData;
- if(!initData)throw new Error('Открой игру через Telegram');
- const response=await fetch(MONETAG_API,{method:'POST',headers:{'Content-Type':'application/json','x-telegram-init-data':initData},body:JSON.stringify({action,...payload})});
- const data=await response.json().catch(()=>({}));
- if(!response.ok||data.ok===false)throw new Error(data.error||'Не удалось проверить рекламу');
- return data;
+async function getAdsgramController(){
+ await loadAdsgramSdk();
+ if(!window.Adsgram||typeof window.Adsgram.init!=='function')throw new Error('AdsGram SDK не загрузился. Обнови игру и попробуй ещё раз.');
+ if(!adsgramController)adsgramController=window.Adsgram.init({blockId:ADSGRAM_BLOCK_ID,debug:false});
+ return adsgramController;
 }
-async function showMonetagAd(requestVar,ymid){
- const ready=await loadMonetagSdk();
- if(!ready)throw new Error('Рекламная сеть пока не загрузилась. Попробуй ещё раз.');
- return await window['show_'+MONETAG_ZONE_ID]({type:'end',ymid,requestVar:requestVar||'general'});
+async function showAdsgramAd(){
+ if(!(tg&&tg.initData))throw new Error('Открой игру через Telegram');
+ const controller=await getAdsgramController();
+ return await controller.show();
 }
-async function showMonetagReward(requestVar,kind,rewardRef){
+async function showAdsgramReward(){
  const synced=await syncProgressNow('POST');
  if(!synced)throw new Error('Не удалось сохранить прогресс перед рекламой.');
- const ymid=monetagYmid();
- await monetagApi('register',{ymid,reward_kind:kind,reward_ref:rewardRef||null});
- const result=await showMonetagAd(requestVar,ymid);
- if(!(result&&result.reward_event_type==='valued'))return false;
- for(let attempt=0;attempt<20;attempt++){
-  await new Promise(resolve=>setTimeout(resolve,1500));
-  const status=await monetagApi('status',{ymid});
-  if(status.status==='valued')return true;
-  if(status.status==='non_valued'||status.status==='rejected')return false;
- }
- throw new Error('Проверка рекламы задерживается. Награда будет начислена после подтверждения.');
+ const result=await showAdsgramAd();
+ return false; // Client-side completion is not trusted for reward credit.
 }
 
 const FLAG={ru:'<img class="game-icon" src="assets/icons/flag_russia.webp">',en:'<img class="game-icon" src="assets/icons/flag_uk.webp">',uk:'<img class="game-icon" src="assets/icons/flag_ukraine.webp">'},NAME={ru:'Русский',en:'English',uk:'Українська'};
@@ -2304,9 +2289,9 @@ function renderDailyChestShopPanel(){
 V.shop=()=>{
   const chestPanel=renderDailyChestShopPanel();
   const it=[['l','<img class="game-icon" src="assets/icons/bulb.webp">',t('bl'),100],['w','<img class="game-icon" src="assets/icons/wand.webp">',t('bw'),200],['s','<img class="game-icon" src="assets/icons/refresh.webp">',t('bp'),150]];
-  const adKeys=['coins','letter','shuffle','word'],adLabels=[t('adCoins'),t('adLetter'),t('adShuffle'),t('adWord')],usage=getMonetagAdUsage();
+  const adKeys=['coins','letter','shuffle','word'],adLabels=[t('adCoins'),t('adLetter'),t('adShuffle'),t('adWord')],usage=getAdsgramAdUsage();
   const active=isVipActive(),until=vipUntil?new Date(vipUntil).toLocaleDateString(S.lang==='en'?'en-GB':S.lang==='uk'?'uk-UA':'ru-RU'):'';
-  const adsPanel=active?'':`<div class="panel"><div class="shop-heading">${t('adTitle')}</div><div class="shop-info">${t('adInfo')}</div>${adKeys.map((key,i)=>{const limit=MONETAG_AD_DAILY_LIMITS[key],left=Math.max(0,limit-(usage[key]||0));return `<div class="shop-item"><span>${adLabels[i]}</span><button class="btn b" data-a="adReward" data-k="${key}" ${left===0?'disabled':''}>${left}/${limit}</button></div>`}).join('')}</div>`;
+  const adsPanel=active?'':`<div class="panel"><div class="shop-heading">${t('adTitle')}</div><div class="shop-info">${t('adInfo')}</div>${adKeys.map((key,i)=>{const limit=ADSGRAM_AD_DAILY_LIMITS[key],left=Math.max(0,limit-(usage[key]||0));return `<div class="shop-item"><span>${adLabels[i]}</span><button class="btn b" data-a="adReward" data-k="${key}" ${left===0?'disabled':''}>${left}/${limit}</button></div>`}).join('')}</div>`;
   const coinPackTitle=S.lang==='uk'?'Купити монети':S.lang==='en'?'Buy coins':'Купить монеты';
   const coinPackInfo=S.lang==='uk'?'Поповніть баланс монетами за Telegram Stars':S.lang==='en'?'Add coins with Telegram Stars':'Пополните баланс монетами за Telegram Stars';
   const buyLabel=S.lang==='uk'?'Купити':S.lang==='en'?'Buy':'Купить';
@@ -2352,8 +2337,13 @@ V.chest=()=>{
  return '<div class="scr chest-screen"><div class="bar">'+backBtn('menu')+'<b>'+t('chestTitle')+'</b><div class="coin"><img class="game-icon" src="assets/icons/coin.webp"><b>'+S.coins+'</b></div></div><div class="chest-card"><div class="chest-emoji">🎁</div><div class="chest-heading">'+t('chestTitle')+'</div><div class="chest-description">'+(s.day?description:t('chestLoading'))+'</div><div class="chest-reward-preview">🪙 50–100&nbsp;&nbsp; 💡 +1</div>'+(vip?'<div class="chest-vip">⭐ VIP · бесплатно</div>':'<div class="chest-counter">'+t('chestProgress')+': <b>'+(s.day?views:0)+'/5</b></div>')+action+'</div><button class="btn b" data-a="menu">'+t('back')+'</button></div>';
 };
 async function watchDailyChestAd(button){
- const message=S.lang==='uk'?'Нагороди за рекламу тимчасово вимкнені до підключення серверної перевірки.':S.lang==='en'?'Ad rewards are temporarily disabled until server-side verification is enabled.':'Награды за рекламу временно отключены до подключения серверной проверки.';
- toast(message);
+ if(dailyChestBusy)return;
+ dailyChestBusy=true;if(button){button.disabled=true;button.textContent='…'}
+ try{
+  await showAdsgramAd();
+  toast(S.lang==='uk'?'Рекламу показано. Нагорода очікує серверного підтвердження.':S.lang==='en'?'Ad shown. Reward is waiting for server verification.':'Реклама показана. Награда ожидает серверного подтверждения.');
+ }catch(e){console.warn('AdsGram daily chest ad failed',e);toast(t('adFailed'))}
+ finally{dailyChestBusy=false;if(cur==='chest')render()}
 }
 async function claimDailyChest(button){
  if(dailyChestBusy)return;
@@ -2609,45 +2599,29 @@ async function buyCoinsStars(productCode,button){
     });
   }catch(error){coinPurchaseBusy=false;console.warn('Coin pack checkout failed',error);toast(error.message||t('vipPaymentError'));if(cur==='shop')render()}
 }
-/* ===== MONETAG REWARDED ADS: SERVER CONFIRMED ===== */
-const MONETAG_AD_DAILY_LIMITS={coins:1,letter:1,shuffle:1,word:2};
+/* ===== ADSGRAM REWARDED ADS: DISPLAY RESTORED, CREDITS SERVER-GATED ===== */
+const ADSGRAM_AD_DAILY_LIMITS={coins:1,letter:1,shuffle:1,word:2};
 function localAdDay(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function getMonetagAdUsage(){if(S.adUsageDate!==localAdDay()){S.adUsageDate=localAdDay();S.adUsage={coins:0,letter:0,shuffle:0,word:0};save()}S.adUsage=S.adUsage||{coins:0,letter:0,shuffle:0,word:0};return S.adUsage}
-async function showMonetagRewardForKind(kind){
+function getAdsgramAdUsage(){if(S.adUsageDate!==localAdDay()){S.adUsageDate=localAdDay();S.adUsage={coins:0,letter:0,shuffle:0,word:0};save()}S.adUsage=S.adUsage||{coins:0,letter:0,shuffle:0,word:0};return S.adUsage}
+async function showAdsgramRewardForKind(kind){
  if(isVipActive())return;
- const limits=MONETAG_AD_DAILY_LIMITS,usage=getMonetagAdUsage();if(!limits[kind])return;
+ const limits=ADSGRAM_AD_DAILY_LIMITS,usage=getAdsgramAdUsage();if(!limits[kind])return;
  if((usage[kind]||0)>=limits[kind]){if(cur==='shop')render();return}
  const btn=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(btn){btn.disabled=true;btn.textContent='…'}
  try{
-  const valued=await showMonetagReward('reward_'+kind,kind);
-  if(!valued){toast(t('adNotValued'));return}
-  usage[kind]=(usage[kind]||0)+1;S.adUsage=usage;
-  if(kind==='coins'){S.coins=(Number(S.coins)||0)+60;toast(t('adCoinsToast'))}
-  else if(!G||cur!=='game'||G.over){const key=kind==='letter'?'l':kind==='shuffle'?'s':'w';S.inv=S.inv||{l:0,s:0,w:0};S.inv[key]=(S.inv[key]||0)+1;toast(t('adHintAdded'))}
-  else if(kind==='shuffle'){G.letters=shuf(G.letters);G.used++;render();toast(t('adShuffled'))}
-  else if(kind==='letter'){const cells=Object.values(G.cells).filter(x=>!x.open);if(cells.length){cells[Math.random()*cells.length|0].open=true;G.used++;render();check()}else toast(t('adAllLetters'))}
-  else if(kind==='word'){const words=G.words.filter(x=>!x.found);if(words.length){words[Math.random()*words.length|0].cells.forEach(x=>x.open=true);G.used++;render();check()}else toast(t('adAllWords'))}
-  save();
-  if(cur==='shop')render();
- }catch(e){console.warn('Monetag rewarded ad failed',e);toast(t('adFailed'))}
- finally{const button=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(button)button.disabled=false}
+  await showAdsgramAd();
+  toast(S.lang==='uk'?'Рекламу показано. Нагороду заблоковано до серверної перевірки AdsGram.':S.lang==='en'?'Ad shown. Reward is locked pending AdsGram server verification.':'Реклама показана. Награда заблокирована до серверной проверки AdsGram.');
+ }catch(e){console.warn('AdsGram rewarded ad failed',e);toast(t('adFailed'))}
+ finally{const b=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(b)b.disabled=false}
 }
 let winDoubleAdBusy=false;
 async function showWinDoubleReward(button){
- if(isVipActive())return;
- const result=G&&G.res,claim=S.lastWinAd;
- if(!result||!claim||claim.id!==result.winAdId||claim.claimed||winDoubleAdBusy)return;
+ if(isVipActive()||winDoubleAdBusy)return;
  winDoubleAdBusy=true;if(button){button.disabled=true;button.textContent='…'}
  try{
-  const valued=await showMonetagReward('win_double','win_double',claim.id);
-  if(!valued){toast(t('adNotValued'));return}
-  const current=S.lastWinAd;
-  if(current&&current.id===result.winAdId&&!current.claimed){
-   S.coins=(Number(S.coins)||0)+result.reward;
-   current.claimed=true;save();
-   if(cur==='win')render();
-  }
- }catch(error){console.warn('Monetag double-reward ad failed',error);toast(t('adFailed'))}
+  await showAdsgramAd();
+  toast(S.lang==='uk'?'Рекламу показано. Подвоєння очікує серверної перевірки AdsGram.':S.lang==='en'?'Ad shown. Double reward is locked pending AdsGram server verification.':'Реклама показана. Удвоение награды ожидает серверной проверки AdsGram.');
+ }catch(e){console.warn('AdsGram double-reward ad failed',e);toast(t('adFailed'))}
  finally{winDoubleAdBusy=false;const current=document.querySelector('[data-a="doubleReward"]');if(current&&cur==='win')current.disabled=false}
 }
 /* ===== ADSGRAM INTERLEVEL ADS: EVERY 4 COMPLETED LEVELS ===== */
@@ -2664,7 +2638,7 @@ async function continueToNextLevel(button){
   interlevelAdBusy=true;
   if(button){button.disabled=true;button.textContent='…'}
   try{
-   await showMonetagAd('interlevel',monetagYmid());
+   await showAdsgramAd();
    if(valued){
     S.levelsSinceAd=0;
     save();
@@ -2722,7 +2696,7 @@ document.addEventListener('click',e=>{
     case 'about':toast(t('aboutT'));break;
     case 'support':toast(t('supT'));break;
     case 'close':closeM();break;
-    case 'adReward':showMonetagRewardForKind(d.k);break;
+    case 'adReward':showAdsgramRewardForKind(d.k);break;
     case 'doubleReward':showWinDoubleReward(el);break;
      case 'buyVip':buyVipStars(el,d.product);break;
      case 'buyCoins':buyCoinsStars(d.product,el);break;
