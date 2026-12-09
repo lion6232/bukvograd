@@ -11,10 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack and clean
+      - name: Unpack update and winter backgrounds
         run: |
-          unzip -o update.zip -x '__MACOSX/*'
+          unzip -o update.zip -x '__MACOSX/*' || true
           rm -f update.zip
+          mkdir -p assets/winter
+          unzip -o assets/winter_backgrounds_9x16_webp.zip -d assets/winter -x '__MACOSX/*'
           if [ -f cleanup.txt ]; then
             while read -r f; do [ -n "$f" ] && git rm -rf --ignore-unmatch -- "$f" || true; done < cleanup.txt
             rm -f cleanup.txt
@@ -25,6 +27,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Apply optimized assets"
+            git commit -m "Unpack winter background assets"
             git push
           fi
