@@ -8,3 +8,18 @@ verify_jwt = false
 
 [functions.referral-api]
 verify_jwt = false
+
+[functions.player-progress]
+verify_jwt = false
+
+[functions.player-ranking]
+verify_jwt = false
+
+[functions.vip-stars]
+verify_jwt = false
+
+[functions.bukvograd-bot]
+verify_jwt = false
+
+[functions.monetag-api]
+verify_jwt = false
