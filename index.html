@@ -1683,9 +1683,8 @@ body[data-screen="win"] #app{background:#143b63!important}
 </style>
 
 <style id="bukvograd-gameplay-field-contrast">
-/* Игровой экран: аккуратные интервалы и лёгкий контрастный фон. */
+/* Игровой экран: лёгкая верхняя часть и свободное место под поле. */
 #app .scr:has(>#gridw){
-  position:relative!important;
   isolation:isolate!important;
   row-gap:12px!important;
 }
@@ -1695,34 +1694,37 @@ body[data-screen="win"] #app{background:#143b63!important}
   pointer-events:none!important;
   background:linear-gradient(180deg,rgba(10,40,100,.25),rgba(10,40,100,0) 55%)!important;
 }
-#app .scr:has(>#gridw)>*{
-  position:relative!important;z-index:1!important;
-}
 #app .scr:has(>#gridw)>#gridw{
+  position:relative!important;z-index:1!important;
   box-sizing:border-box!important;
-  display:flex!important;flex:0 0 auto!important;
+  display:flex!important;flex:1 1 auto!important;
   align-items:center!important;justify-content:center!important;
   width:100%!important;height:auto!important;min-height:0!important;
   padding:14px!important;
-  border:2px solid #fff!important;border-radius:24px!important;
-  background:linear-gradient(180deg,rgba(84,160,255,.95) 0%,rgba(45,105,220,.95) 100%)!important;
-  box-shadow:0 4px 0 rgba(13,45,105,.48),0 8px 14px rgba(5,25,65,.2),inset 0 2px 0 rgba(255,255,255,.3)!important;
+  border:2px solid #fff!important;border-radius:22px!important;
+  background:linear-gradient(180deg,#6db3ff 0%,#3a7be0 100%)!important;
+  box-shadow:0 4px 0 rgba(13,45,105,.4)!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
+#app .scr:has(>#gridw)>.wheelw{margin-top:auto!important}
 #app .scr:has(>.game-progress)>.game-progress{
+  position:relative!important;z-index:1!important;
   box-sizing:border-box!important;flex:0 0 auto!important;
   width:100%!important;max-width:390px!important;min-height:0!important;
   padding:4px 12px!important;gap:10px!important;
-  border:2px solid #fff!important;border-radius:15px!important;
+  border:2px solid #fff!important;border-radius:18px!important;
   background:linear-gradient(180deg,#fff8e8 0%,#ffe4a0 100%)!important;
-  box-shadow:0 3px 0 #c18b2c,0 5px 10px rgba(37,54,80,.16),inset 0 1px 0 #fff!important;
+  box-shadow:0 2px 0 rgba(193,139,44,.55),0 3px 7px rgba(37,54,80,.12)!important;
 }
 #app .scr:has(>.game-progress)>.game-progress,
 #app .scr:has(>.game-progress)>.game-progress *{
   color:#17447f!important;
-  -webkit-text-stroke:0!important;
+  -webkit-text-fill-color:#17447f!important;
+  -webkit-text-stroke:0 transparent!important;
+  background-clip:border-box!important;
+  -webkit-background-clip:border-box!important;
   font-weight:900!important;
-  text-shadow:0 1px 0 rgba(255,255,255,.8)!important;
+  text-shadow:none!important;
 }
 #app .scr:has(>.game-progress)>.game-progress .track{
   height:12px!important;min-width:35px!important;
@@ -1735,9 +1737,7 @@ body[data-screen="win"] #app{background:#143b63!important}
   box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 0 5px rgba(255,211,47,.45)!important;
   text-shadow:none!important;
 }
-#app .scr:has(>.game-progress)>.game-progress .count{
-  min-width:42px!important;
-}
+#app .scr:has(>.game-progress)>.game-progress .count{min-width:42px!important}
 </style>
 
 </head>
