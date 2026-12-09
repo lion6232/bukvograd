@@ -1,0 +1,10 @@
+project_id = "pvfptzqevtgaxdohgjyi"
+
+[functions.level-verification]
+verify_jwt = false
+
+[functions.daily-chest]
+verify_jwt = false
+
+[functions.referral-api]
+verify_jwt = false
