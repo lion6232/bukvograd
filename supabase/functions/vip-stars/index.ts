@@ -1,5 +1,5 @@
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://bukvograd.empmai.workers.dev",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-telegram-init-data",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -61,7 +61,7 @@ async function dbFetch(url: string, key: string, init: RequestInit = {}) {
 async function processUpdate(update: any, token: string, supabaseUrl: string, secretKey: string) {
   if (update?.pre_checkout_query) {
     const q = update.pre_checkout_query;
-    const match = /^(vip7|coins):([0-9a-f-]{36})$/i.exec(String(q.invoice_payload || ""));
+    const match = /^(vip7|coins|hints):([0-9a-f-]{36})$/i.exec(String(q.invoice_payload || ""));
     let ok = false;
     if (match && q.currency === "XTR") {
       const url = supabaseUrl.replace(/\/$/, "") + "/rest/v1/vip_orders?id=eq." + encodeURIComponent(match[2]) +
@@ -70,13 +70,17 @@ async function processUpdate(update: any, token: string, supabaseUrl: string, se
       if (result.ok) {
         const rows = await result.json();
         const order = rows[0];
-        const expected = order?.product_code === "vip_7d" ? 49 :
-          order?.product_code === "coins_100" ? 10 :
-          order?.product_code === "coins_1000" ? 90 : 0;
-        const payloadMatches = (match[1] === "vip7" && order?.product_code === "vip_7d") ||
-          (match[1] === "coins" && ["coins_100", "coins_1000"].includes(order?.product_code));
+        const allowedAmounts: Record<string, number[]> = {
+          vip_7d: [39, 49], vip_30d: [99], vip_90d: [249],
+          coins_100: [10], coins_1000: [90], coins_3000: [199], hints_10: [49],
+        };
+        const payloadMatches =
+          (match[1] === "vip7" && ["vip_7d", "vip_30d", "vip_90d"].includes(order?.product_code)) ||
+          (match[1] === "coins" && ["coins_100", "coins_1000", "coins_3000"].includes(order?.product_code)) ||
+          (match[1] === "hints" && order?.product_code === "hints_10");
+        const allowed = allowedAmounts[order?.product_code] || [];
         ok = !!order && payloadMatches && String(order.telegram_user_id) === String(q.from?.id) &&
-          order.amount === expected && Number(q.total_amount) === expected &&
+          allowed.includes(Number(order.amount)) && Number(q.total_amount) === Number(order.amount) &&
           order.currency === "XTR" && order.status === "pending";
       }
     }
@@ -90,7 +94,7 @@ async function processUpdate(update: any, token: string, supabaseUrl: string, se
   const message = update?.message;
   const payment = message?.successful_payment;
   if (!payment) return;
-  const match = /^(vip7|coins):([0-9a-f-]{36})$/i.exec(String(payment.invoice_payload || ""));
+  const match = /^(vip7|coins|hints):([0-9a-f-]{36})$/i.exec(String(payment.invoice_payload || ""));
   if (!match || payment.currency !== "XTR" || !message.from?.id || !payment.telegram_payment_charge_id) {
     console.error("Rejected malformed VIP payment update");
     return;
@@ -155,14 +159,19 @@ Deno.serve(async (req: Request) => {
       if (!progressResult.ok) throw new Error("Could not read player balance");
       const progressRows = await progressResult.json();
       return json({ status: "paid", product_code: order.product_code,
-        coins: Number(progressRows[0]?.state?.coins || 0) });
+        coins: Number(progressRows[0]?.state?.coins || 0),
+        hints: Number(progressRows[0]?.state?.inv?.l || 0) });
     }
     if (body.action !== "create_invoice") return json({ error: "Unknown action" }, 400);
 
     const products = {
-      vip_7d: { amount: 49, title: "VIP Буквоград", description: "7 дней игры без рекламы.", payload: "vip7:" },
+      vip_7d: { amount: 39, title: "VIP на 7 дней — Буквоград", description: "7 дней игры без рекламы и бесплатный ежедневный сундук.", payload: "vip7:" },
+      vip_30d: { amount: 99, title: "VIP на 30 дней — Буквоград", description: "30 дней игры без рекламы и бесплатный ежедневный сундук.", payload: "vip7:" },
+      vip_90d: { amount: 249, title: "VIP на 90 дней — Буквоград", description: "90 дней игры без рекламы и бесплатный ежедневный сундук.", payload: "vip7:" },
       coins_100: { amount: 10, title: "100 монет — Буквоград", description: "100 монет для игры.", payload: "coins:" },
       coins_1000: { amount: 90, title: "1000 монет — Буквоград", description: "1000 монет для игры.", payload: "coins:" },
+      coins_3000: { amount: 199, title: "3000 монет — Буквоград", description: "3000 монет для игры.", payload: "coins:" },
+      hints_10: { amount: 49, title: "10 подсказок — Буквоград", description: "10 подсказок для прохождения уровней.", payload: "hints:" },
     } as const;
     const productCode = String(body.product || "vip_7d") as keyof typeof products;
     const product = products[productCode];
