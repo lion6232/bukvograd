@@ -32,7 +32,7 @@ async function verifyTelegram(initData: string, botToken: string) {
     return user?.id && /^\d+$/.test(String(user.id)) ? String(user.id) : null;
   } catch { return null; }
 }
-function dbHeaders(key: string) { return { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" }; }
+function dbHeaders(key: string) { return { apikey: key, "Content-Type": "application/json" }; }
 async function dbFetch(url: string, key: string, init: RequestInit = {}) {
   return await fetch(url, { ...init, headers: { ...dbHeaders(key), ...(init.headers || {}) } });
 }
