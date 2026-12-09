@@ -3888,4 +3888,9 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
   max-height:30px!important;
   object-fit:contain!important;
 }
+
+/* Preserve vertical centering while the back button is pressed. */
+#app .referral-screen>.bar .back-btn:active{
+  transform:translateY(-50%) scale(.97)!important;
+}
 </style>
