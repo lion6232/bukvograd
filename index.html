@@ -1872,15 +1872,16 @@ async function startVerifiedLevel(mode,index){
  }catch(error){console.warn('Server level session could not be started.',error);return null}
 }
 async function completeVerifiedLevel(game){
- if(!game||!game.serverSessionId)return false;
- const headers=telegramProgressHeaders();if(!headers)return false;
+ if(!game||!game.serverSessionId)return null;
+ const headers=telegramProgressHeaders();if(!headers)return null;
  try{
   const response=await fetch(LEVEL_VERIFY_API,{method:'POST',headers,body:JSON.stringify({
    action:'complete',session_id:game.serverSessionId,words:game.words.map(x=>x.w),used:game.used
   })});
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  return true;
- }catch(error){console.warn('Server level verification rejected the result.',error);return false}
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data||data.ok!==true)throw new Error(data.error||('HTTP '+response.status));
+  return data;
+ }catch(error){console.warn('Server level verification rejected the result.',error);return null}
 }
 
 let progressSyncTimer=0;
@@ -2213,7 +2214,10 @@ function start(i,daily){
   }
   G={i,daily:!!daily,e,words:b.words,cells:b.cells,rows:b.rows,cols:b.cols,letters,bonus:[...new Set([...b.skipped,...bonusWords(S.lang,letters,new Set(b.words.map(x=>x.w)))])],bf:[],used:0,t0:Date.now(),acc:0,serverSessionId:null};
   const activeGame=G;
-  if(!daily)startVerifiedLevel(e?'expert':'normal',i).then(id=>{if(G===activeGame)G.serverSessionId=id});
+  const alreadyCompleted=!daily&&!!((e?S.starsE:S.stars)[i]);
+  G.serverSessionPromise=(!daily&&!alreadyCompleted)
+    ?startVerifiedLevel(e?'expert':'normal',i).then(id=>{if(G===activeGame)G.serverSessionId=id;return id})
+    :Promise.resolve(null);
   go('game');
   if(!S.tutorialSeenByLang[S.lang]){M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/puzzle.webp"> ${t('tutorialTitle')}</b></div><div style="font-size:18px;line-height:1.5;text-align:center;padding:8px 4px">${t('tutorialText')}</div><button class="btn g" data-a="tutorialDone">${t('tutorialOk')}</button></div>`);}
 }
@@ -2274,23 +2278,45 @@ function check(){
   if(G.words.every(w=>w.found)){G.over=true;setTimeout(win,650)}
 }
 const elapsed=()=>Math.floor((G.acc+(G.paused?0:Date.now()-G.t0))/1000);
-function win(){
-  if(!G||G.winProcessed)return;
-  G.winProcessed=true;
-  const tm=elapsed(),stars=G.e?(tm<=90?3:tm<=150?2:1):(G.used===0?3:G.used<=1?2:1);
-  const completedStars=G.daily?null:(G.e?S.starsE:S.stars);
-  const firstCompletion=G.daily?S.daily!==today():!Number(completedStars&&completedStars[G.i]);
-  const reward=firstCompletion?(G.daily?50:G.e?90:30):0;
+async function win(){
+  if(!G||G.winProcessed||G.verifying)return;
+  const game=G;
+  const completedStars=game.daily?null:(game.e?S.starsE:S.stars);
+  const firstCompletion=game.daily?S.daily!==today():!Number(completedStars&&completedStars[game.i]);
+  let verified=null;
+  if(!game.daily&&firstCompletion){
+    game.verifying=true;
+    try{
+      const sessionId=await (game.serverSessionPromise||Promise.resolve(game.serverSessionId));
+      if(G!==game)return;
+      if(!sessionId)throw new Error('No server level session');
+      game.serverSessionId=sessionId;
+      verified=await completeVerifiedLevel(game);
+      if(!verified)throw new Error('Server did not verify the level');
+    }catch(error){
+      game.verifying=false;
+      const message=S.lang==='uk'?'Не вдалося підтвердити рівень на сервері. Перевір інтернет і повтори.':S.lang==='en'?'The server could not verify this level. Check your connection and retry.':'Сервер не подтвердил уровень. Проверь интернет и повтори.';
+      const retry=S.lang==='uk'?'Повторити перевірку':S.lang==='en'?'Retry verification':'Повторить проверку';
+      M('<div class="mod"><div class="mh"><b>'+message+'</b></div><button class="btn g" data-a="retryWin">'+retry+'</button><button class="btn b" data-a="tolv">'+t('tolv')+'</button></div>');
+      return;
+    }
+    game.verifying=false;
+  }
+  if(G!==game)return;
+  game.winProcessed=true;
+  const tm=elapsed();
+  const stars=verified?Number(verified.stars):(game.e?(tm<=90?3:tm<=150?2:1):(game.used===0?3:game.used<=1?2:1));
+  const reward=firstCompletion?(game.daily?50:Math.max(0,Number(verified?.reward)||0)):0;
   if(reward>0)S.coins=(Number(S.coins)||0)+reward;
-  if(G.daily)S.daily=today();
-  else if(G.e){S.starsE[G.i]=Math.max(S.starsE[G.i]||0,stars);if(G.i+1>S.openE&&G.i+1<LV().length)S.openE=G.i+1}
-  else{S.stars[G.i]=Math.max(S.stars[G.i]||0,stars);if(G.i+1>S.open&&G.i+1<LV().length)S.open=G.i+1}
-  if(!G.daily){levelPage=Math.floor(OP()/20);if(firstCompletion)S.levelsSinceAd=(Number(S.levelsSinceAd)||0)+1}
-  if(firstCompletion&&!G.daily){const wk=exWeek();if(!S.weeklyLeague||S.weeklyLeague.week!==wk)S.weeklyLeague={week:wk,points:0};S.weeklyLeague.points+=10+stars*5;if(G.used===0)S.perfectLevels=(Number(S.perfectLevels)||0)+1}
-  {const q=exQ();q.wins++;q.words+=G.words.length;if(G.used===0)q.perfect++}
+  if(game.daily)S.daily=today();
+  else if(game.e){S.starsE[game.i]=Math.max(S.starsE[game.i]||0,stars);if(game.i+1>S.openE&&game.i+1<LV().length)S.openE=game.i+1}
+  else{S.stars[game.i]=Math.max(S.stars[game.i]||0,stars);if(game.i+1>S.open&&game.i+1<LV().length)S.open=game.i+1}
+  if(!game.daily){levelPage=Math.floor(OP()/20);if(firstCompletion)S.levelsSinceAd=(Number(S.levelsSinceAd)||0)+1}
+  if(firstCompletion&&!game.daily){const wk=exWeek();if(!S.weeklyLeague||S.weeklyLeague.week!==wk)S.weeklyLeague={week:wk,points:0};S.weeklyLeague.points+=10+stars*5;if(game.used===0)S.perfectLevels=(Number(S.perfectLevels)||0)+1}
+  {const q=exQ();q.wins++;q.words+=game.words.length;if(game.used===0)q.perfect++}
   const winAdId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   S.lastWinAd={id:winAdId,claimed:reward<=0,reward};
-  void completeVerifiedLevel(G);save();G.res={stars,reward,time:elapsed(),words:G.words.length,winAdId};beep(880,.3);setTimeout(()=>beep(1175,.4),150);go('win');
+  save();game.res={stars,reward,time:tm,words:game.words.length,winAdId};beep(880,.3);setTimeout(()=>beep(1175,.4),150);go('win');
 }
 V.win=()=>{const r=G.res,claimed=!!(S.lastWinAd&&S.lastWinAd.id===r.winAdId&&S.lastWinAd.claimed),reward=Number(r.reward)||0;return`<div class="scr win-screen">
 <div class="win-stars" aria-hidden="true">${Array.from({length:3},(_,i)=>'<img class="game-icon" src="assets/icons/star.webp" alt="" style="opacity:'+(i<r.stars?'1':'.32')+'">').join('')}</div>
@@ -2399,8 +2425,18 @@ async function watchDailyChestAd(button){
  if(dailyChestBusy)return;
  dailyChestBusy=true;if(button){button.disabled=true;button.textContent='…'}
  try{
+  const before=Number(dailyChestStatus&&dailyChestStatus.ad_views)||0;
   await showAdsgramAd();
-  toast(S.lang==='uk'?'Рекламу показано. Нагорода очікує серверного підтвердження.':S.lang==='en'?'Ad shown. Reward is waiting for server verification.':'Реклама показана. Награда ожидает серверного подтверждения.');
+  let latest=dailyChestStatus;
+  for(let i=0;i<5;i++){
+   await new Promise(resolve=>setTimeout(resolve,1000));
+   latest=await dailyChestRequest('status');
+   dailyChestStatus=latest;
+   if(latest.vip||latest.claimed||Number(latest.ad_views||0)>before)break;
+  }
+  if(cur==='chest')render();
+  const counted=Number(latest&&latest.ad_views||0)>before;
+  toast(counted?(S.lang==='uk'?'Перегляд підтверджено сервером.':S.lang==='en'?'Ad view verified by server.':'Просмотр подтверждён сервером.'):(S.lang==='uk'?'Очікуємо підтвердження реклами сервером.':S.lang==='en'?'Waiting for server ad confirmation.':'Ожидаем подтверждения просмотра сервером.'));
  }catch(e){console.warn('AdsGram daily chest ad failed',e);toast(t('adFailed'))}
  finally{dailyChestBusy=false;if(cur==='chest')render()}
 }
@@ -2780,6 +2816,7 @@ document.addEventListener('click',e=>{
     case 'start':start(+d.i);break;
     case 'daily':if(S.daily===today()){toast(t('dailyDone'));break}start((()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%LEVELS[S.lang].length})(),true);break;
     case 'expertRetry':closeM();start(G.i);break;
+    case 'retryWin':closeM();if(G&&!G.daily&&!G.serverSessionId)G.serverSessionPromise=startVerifiedLevel(G.e?'expert':'normal',G.i).then(id=>{if(G)G.serverSessionId=id;return id});win();break;
     case 'pause':pauseM();break;
     case 'resume':G.t0=Date.now();G.paused=false;closeM();break;
     case 'tolv':closeM();go('levels');break;
