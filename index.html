@@ -2397,7 +2397,7 @@ function renderDailyChestShopPanel(){
   const chest=dailyChestStatus||{},chestVip=!!chest.vip,chestClaimed=!!chest.claimed,chestViews=Number(chest.ad_views)||0;
   const chestDescription=chestClaimed?t('chestClaimed'):chestVip?t('chestVip'):t('chestAds');
   const chestAction=chestClaimed?'<button class="btn b" disabled>'+t('chestClaimed')+'</button>':chestVip?'<button class="btn g" data-a="claimChest">'+t('chestOpen')+'</button>':chestViews<5?'<button class="btn b" data-a="chestAd">'+t('chestWatch')+'</button>':'<button class="btn g" data-a="claimChest">'+t('chestOpen')+'</button>';
-  return '<div class="panel shop-chest-panel"><div class="shop-heading">🎁 '+t('chestTitle')+'</div><div class="shop-info">'+(chest.day?chestDescription:t('chestLoading'))+'</div><div class="chest-reward-preview">🪙 50–100&nbsp;&nbsp; 💡 +1</div>'+(chestVip?'<div class="chest-vip">⭐ '+t('vipFree')</div>':'<div class="chest-counter">'+t('chestProgress')+': <b>'+(chest.day?chestViews:0)+'/5</b></div>')+chestAction+'</div>';
+  return '<div class="panel shop-chest-panel"><div class="shop-heading">🎁 '+t('chestTitle')+'</div><div class="shop-info">'+(chest.day?chestDescription:t('chestLoading'))+'</div><div class="chest-reward-preview">🪙 50–100&nbsp;&nbsp; 💡 +1</div>'+(chestVip?'<div class="chest-vip">⭐ '+t('vipFree')+'</div>':'<div class="chest-counter">'+t('chestProgress')+': <b>'+(chest.day?chestViews:0)+'/5</b></div>')+chestAction+'</div>';
 }
 V.shop=()=>{
   const chestPanel=renderDailyChestShopPanel();
@@ -2447,7 +2447,7 @@ V.chest=()=>{
  const s=dailyChestStatus||{},vip=!!s.vip,claimed=!!s.claimed,views=Number(s.ad_views)||0;
  const description=claimed?t('chestClaimed'):vip?t('chestVip'):t('chestAds');
  const action=claimed?'<button class="btn b" disabled>'+t('chestClaimed')+'</button>':vip?'<button class="btn g" data-a="claimChest">'+t('chestOpen')+'</button>':views<5?'<button class="btn b" data-a="chestAd">'+t('chestWatch')+'</button>':'<button class="btn g" data-a="claimChest">'+t('chestOpen')+'</button>';
- return '<div class="scr chest-screen"><div class="bar">'+backBtn('menu')+'<b>'+t('chestTitle')+'</b><div class="coin"><img class="game-icon" src="assets/icons/coin.webp"><b>'+S.coins+'</b></div></div><div class="chest-card"><div class="chest-emoji">🎁</div><div class="chest-heading">'+t('chestTitle')+'</div><div class="chest-description">'+(s.day?description:t('chestLoading'))+'</div><div class="chest-reward-preview">🪙 50–100&nbsp;&nbsp; 💡 +1</div>'+(vip?'<div class="chest-vip">⭐ '+t('vipFree')</div>':'<div class="chest-counter">'+t('chestProgress')+': <b>'+(s.day?views:0)+'/5</b></div>')+action+'</div><button class="btn b" data-a="menu">'+t('back')+'</button></div>';
+ return '<div class="scr chest-screen"><div class="bar">'+backBtn('menu')+'<b>'+t('chestTitle')+'</b><div class="coin"><img class="game-icon" src="assets/icons/coin.webp"><b>'+S.coins+'</b></div></div><div class="chest-card"><div class="chest-emoji">🎁</div><div class="chest-heading">'+t('chestTitle')+'</div><div class="chest-description">'+(s.day?description:t('chestLoading'))+'</div><div class="chest-reward-preview">🪙 50–100&nbsp;&nbsp; 💡 +1</div>'+(vip?'<div class="chest-vip">⭐ '+t('vipFree')+'</div>':'<div class="chest-counter">'+t('chestProgress')+': <b>'+(s.day?views:0)+'/5</b></div>')+action+'</div><button class="btn b" data-a="menu">'+t('back')+'</button></div>';
 };
 async function watchDailyChestAd(button){
  if(dailyChestBusy)return;
