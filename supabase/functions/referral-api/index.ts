@@ -43,7 +43,7 @@ Deno.serve(async req=>{
     const auth=await verify(req.headers.get("x-telegram-init-data")||"",token);
     if(!auth) return reply({error:"Invalid Telegram session"},401);
     const base=url.replace(/\/$/,"")+"/rest/v1";
-    const headers={"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json"};
+    const headers={"apikey":key,"Content-Type":"application/json"};
     const headerStart = req.headers.get("x-referral-start-param") || "";
     const referralStart = auth.startParam || (/^ref_\d{1,20}$/.test(headerStart) ? headerStart : "");
     if(req.method==="POST" && referralStart.startsWith("ref_")){
