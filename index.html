@@ -4169,3 +4169,40 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
   }
 }
 </style>
+
+<style id="bukvograd-gameplay-light-field-final">
+/* Светлая шкала прогресса и воздушное игровое поле. Размеры и расположение блоков не меняются. */
+#app .scr:has(>#gridw)>.game-progress,
+#app .scr:has(>#gridw)>.game-progress>span,
+#app .scr:has(>#gridw)>.game-progress .count{
+  color:#17447f!important;
+  -webkit-text-fill-color:#17447f!important;
+}
+#app .scr:has(>#gridw)>.game-progress .track{
+  height:12px!important;
+  border:2px solid #fff!important;
+  border-radius:10px!important;
+  background:linear-gradient(180deg,#f1d9a0 0%,#e2bd6e 100%)!important;
+  box-shadow:inset 0 2px 3px rgba(150,100,20,.28)!important;
+}
+#app .scr:has(>#gridw)>.game-progress .fill{
+  background:linear-gradient(180deg,#ffe27a 0%,#ffb92e 58%,#ff9a1a 100%)!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 0 5px rgba(255,170,40,.5)!important;
+}
+#app .scr:has(>#gridw)>#gridw{
+  background:linear-gradient(180deg,rgba(196,229,255,.88) 0%,rgba(140,196,246,.88) 100%)!important;
+  border:2px solid #fff!important;
+  border-radius:22px!important;
+  box-shadow:0 4px 0 rgba(60,110,175,.35),0 6px 12px rgba(20,60,120,.15)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#app .scr:has(>#gridw)>#gridw #grid .cell:not(.op){
+  background:#fff!important;
+  border:1px solid #cfe3f7!important;
+  color:#17447f!important;
+  -webkit-text-fill-color:#17447f!important;
+  font-weight:900!important;
+  box-shadow:0 4px 0 #8fb4dd!important;
+}
+</style>
