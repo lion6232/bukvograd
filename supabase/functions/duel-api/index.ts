@@ -51,7 +51,7 @@ Deno.serve(async req=>{
       if(!q.ok) throw new Error("Duel expiry check failed: "+q.status);
     };
     const getById=async(id:string)=>{
-      const q=await fetch(base+"?id=eq."+encodeURIComponent(id)+"&select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,stake,level_index,mode,status,created_at,accepted_at", {headers});
+      const q=await fetch(base+"?id=eq."+encodeURIComponent(id)+"&select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at", {headers});
       if(!q.ok) throw new Error("Database read failed: "+q.status);
       const rows=await q.json();return rows[0]||null;
     };
