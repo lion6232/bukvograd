@@ -73,8 +73,9 @@ Deno.serve(async req=>{
       if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return reply({error:"Invalid invitation link"},400);
       const duel=await getById(id);
       if(!duel) return reply({error:"Duel invitation not found"},404);
-      if(duel.status!=="pending"&&String(duel.inviter_telegram_id)!==auth.id&&String(duel.invitee_telegram_id)!==auth.id) return reply({error:"This invitation is no longer available"},409);
+      if(duel.status!=="pending"||new Date(duel.expires_at||0).getTime()<=Date.now()) return reply({error:"This duel has already started, finished, or expired"},409);
       if(String(duel.inviter_telegram_id)===auth.id) return reply({error:"You cannot accept your own invitation"},409);
+      if(duel.invitee_telegram_id&&String(duel.invitee_telegram_id)!==auth.id) return reply({error:"This invitation belongs to another player"},409);
       return reply({duel});
     }
     if(body.action==="accept"){
@@ -88,6 +89,17 @@ Deno.serve(async req=>{
       const current=await getById(id);
       if(current&&String(current.invitee_telegram_id)===auth.id&&current.status==="accepted") return reply({duel:current});
       return reply({error:"This invitation has already been accepted or expired"},409);
+    }
+    if(body.action==="complete"){
+      const id=String(body.id||"");
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return reply({error:"Invalid duel ID"},400);
+      const q=await fetch(base+"?id=eq."+encodeURIComponent(id)+"&status=eq.accepted&or=(inviter_telegram_id.eq."+encodeURIComponent(auth.id)+",invitee_telegram_id.eq."+encodeURIComponent(auth.id)+")",{method:"PATCH",headers,body:JSON.stringify({status:"completed",updated_at:new Date().toISOString()})});
+      if(!q.ok){console.error("Duel complete failed",q.status,await q.text());return reply({error:"Could not complete duel"},500)}
+      const rows=await q.json();
+      if(rows[0])return reply({duel:rows[0]});
+      const current=await getById(id);
+      if(current&&current.status==="completed"&&(String(current.inviter_telegram_id)===auth.id||String(current.invitee_telegram_id)===auth.id))return reply({duel:current});
+      return reply({error:"Duel is not active"},409);
     }
     if(body.action==="list"){
       await expire();
