@@ -4004,3 +4004,33 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
   box-shadow:0 2px 0 #126b27,0 3px 5px rgba(20,75,30,.24),inset 0 2px 0 rgba(255,255,255,.55)!important;
 }
 </style>
+
+
+<style id="bukvograd-game-level-label-fit">
+/* Игровой HUD: уровень и три звезды полностью помещаются справа на узких экранах. */
+#app .scr:not(.menu):not(.levels-screen)>.hud>.lvb{
+  box-sizing:border-box!important;
+  display:flex!important;flex:0 1 auto!important;
+  align-items:center!important;justify-content:center!important;
+  min-width:0!important;max-width:36%!important;
+  padding:6px 7px!important;gap:3px!important;
+  overflow:hidden!important;white-space:nowrap!important;
+  font-size:clamp(12px,3.5vw,17px)!important;
+  line-height:1!important;letter-spacing:-.25px!important;
+}
+#app .scr:not(.menu):not(.levels-screen)>.hud>.lvb .game-icon{
+  display:block!important;flex:0 0 12px!important;
+  width:12px!important;height:12px!important;max-width:12px!important;
+  object-fit:contain!important;margin:0!important;
+}
+@media(max-width:380px){
+  #app .scr:not(.menu):not(.levels-screen)>.hud{gap:6px!important}
+  #app .scr:not(.menu):not(.levels-screen)>.hud>.lvb{
+    max-width:35%!important;padding:5px 5px!important;
+    font-size:12px!important;gap:2px!important;
+  }
+  #app .scr:not(.menu):not(.levels-screen)>.hud>.lvb .game-icon{
+    flex-basis:10px!important;width:10px!important;height:10px!important;max-width:10px!important;
+  }
+}
+</style>
