@@ -1683,55 +1683,49 @@ body[data-screen="win"] #app{background:#143b63!important}
 </style>
 
 <style id="bukvograd-gameplay-field-contrast">
-/* Только экран игрового уровня: поле, клетки и прогресс. */
+/* Игровой экран: аккуратные интервалы и лёгкий контрастный фон. */
 #app .scr:has(>#gridw){
+  position:relative!important;
   isolation:isolate!important;
+  row-gap:12px!important;
 }
 #app .scr:has(>#gridw)::before{
-  content:""!important;position:absolute!important;inset:0!important;z-index:0!important;
+  content:""!important;
+  position:absolute!important;inset:0!important;z-index:0!important;
   pointer-events:none!important;
-  background:rgba(8,28,58,.18)!important;
-  -webkit-backdrop-filter:blur(4px) brightness(.82)!important;
-  backdrop-filter:blur(4px) brightness(.82)!important;
+  background:linear-gradient(180deg,rgba(10,40,100,.25),rgba(10,40,100,0) 55%)!important;
 }
 #app .scr:has(>#gridw)>*{
   position:relative!important;z-index:1!important;
 }
 #app .scr:has(>#gridw)>#gridw{
   box-sizing:border-box!important;
-  width:100%!important;min-height:0!important;
-  padding:16px!important;
-  border:2px solid rgba(255,255,255,.92)!important;
-  border-radius:26px!important;
-  background:rgba(30,80,170,.88)!important;
-  -webkit-backdrop-filter:blur(6px)!important;
-  backdrop-filter:blur(6px)!important;
-  box-shadow:0 8px 0 rgba(13,45,105,.62),0 14px 26px rgba(5,25,65,.3),inset 0 2px 0 rgba(255,255,255,.3)!important;
-}
-#app .scr:has(>#gridw) #grid .cell{
-  border:1px solid #fff!important;
-  border-radius:9px!important;
-  background:linear-gradient(180deg,#fff 0%,#f2f6ff 100%)!important;
-  color:#173d79!important;
-  box-shadow:0 4px 0 #b9c9df,0 5px 8px rgba(4,25,65,.2),inset 0 1px 0 #fff!important;
-}
-#app .scr:has(>#gridw) #grid .cell.op{
-  border-color:#fff2b8!important;
-  background:linear-gradient(180deg,#fff4a8 0%,#ffd34d 100%)!important;
-  color:#173568!important;
-  box-shadow:0 4px 0 #b9821e,0 5px 8px rgba(4,25,65,.22),inset 0 1px 0 #fff9d9!important;
+  display:flex!important;flex:0 0 auto!important;
+  align-items:center!important;justify-content:center!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  padding:14px!important;
+  border:2px solid #fff!important;border-radius:24px!important;
+  background:linear-gradient(180deg,rgba(84,160,255,.95) 0%,rgba(45,105,220,.95) 100%)!important;
+  box-shadow:0 4px 0 rgba(13,45,105,.48),0 8px 14px rgba(5,25,65,.2),inset 0 2px 0 rgba(255,255,255,.3)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
 #app .scr:has(>.game-progress)>.game-progress{
-  box-sizing:border-box!important;flex:none!important;
-  width:100%!important;max-width:390px!important;min-height:42px!important;
-  padding:8px 12px!important;gap:10px!important;
-  border:2px solid #fff!important;border-radius:17px!important;
+  box-sizing:border-box!important;flex:0 0 auto!important;
+  width:100%!important;max-width:390px!important;min-height:0!important;
+  padding:4px 12px!important;gap:10px!important;
+  border:2px solid #fff!important;border-radius:15px!important;
   background:linear-gradient(180deg,#fff8e8 0%,#ffe4a0 100%)!important;
-  box-shadow:0 4px 0 #c18b2c,0 7px 14px rgba(37,54,80,.22),inset 0 1px 0 #fff!important;
-  color:#17427d!important;text-shadow:none!important;
+  box-shadow:0 3px 0 #c18b2c,0 5px 10px rgba(37,54,80,.16),inset 0 1px 0 #fff!important;
+}
+#app .scr:has(>.game-progress)>.game-progress,
+#app .scr:has(>.game-progress)>.game-progress *{
+  color:#17447f!important;
+  -webkit-text-stroke:0!important;
+  font-weight:900!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.8)!important;
 }
 #app .scr:has(>.game-progress)>.game-progress .track{
-  height:13px!important;min-width:35px!important;
+  height:12px!important;min-width:35px!important;
   border:2px solid #fff!important;border-radius:10px!important;
   background:linear-gradient(180deg,#173e79,#285da0)!important;
   box-shadow:inset 0 2px 3px rgba(0,0,0,.35),0 1px 0 rgba(20,55,100,.25)!important;
@@ -1739,9 +1733,10 @@ body[data-screen="win"] #app{background:#143b63!important}
 #app .scr:has(>.game-progress)>.game-progress .fill{
   background:linear-gradient(180deg,#fff078 0%,#ffd12f 58%,#f4a900 100%)!important;
   box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 0 5px rgba(255,211,47,.45)!important;
+  text-shadow:none!important;
 }
 #app .scr:has(>.game-progress)>.game-progress .count{
-  min-width:42px!important;color:#173d79!important;font-weight:900!important;
+  min-width:42px!important;
 }
 </style>
 
