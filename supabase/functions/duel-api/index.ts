@@ -91,14 +91,26 @@ Deno.serve(async req=>{
     }
     if(body.action==="list"){
       await expire();
-      const filter="or=(inviter_telegram_id.eq."+auth.id+",invitee_telegram_id.eq."+auth.id+")";
-      const q=await fetch(base+"?"+filter+"&select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at&order=created_at.desc&limit=50",{headers});
-      if(!q.ok){console.error("Duel list failed",q.status,await q.text());return reply({error:"Could not load duels"},500)}
+      const fields="select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at";
+      const ownFilter="or=(inviter_telegram_id.eq."+auth.id+",invitee_telegram_id.eq."+auth.id+")";
+      const now=encodeURIComponent(new Date().toISOString());
+      const [ownResponse,openResponse]=await Promise.all([
+        fetch(base+"?"+ownFilter+"&"+fields+"&order=created_at.desc&limit=50",{headers}),
+        fetch(base+"?status=eq.pending&invitee_telegram_id=is.null&inviter_telegram_id=neq."+encodeURIComponent(auth.id)+"&expires_at=gt."+now+"&"+fields+"&order=created_at.desc&limit=50",{headers})
+      ]);
+      if(!ownResponse.ok||!openResponse.ok){
+        console.error("Duel list failed",ownResponse.status,openResponse.status);
+        return reply({error:"Could not load duels"},500);
+      }
+      const [ownDuels,openDuels]=await Promise.all([ownResponse.json(),openResponse.json()]);
+      const byId=new Map<string,any>();
+      for(const duel of [...ownDuels,...openDuels])byId.set(String(duel.id),duel);
+      const duels=Array.from(byId.values()).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
       const progress=await fetch(url.replace(/\/$/,"")+"/rest/v1/player_progress?telegram_user_id=eq."+encodeURIComponent(auth.id)+"&select=state&limit=1",{headers});
       if(!progress.ok) throw new Error("Wallet read failed: "+progress.status);
       const progressRows=await progress.json();
       const walletCoins=Math.max(0,Number(progressRows[0]?.state?.coins)||0);
-      return reply({duels:await q.json(),wallet_coins:walletCoins});
+      return reply({duels,wallet_coins:walletCoins});
     }
     return reply({error:"Unknown action"},400);
   }catch(e){console.error("Duel API error",e);return reply({error:"Internal server error"},500)}
