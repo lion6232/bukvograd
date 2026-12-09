@@ -2633,7 +2633,7 @@ const DuelsUI={
   const action=d.status==='you'?'<button class="btn g duel-card-action" data-a="duelPlay" data-id="'+d.id+'">'+t('duelPlay')+'</button>':d.status==='open'?'<button class="btn b duel-card-action" data-a="duelJoin" data-id="'+d.id+'">'+t('duelJoin')+'</button>':d.status==='done'&&d.result!=='expired'?'<button class="btn p duel-card-action" data-a="duelRevenge" data-friend="'+d.friend+'">'+t('duelRevenge')+'</button>':'';
   return '<article class="duel-card"><div class="duel-avatar">👤</div><div class="duel-card-copy"><b class="duel-player-id">ID: '+d.playerId+'</b><span class="duel-stake-line">🪙 '+d.stake+'</span><small class="duel-status '+d.status+'">'+status+'</small>'+timer+'</div>'+action+'</article>'
  },
- listHtml(){const filtered=this.duels.filter(d=>this.activeTab==='you'?d.status==='you'||d.status==='friend'&&d.result==='accepted':this.activeTab==='friend'?(d.status==='friend'&&d.result!=='expired'||d.status==='open'):d.status==='done');return filtered.length?filtered.map(d=>this.renderCard(d)).join(''):'<div class="duel-empty"><div class="duel-cat">🐱</div><b>'+t('duelEmpty')+'</b></div>'}
+ listHtml(){const filtered=this.duels.filter(d=>this.activeTab==='you'?d.status==='you'||d.status==='friend'&&d.result==='accepted':this.activeTab==='friend'?((d.status==='friend'&&d.result!=='expired'||d.status==='open')&&(!d.expires_at||new Date(d.expires_at).getTime()>Date.now())):d.status==='done');return filtered.length?filtered.map(d=>this.renderCard(d)).join(''):'<div class="duel-empty"><div class="duel-cat">🐱</div><b>'+t('duelEmpty')+'</b></div>'}
 };
 setInterval(()=>{if(cur==='duels')DuelsUI.updateTimers()},1000);
 setInterval(()=>{if(cur==='duels')DuelsUI.refreshDuels(true)},10000);
