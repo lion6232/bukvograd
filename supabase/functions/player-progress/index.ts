@@ -65,7 +65,7 @@ async function verifyTelegram(initData: string, botToken: string) {
   const now = Math.floor(Date.now() / 1000);
   if (!Number.isFinite(authDate) || authDate > now + 30 || now - authDate > 86400) return null;
 
-  let user: { id?: number | string; first_name?: string; last_name?: string; username?: string } | null = null;
+  let user: { id?: number | string; first_name?: string; last_name?: string; username?: string; start_param?: string } | null = null;
   try {
     user = JSON.parse(params.get("user") || "null");
   } catch {
@@ -79,7 +79,24 @@ async function verifyTelegram(initData: string, botToken: string) {
     first_name: clean(user.first_name, 64),
     last_name: clean(user.last_name, 64),
     username: clean(user.username, 32),
+    start_param: typeof params.get("start_param") === "string" ? (params.get("start_param") || "").slice(0, 64) : "",
   };
+}
+
+async function processStartReferral(startParam: string, inviteeId: string, supabaseUrl: string, headers: Record<string, string>) {
+  const match = /^ref_(\d{1,20})$/.exec(startParam || "");
+  if (!match || match[1] === inviteeId) return;
+  try {
+    const rpcUrl = supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/process_player_referral";
+    const result = await fetch(rpcUrl, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ p_inviter: match[1], p_invitee: inviteeId }),
+    });
+    if (!result.ok) console.warn("Start referral processing deferred", result.status);
+  } catch (error) {
+    console.warn("Start referral processing failed", error);
+  }
 }
 
 Deno.serve(async (req: Request) => {
@@ -127,6 +144,7 @@ Deno.serve(async (req: Request) => {
       if (!profileUpdate.ok) {
         console.warn("Telegram player profile update failed", profileUpdate.status);
       }
+      await processStartReferral(telegramUser.start_param || "", telegramUserId, supabaseUrl, headers);
       const result = await fetch(selectUrl, { headers });
       if (!result.ok) {
         console.error("Progress read failed", result.status, await result.text());
@@ -172,6 +190,7 @@ Deno.serve(async (req: Request) => {
       return response({ error: "Could not save progress" }, 500);
     }
     const applied = await result.json();
+    await processStartReferral(telegramUser.start_param || "", telegramUserId, supabaseUrl, headers);
     return response({ ok: true, applied: applied === true });
   } catch (error) {
     console.error("Unexpected progress function error", error);
