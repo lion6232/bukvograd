@@ -4387,3 +4387,20 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
   box-shadow:0 4px 0 #8fb4dd!important;
 }
 </style>
+
+
+<style id="bukvograd-shop-performance">
+/* Shop is a long, multi-panel screen: avoid expensive backdrop blur on mobile GPUs. */
+#app .scr.shop-screen .panel,
+#app .scr.shop-screen .shop-item{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#app .scr.shop-screen .panel{
+  background:linear-gradient(145deg,#fffefa,#e8f4ff)!important;
+  contain:layout paint;
+}
+#app .scr.shop-screen .shop-item{
+  box-shadow:0 2px 0 #c7dced!important;
+}
+</style>
