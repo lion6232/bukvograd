@@ -3928,3 +3928,41 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
   transform:translateY(-50%) scale(.97)!important;
 }
 </style>
+
+
+<style id="bukvograd-levels-plus-final-fix">
+/* Только кнопка «+» рядом со счётчиком монет на экране «Выбор уровня». */
+#app .levels-screen>.hud>.coin>.plus{
+  position:relative!important;
+  display:flex!important;
+  flex:0 0 44px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  width:44px!important;height:44px!important;
+  min-width:44px!important;min-height:44px!important;
+  margin:0!important;padding:0 0 2px!important;
+  border:2px solid #fff!important;
+  border-radius:14px!important;
+  background:linear-gradient(180deg,#a0f77d 0%,#65df4e 28%,#39c43b 66%,#229b32 100%)!important;
+  box-shadow:0 5px 0 #126b27,0 7px 10px rgba(20,75,30,.28),inset 0 2px 0 rgba(255,255,255,.72)!important;
+  color:#fff!important;
+  font-family:'Rubik',system-ui,sans-serif!important;
+  font-size:29px!important;font-weight:900!important;
+  line-height:1!important;
+  -webkit-text-stroke:1px #17672b!important;
+  text-shadow:0 2px 0 rgba(0,45,12,.55),0 0 2px rgba(0,45,12,.35)!important;
+  overflow:visible!important;
+  transform:translateY(0);
+  transition:transform .12s ease,box-shadow .12s ease!important;
+  touch-action:manipulation!important;
+}
+#app .levels-screen>.hud>.coin>.plus::before,
+#app .levels-screen>.hud>.coin>.plus::after{
+  content:none!important;display:none!important;
+}
+#app .levels-screen>.hud>.coin>.plus:active{
+  transform:translateY(3px)!important;
+  box-shadow:0 2px 0 #126b27,0 3px 5px rgba(20,75,30,.24),inset 0 2px 0 rgba(255,255,255,.55)!important;
+}
+</style>
