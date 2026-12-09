@@ -2712,8 +2712,8 @@ async function continueToNextLevel(button){
   interlevelAdBusy=true;
   if(button){button.disabled=true;button.textContent='…'}
   try{
-   await showAdsgramAd();
-   if(valued){
+   const adResult=await showAdsgramAd();
+   if(adResult&&adResult.done===true&&!adResult.error){
     S.levelsSinceAd=0;
     save();
     await syncProgressNow('POST');
