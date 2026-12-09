@@ -2557,7 +2557,7 @@ const DuelsUI={
     let status=d.status;
     if(status==='pending')status=inviterIsMe?'friend':(d.invitee_telegram_id? 'you':'open');
     else if(status==='accepted')status=inviterIsMe?'you':'friend';
-    else if(status==='expired'||status==='declined')status='done';
+    else if(status==='expired'||status==='declined'||status==='completed')status='done';
     const playerId=inviterIsMe?(d.invitee_telegram_id||d.inviter_telegram_id):d.inviter_telegram_id;
     return {...d,status,friend:String(playerId||'—'),playerId:String(playerId||'—'),result:d.status==='expired'?'expired':d.status==='declined'?'loss':undefined};
    });
@@ -2566,7 +2566,7 @@ const DuelsUI={
   finally{this.refreshing=false}
  },
  loadDuels(){return this.duels.slice()},
- finishDuel(id,result='win',time=0,words=0){const duel=this.duels.find(d=>d.id===id);if(!duel)return false;duel.status='done';duel.result=result;duel.time=fmt(time);duel.words=words;return true},
+ finishDuel(id,result='win',time=0,words=0){const duel=this.duels.find(d=>d.id===id);if(duel){duel.status='done';duel.result=result;duel.time=fmt(time);duel.words=words}if(id)callDuelApi({action:'complete',id}).then(()=>this.refreshDuels(false)).catch(error=>console.warn('Duel completion sync failed',error));if(this.activeDuel&&String(this.activeDuel.id||this.activeDuel)===String(id))this.activeDuel=null;return true},
  async createDuel(payload){
   const data=await callDuelApi({action:'create',stake:Number(payload.stake)||0,level_index:Number(payload.level??OP()),mode:E()?'expert':'normal'});
   this.applyWalletCoins(data.wallet_coins);
