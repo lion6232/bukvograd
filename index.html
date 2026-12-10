@@ -4658,4 +4658,10 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
 #app .scr.shop-screen .shop-item{
   box-shadow:0 2px 0 #c7dced!important;
 }
+
+/* HOME CORNER CONTROLS — keep tournament and settings below Telegram's top overlay */
+#app .scr.menu.premium-home button.rating-short,
+#app .scr.menu.premium-home button.settings-short{
+  top:calc(env(safe-area-inset-top) + 76px)!important;
+}
 </style>
