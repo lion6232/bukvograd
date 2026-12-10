@@ -1981,6 +1981,12 @@ const ALPHA={ru:'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭ�
 const pad=n=>String(n).padStart(2,'0');
 const fmt=s=>pad(Math.floor(s/60))+':'+pad(s%60);
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const seededShuffle=(items,seedText)=>{
+ const a=[...items];let seed=String(seedText||'duel').split('').reduce((n,ch)=>((Math.imul(n,33)+ch.charCodeAt(0))>>>0),5381);
+ const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ for(let i=a.length-1;i>0;i--){const j=(rnd()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}
+ return a;
+};
 let toastT;function toast(m){const message=String(m??'').trim();if(!message||message==='undefined'||message==='null')return;const e=$('#toast');e.textContent=message;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
 /* ===== BUKVOGRAD ORIGINAL GAME SOUNDTRACK =====
    Four-bar looping soundtrack: warm pads, plucked arpeggios,
@@ -2235,10 +2241,12 @@ function start(i,daily,duel){
   const duelLang=duel&&['ru','uk','en'].includes(duel.lang)?duel.lang:S.lang;
   const gameExpert=duel?duel.mode==='expert':E();
   const levelList=daily?LEVELS[S.lang]:(duel?(gameExpert?EXPERT_LEVELS:LEVELS)[duelLang]:LV());
-  const b=build(levelList[i]),e=gameExpert&&!daily;let letters=shuf(b.letters);
+  const b=build(levelList[i]),e=gameExpert&&!daily;
+  const shuffle=(items,suffix)=>duel?seededShuffle(items,String(duel.id)+suffix):shuf(items);
+  let letters=shuffle(b.letters,':letters');
   if(e){
-   const al=shuf(ALPHA[duelLang].split('').filter(c=>!b.letters.includes(c)&&!(duelLang==='ru'&&'ЁЪ'.includes(c))));
-   letters=shuf([...letters,...al.slice(0,2)]);
+   const al=shuffle(ALPHA[duelLang].split('').filter(c=>!b.letters.includes(c)&&!(duelLang==='ru'&&'ЁЪ'.includes(c))),':extra');
+   letters=shuffle([...letters,...al.slice(0,2)],':final');
   }
   G={i,daily:!!daily,e,duelId:duel&&duel.id||null,duelLang,words:b.words,cells:b.cells,rows:b.rows,cols:b.cols,letters,bonus:[...new Set([...b.skipped,...bonusWords(duelLang,letters,new Set(b.words.map(x=>x.w)))])],bf:[],used:0,t0:Date.now(),acc:0,serverSessionId:null};
   const activeGame=G;
