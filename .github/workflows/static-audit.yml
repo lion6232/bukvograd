@@ -33,31 +33,31 @@ jobs:
           const errors = [];
 
           // Parse every inline script without executing browser-dependent code.
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
           let inlineCount = 0;
           for (const [index, match] of scripts.entries()) {
-            if (/\\bsrc\\s*=/.test(match[1])) continue;
+            if (/\bsrc\s*=/.test(match[1])) continue;
             inlineCount++;
             try {
-              new vm.Script(match[2], { filename: `index.inline-${index}.js` });
+              new vm.Script(match[2], { filename: 'index.inline-' + index + '.js' });
             } catch (error) {
-              errors.push(`Inline script ${index}: ${error.message}`);
+              errors.push('Inline script ' + index + ': ' + error.message);
             }
           }
 
           // Check explicitly referenced local assets (including case-sensitive paths).
           const assetRefs = new Set(
-            [...html.matchAll(/(?:\\.\\/)?(assets\\/[A-Za-z0-9_./-]+\\.(?:webp|png|jpe?g|svg|mp3|ogg|wav|json|js|css))/g)]
+            [...html.matchAll(/(?:\.\/)?(assets\/[A-Za-z0-9_./-]+\.(?:webp|png|jpe?g|svg|mp3|ogg|wav|json|js|css))/g)]
               .map(match => match[1])
           );
           const missingAssets = [...assetRefs].filter(path => !fs.existsSync(path));
-          for (const path of missingAssets) errors.push(`Missing asset: ${path}`);
+          for (const path of missingAssets) errors.push('Missing asset: ' + path);
 
           // Detect duplicate HTML IDs.
-          const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+          const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
           const seenIds = new Set();
           for (const id of ids) {
-            if (seenIds.has(id)) errors.push(`Duplicate HTML id: ${id}`);
+            if (seenIds.has(id)) errors.push('Duplicate HTML id: ' + id);
             seenIds.add(id);
           }
 
@@ -72,42 +72,42 @@ jobs:
               const ch = html[i];
               if (quote) {
                 if (escaped) { escaped = false; continue; }
-                if (ch === '\\\\') { escaped = true; continue; }
+                if (ch === '\\') { escaped = true; continue; }
                 if (ch === quote) quote = null;
                 continue;
               }
-              if (ch === "'" || ch === '"' || ch === '`') { quote = ch; continue; }
+              if (ch === "'" || ch === '"' || ch.charCodeAt(0) === 96) { quote = ch; continue; }
               if (ch === '{') depth++;
               if (ch === '}' && --depth === 0) { end = i + 1; break; }
             }
             try {
               if (end < 0) throw new Error('Unclosed translation object');
-              const translations = vm.runInNewContext(`(${html.slice(start, end)})`);
+              const translations = vm.runInNewContext('(' + html.slice(start, end) + ')');
               const langs = ['ru', 'uk', 'en'];
               const base = Object.keys(translations.ru || {}).sort().join('|');
               for (const lang of langs) {
                 const keys = Object.keys(translations[lang] || {}).sort().join('|');
-                if (!keys) errors.push(`Translation dictionary missing: ${lang}`);
-                else if (keys !== base) errors.push(`Translation keys differ for ${lang}`);
+                if (!keys) errors.push('Translation dictionary missing: ' + lang);
+                else if (keys !== base) errors.push('Translation keys differ for ' + lang);
               }
               const allKeys = new Set(langs.flatMap(lang => Object.keys(translations[lang] || {})));
-              const usedKeys = new Set([...html.matchAll(/\\bt\\(\\s*['"]([A-Za-z0-9_]+)['"]\\s*\\)/g)].map(match => match[1]));
-              for (const key of usedKeys) if (!allKeys.has(key)) errors.push(`Missing translation key used by t(): ${key}`);
+              const usedKeys = new Set([...html.matchAll(/\bt\(\s*['"]([A-Za-z0-9_]+)['"]\s*\)/g)].map(match => match[1]));
+              for (const key of usedKeys) if (!allKeys.has(key)) errors.push('Missing translation key used by t(): ' + key);
             } catch (error) {
-              errors.push(`Translation audit: ${error.message}`);
+              errors.push('Translation audit: ' + error.message);
             }
           }
 
           // Keep the agreed dictionary rule: no soft/hard sign words in uppercase word literals.
           const signedWords = [...html.matchAll(/["']([А-ЯІЇЄҐA-Z]{3,12})["']/g)]
             .map(match => match[1]).filter(word => /[ЬЪ]/.test(word));
-          if (signedWords.length) errors.push(`Unexpected ь/ъ word literals: ${[...new Set(signedWords)].join(', ')}`);
+          if (signedWords.length) errors.push('Unexpected ь/ъ word literals: ' + [...new Set(signedWords)].join(', '));
 
-          console.log(`Inline scripts parsed: ${inlineCount}`);
-          console.log(`Local asset references checked: ${assetRefs.size}`);
-          console.log(`HTML IDs checked: ${ids.length}`);
+          console.log('Inline scripts parsed: ' + inlineCount);
+          console.log('Local asset references checked: ' + assetRefs.size);
+          console.log('HTML IDs checked: ' + ids.length);
           if (errors.length) {
-            console.error(errors.join('\\n'));
+            console.error(errors.join('\n'));
             process.exit(1);
           }
           console.log('Bukvograd static audit passed.');
