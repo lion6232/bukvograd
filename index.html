@@ -3300,7 +3300,7 @@ document.addEventListener('click',e=>{
     case 'start':start(+d.i);break;
     case 'daily':if(S.daily===today()){toast(t('dailyDone'));break}start((()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%LEVELS[S.lang].length})(),true);break;
     case 'expertRetry':closeM();start(G.i);break;
-    case 'retryWin':closeM();if(G&&!G.daily&&!G.serverSessionId)G.serverSessionPromise=startVerifiedLevel(G.e?'expert':'normal',G.i,G.duelLang||S.lang,G.duelId||null).then(session=>{const game=G,id=session&&session.session_id||null;if(game){game.serverSessionId=id;if(session&&Array.isArray(session.words)&&applyVerifiedLevelWords(game,session.words)){toast(S.lang==='uk'?'Список рівня оновлено. Пройди його ще раз.':S.lang==='en'?'Level data updated. Please solve it again.':'Список уровня обновлён. Пройди его ещё раз.');return null}}return id});win();break;
+    case 'retryWin':{closeM();const game=G;if(game&&!game.daily&&!game.serverSessionId){game.serverSessionPromise=startVerifiedLevel(game.e?'expert':'normal',game.i,game.duelLang||S.lang,game.duelId||null).then(session=>{const id=session&&session.session_id||null;if(G!==game)return null;game.serverSessionId=id;if(session&&Array.isArray(session.words)&&applyVerifiedLevelWords(game,session.words)){toast(S.lang==='uk'?'Список рівня оновлено. Пройди його ще раз.':S.lang==='en'?'Level data updated. Please solve it again.':'Список уровня обновлён. Пройди его ещё раз.');return null}return id});game.serverSessionPromise.then(id=>{if(id&&G===game)win()})}break;}
     case 'pause':pauseM();break;
     case 'resume':G.t0=Date.now();G.paused=false;closeM();break;
     case 'tolv':closeM();go('levels');break;
