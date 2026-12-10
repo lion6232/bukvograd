@@ -195,6 +195,21 @@ Deno.serve(async req=>{
       const byId=new Map<string,any>();
       for(const duel of [...ownDuels,...openDuels])byId.set(String(duel.id),duel);
       const duels=Array.from(byId.values()).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+      const opponentIds=Array.from(new Set(duels.map((duel:any)=>String(duel.inviter_telegram_id)===auth.id?duel.invitee_telegram_id:duel.inviter_telegram_id).filter((id:any)=>id&&/^\d+$/.test(String(id))).map(String)));
+      if(opponentIds.length){
+        const profileUrl=url.replace(/\/$/,"")+"/rest/v1/duel_player_stats?telegram_user_id=in.("+opponentIds.map(encodeURIComponent).join(",")+")&select=telegram_user_id,first_name,username";
+        const profilesResponse=await fetch(profileUrl,{headers});
+        if(profilesResponse.ok){
+          const profiles=await profilesResponse.json();
+          const profileMap=new Map((Array.isArray(profiles)?profiles:[]).map((profile:any)=>[String(profile.telegram_user_id),profile]));
+          for(const duel of duels){
+            const opponentId=String(duel.inviter_telegram_id)===auth.id?duel.invitee_telegram_id:duel.inviter_telegram_id;
+            const profile=profileMap.get(String(opponentId));
+            duel.opponent_first_name=profile?.first_name||duel.inviter_first_name||null;
+            duel.opponent_username=profile?.username||duel.inviter_username||null;
+          }
+        }else console.warn("Could not load duel opponent profiles",profilesResponse.status);
+      }
       const progress=await fetch(url.replace(/\/$/,"")+"/rest/v1/player_progress?telegram_user_id=eq."+encodeURIComponent(auth.id)+"&select=state&limit=1",{headers});
       if(!progress.ok) throw new Error("Wallet read failed: "+progress.status);
       const progressRows=await progress.json();
