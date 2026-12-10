@@ -145,7 +145,7 @@ Deno.serve(async(req:Request)=>{
     :{p_telegram_user_id:user.id,p_mode:mode,p_level_index:index,p_expected_words:canonicalWords};
    const r=await fetch(base+rpcName,{method:"POST",headers,body:JSON.stringify(params)});
    const t=await r.text();if(!r.ok){console.warn("Verified level start rejected",r.status,t);return response({error:"Could not start verified level"},409)}
-   const id=JSON.parse(t);return response({ok:true,session_id:id});
+   const id=JSON.parse(t);return response({ok:true,session_id:id,words:canonicalWords});
   }
   if(action==="progress"){
    const sessionId=String(body.session_id||""),duelId=String(body.duel_id||""),word=String(body.word||"").normalize("NFC").toLocaleUpperCase();
