@@ -1920,6 +1920,7 @@ async function callDuelApi(payload){
   return data;
 }
 async function reportDuelWord(game,word){if(!game||!game.duelId)return;try{const sessionId=game.serverSessionId||await game.serverSessionPromise;if(!sessionId||G!==game)return;const headers=telegramProgressHeaders();if(!headers)return;await fetch(LEVEL_VERIFY_API,{method:'POST',headers,body:JSON.stringify({action:'progress',session_id:sessionId,duel_id:game.duelId,word})});}catch(error){console.warn('Duel word progress sync failed',error)}}
+function queueDuelWord(game,word){if(!game||!game.duelId)return;game.duelProgressPending=game.duelProgressPending||[];const task=reportDuelWord(game,word);game.duelProgressPending.push(task);task.finally(()=>{game.duelProgressPending=game.duelProgressPending.filter(x=>x!==task)});}
 async function refreshDuelLiveProgress(){const game=G;if(!game||!game.duelId||game.over||game.duelProgressBusy)return;game.duelProgressBusy=true;try{const data=await callDuelApi({action:'progress',id:game.duelId});if(G!==game)return;game.duelOpponentProgress=Number(data.opponent_found_words)||0;game.duelOpponentFinished=!!data.opponent_finished;const mine=Number(data.my_found_words)||0,total=game.words.length,opponent=game.duelOpponentProgress;const state=data.opponent_finished?t('duelOpponentFinished'):mine>opponent?t('duelAhead'):mine<opponent?t('duelBehind'):t('duelTied');const el=document.getElementById('duel-live-progress');if(el)el.innerHTML='<span>'+t('duelYou')+': '+mine+'/'+total+'</span><span>'+t('duelOpponent')+': '+opponent+'/'+total+'</span><b>'+state+'</b>';}catch(error){console.warn('Live duel progress unavailable',error)}finally{game.duelProgressBusy=false}}
 async function syncProgressNow(method='POST',keepalive=false){
   const headers=telegramProgressHeaders();
@@ -2311,12 +2312,12 @@ function submit(wd){
   wd=String(wd||'').normalize('NFC').toLocaleUpperCase();
   const reverseWord=[...wd].reverse().join('');
   const w=G.words.find(x=>x.w===wd||x.w===reverseWord);
-  if(w){if(w.found){toast(t('found'));beep(250);return}w.cells.forEach(c=>c.open=true);if(G.duelId)reportDuelWord(G,w.w);beep(760,.18);check();if(!G.over)toast(t('wordFound'))}
+  if(w){if(w.found){toast(t('found'));beep(250);return}w.cells.forEach(c=>c.open=true);beep(760,.18);check();if(!G.over)toast(t('wordFound'))}
   else if(G.bonus.includes(wd)||G.bonus.includes(reverseWord)){const bonus=G.bonus.includes(wd)?wd:reverseWord;if(G.bf.includes(bonus)){toast(t('found'));return}G.bf.push(bonus);S.bonusSeen=S.bonusSeen||{};const seenB=S.bonusSeen[S.lang]=S.bonusSeen[S.lang]||[];if(!seenB.includes(bonus)){seenB.push(bonus);S.coins+=5;$('#cn').textContent=S.coins;toast('+5 🪙 '+t('bonus'))}else toast(t('bonus'));save();beep(900,.2)}
   else{const e=$('#wheel');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');beep(180,.2,'square',.04)}
 }
 function check(){
-  G.words.forEach(w=>{if(!w.found&&w.cells.every(c=>c.open))w.found=true});
+  G.words.forEach(w=>{if(!w.found&&w.cells.every(c=>c.open)){w.found=true;if(G.duelId)queueDuelWord(G,w.w)}});
   drawGrid();updateProgress();
   if(G.words.every(w=>w.found)){G.over=true;setTimeout(win,650)}
 }
@@ -2334,7 +2335,8 @@ async function win(){
       if(G!==game)return;
       if(!sessionId)throw new Error('No server level session');
       game.serverSessionId=sessionId;
-      verified=await completeVerifiedLevel(game);
+      if(game.duelProgressPending&&game.duelProgressPending.length)await Promise.allSettled([...game.duelProgressPending]);
+       verified=await completeVerifiedLevel(game);
       if(!verified)throw new Error('Server did not verify the level');
     }catch(error){
       game.verifying=false;
