@@ -2481,10 +2481,11 @@ function start(i,daily,duel){
   G={i,daily:!!daily,e,duelId:duel&&duel.id||null,duelLang,words:b.words,cells:b.cells,rows:b.rows,cols:b.cols,letters,bonus:[...new Set([...b.skipped,...bonusWords(duelLang,letters,new Set(b.words.map(x=>x.w)))])],bf:[],used:0,t0:Date.now(),acc:0,serverSessionId:null,duelProgressBusy:false,duelOpponentProgress:0,duelOpponentFinished:false};
   const activeGame=G;
   const alreadyCompleted=!duel&&!daily&&!!((e?S.starsE:S.stars)[i]);
-  // Do not accept a swipe while the server may still replace the level's verified word layout.
-  G.inputReady=daily||alreadyCompleted;
+  // Keep the board playable immediately; only replace its layout if the player has not started interacting.
+  G.inputReady=true;
+  G.inputStarted=false;
   G.serverSessionPromise=(!daily&&(!alreadyCompleted||duel))
-    ?startVerifiedLevel(e?'expert':'normal',i,duelLang,duel&&duel.id||null).then(session=>{const id=session&&session.session_id||null;if(G===activeGame){G.serverSessionId=id;if(session&&Array.isArray(session.words))applyVerifiedLevelWords(activeGame,session.words);activeGame.inputReady=true}return id})
+    ?startVerifiedLevel(e?'expert':'normal',i,duelLang,duel&&duel.id||null).then(session=>{const id=session&&session.session_id||null;if(G===activeGame){G.serverSessionId=id;if(session&&Array.isArray(session.words)&&!activeGame.inputStarted)applyVerifiedLevelWords(activeGame,session.words)}return id})
     :Promise.resolve(null);
   go('game');
   if(!S.tutorialSeenByLang[S.lang]){M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/puzzle.webp"> ${t('tutorialTitle')}</b></div><div style="font-size:18px;line-height:1.5;text-align:center;padding:8px 4px">${t('tutorialText')}</div><button class="btn g" data-a="tutorialDone">${t('tutorialOk')}</button></div>`);}
@@ -2539,7 +2540,7 @@ A.game=()=>{
     for(let k=1;k<=steps;k++){const f=k/steps;addHit(hit([pt[0]+dx*f,pt[1]+dy*f]))}
     pt=p;
   };
-  w.onpointerdown=e=>{if(G.inputReady===false){toast(S.lang==='uk'?'Зачекай, рівень ще завантажується':S.lang==='en'?'Please wait, the level is still loading':'Подожди, уровень ещё загружается');return}const p=pos(e),i=hit(p);if(i<0)return;down=true;try{w.setPointerCapture(e.pointerId)}catch(x){}sel=[i];pt=p;beep(520,.05);draw()};
+  w.onpointerdown=e=>{const p=pos(e),i=hit(p);if(i<0)return;G.inputStarted=true;down=true;try{w.setPointerCapture(e.pointerId)}catch(x){}sel=[i];pt=p;beep(520,.05);draw()};
   w.onpointermove=e=>{if(!down)return;extend(pos(e));draw()};
   const up=e=>{if(!down)return;if(e&&Number.isFinite(e.clientX))extend(pos(e));down=false;pt=null;const wd=sel.map(i=>G.letters[i]).join('');sel=[];draw();submit(wd)};
   w.onpointerup=up;
