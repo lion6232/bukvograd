@@ -131,6 +131,24 @@ Deno.serve(async req=>{
       }
       return reply(await q.json());
     }
+    if(body.action==="progress"){
+      const id=String(body.id||"");
+      if(!/^[0-9a-f-]{36}$/i.test(id))return reply({error:"Invalid duel ID"},400);
+      const duel=await getById(id);
+      if(!duel||duel.status!=="accepted"||![String(duel.inviter_telegram_id),String(duel.invitee_telegram_id)].includes(auth.id))return reply({error:"Duel is not active"},409);
+      const inviterIsMe=String(duel.inviter_telegram_id)===auth.id;
+      const mySession=inviterIsMe?duel.inviter_level_session_id:duel.invitee_level_session_id;
+      const opponentSession=inviterIsMe?duel.invitee_level_session_id:duel.inviter_level_session_id;
+      const readSession=async(sessionId:string|null)=>{
+        if(!sessionId)return {found:0,finished:false};
+        const q=await fetch(url.replace(/\/$/,"")+"/rest/v1/player_level_sessions?session_id=eq."+encodeURIComponent(sessionId)+"&select=duel_found_words,completed_at&limit=1",{headers});
+        if(!q.ok)throw new Error("Duel progress read failed: "+q.status);
+        const rows=await q.json(),row=rows[0];
+        return {found:Array.isArray(row?.duel_found_words)?row.duel_found_words.length:0,finished:!!row?.completed_at};
+      };
+      const [mine,opponent]=await Promise.all([readSession(mySession),readSession(opponentSession)]);
+      return reply({my_found_words:mine.found,opponent_found_words:opponent.found,my_finished:mine.finished,opponent_finished:opponent.finished});
+    }
     if(body.action==="complete"){
       await expireMatches();
       const id=String(body.id||""),sessionId=String(body.session_id||"");
