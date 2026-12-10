@@ -2157,7 +2157,7 @@ window.addEventListener('pagehide',flushProgressSync);
 function queueProgressSync(){
   if(progressResetting||!telegramProgressHeaders())return;
   clearTimeout(progressSyncTimer);
-  progressSyncTimer=setTimeout(()=>syncProgressNow('POST'),500);
+  progressSyncTimer=setTimeout(()=>syncProgressNow('POST'),1200);
 }
 // Legacy S.townRestored data remains untouched in existing local/cloud saves.
 const save=()=>{if(progressResetting)return;try{S._localUpdatedAt=Date.now();localStorage.setItem('bukvograd1',JSON.stringify(S));queueProgressSync()}catch(e){}};
