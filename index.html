@@ -2608,9 +2608,21 @@ const DuelsUI={
   return data;
  },
  async createDuel(payload){
-  const data=await callDuelApi({action:'create',stake:Number(payload.stake)||0,level_index:Number(payload.level??OP()),mode:E()?'expert':'normal',lang:S.lang});
-  this.applyWalletCoins(data.wallet_coins);
-  this.challengeId=data.duel.id;this.lastChallenge=data.duel;this.challengeInProgress=true;return data.duel;
+  if(this.createPromise)return this.createPromise;
+  const stake=Number(payload.stake)||0,level=Number(payload.level??OP()),mode=E()?'expert':'normal',lang=S.lang;
+  const requestKey=[stake,level,mode,lang].join('|');
+  if(this.createRequestKey!==requestKey){
+   this.createRequestKey=requestKey;
+   this.createRequestId='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+  }
+  this.createPromise=(async()=>{
+   const data=await callDuelApi({action:'create',stake,level_index:level,mode,lang,request_id:this.createRequestId});
+   this.applyWalletCoins(data.wallet_coins);
+   this.challengeId=data.duel.id;this.lastChallenge=data.duel;this.challengeInProgress=true;
+   this.createRequestId=null;this.createRequestKey=null;
+   return data.duel;
+  })();
+  try{return await this.createPromise}finally{this.createPromise=null}
  },
  async cancelInvitation(id){
   try{

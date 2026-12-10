@@ -62,12 +62,13 @@ Deno.serve(async req=>{
     if(body.action==="create"){
       await expire();
       await expireMatches();
-      const stake=Number(body.stake),level=Number(body.level_index),mode=body.mode==="expert"?"expert":"normal",lang=String(body.lang||"");
-      if(![0,10,50].includes(stake)||!Number.isInteger(level)||level<0||level>999||!["ru","uk","en"].includes(lang)) return reply({error:"Invalid duel settings"},400);
+      const stake=Number(body.stake),level=Number(body.level_index),mode=body.mode==="expert"?"expert":"normal",lang=String(body.lang||""),requestId=String(body.request_id||"");
+      if(![0,10,50].includes(stake)||!Number.isInteger(level)||level<0||level>999||!["ru","uk","en"].includes(lang)
+         ||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) return reply({error:"Invalid duel settings"},400);
       const user=auth.user;
       const q=await fetch(url.replace(/\/$/,"")+"/rest/v1/rpc/create_duel_invitation",{method:"POST",headers,body:JSON.stringify({
         p_telegram_user_id:auth.id,p_first_name:String(user.first_name||"Игрок").slice(0,64),
-        p_username:user.username?String(user.username).slice(0,64):null,p_stake:stake,p_level_index:level,p_mode:mode,p_lang:lang
+        p_username:user.username?String(user.username).slice(0,64):null,p_stake:stake,p_level_index:level,p_mode:mode,p_lang:lang,p_request_id:requestId
       })});
       if(!q.ok){const detail=await q.text();console.error("Duel create failed",q.status,detail);return reply({error:detail.includes("Not enough coins")?"Not enough coins":"Could not create duel"},409)}
       return reply(await q.json());
