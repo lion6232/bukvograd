@@ -55,7 +55,7 @@ Deno.serve(async req=>{
       if(!q.ok) throw new Error("Duel match expiry check failed: "+q.status);
     };
     const getById=async(id:string)=>{
-      const q=await fetch(base+"?id=eq."+encodeURIComponent(id)+"&select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,lang,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at,inviter_level_session_id,invitee_level_session_id,match_started_at,match_deadline_at,inviter_submitted_at,invitee_submitted_at,inviter_score,invitee_score,inviter_words,invitee_words,inviter_time_ms,invitee_time_ms,winner_telegram_id,settled_at", {headers});
+      const q=await fetch(base+"?id=eq."+encodeURIComponent(id)+"&select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,lang,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at,inviter_level_session_id,invitee_level_session_id,match_started_at,match_deadline_at,inviter_submitted_at,invitee_submitted_at,inviter_score,invitee_score,inviter_words,invitee_words,inviter_time_ms,invitee_time_ms,winner_telegram_id,settled_at,rating_delta_inviter,rating_delta_invitee,rating_applied_at", {headers});
       if(!q.ok) throw new Error("Database read failed: "+q.status);
       const rows=await q.json();return rows[0]||null;
     };
@@ -71,7 +71,12 @@ Deno.serve(async req=>{
         p_username:user.username?String(user.username).slice(0,64):null,p_stake:stake,p_level_index:level,p_mode:mode,p_lang:lang,p_request_id:requestId
       })});
       if(!q.ok){const detail=await q.text();console.error("Duel create failed",q.status,detail);return reply({error:detail.includes("Not enough coins")?"Not enough coins":"Could not create duel"},409)}
-      return reply(await q.json());
+      const created=await q.json();
+      const profile=await fetch(url.replace(/\/$/,"")+"/rest/v1/rpc/upsert_duel_player_profile",{
+        method:"POST",headers,body:JSON.stringify({p_telegram_user_id:auth.id,p_first_name:String(user.first_name||"Игрок").slice(0,64),p_username:user.username?String(user.username).slice(0,64):null})
+      });
+      if(!profile.ok)console.warn("Duel creator profile update failed",profile.status,await profile.text());
+      return reply(created);
     }
     if(body.action==="get"){
       await expire();
@@ -101,7 +106,13 @@ Deno.serve(async req=>{
         if(detail.includes("cannot accept your own")) return reply({error:"You cannot accept your own invitation"},409);
         return reply({error:"Could not accept invitation"},500);
       }
-      return reply(await q.json());
+      const accepted=await q.json();
+      const user=auth.user;
+      const profile=await fetch(url.replace(/\/$/,"")+"/rest/v1/rpc/upsert_duel_player_profile",{
+        method:"POST",headers,body:JSON.stringify({p_telegram_user_id:auth.id,p_first_name:String(user.first_name||"Игрок").slice(0,64),p_username:user.username?String(user.username).slice(0,64):null})
+      });
+      if(!profile.ok)console.warn("Duel player profile update failed",profile.status,await profile.text());
+      return reply(accepted);
     }
     if(body.action==="cancel"){
       await expire();
@@ -137,10 +148,21 @@ Deno.serve(async req=>{
       }
       return reply(await q.json());
     }
+    if(body.action==="ranking"){
+      const statsBase=url.replace(/\/$/,"")+"/rest/v1/duel_player_stats";
+      const fields="select=telegram_user_id,first_name,username,rating,matches,wins,losses,draws,current_streak,best_streak";
+      const [playersResponse,meResponse]=await Promise.all([
+        fetch(statsBase+"?matches=gt.0&"+fields+"&order=rating.desc,wins.desc,matches.desc&limit=50",{headers}),
+        fetch(statsBase+"?telegram_user_id=eq."+encodeURIComponent(auth.id)+"&"+fields+"&limit=1",{headers})
+      ]);
+      if(!playersResponse.ok||!meResponse.ok)return reply({error:"Could not load duel rating"},500);
+      const [players,meRows]=await Promise.all([playersResponse.json(),meResponse.json()]);
+      return reply({players,me:meRows[0]||null});
+    }
     if(body.action==="list"){
       await expire();
       await expireMatches();
-      const fields="select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,lang,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at,inviter_level_session_id,invitee_level_session_id,match_started_at,match_deadline_at,inviter_submitted_at,invitee_submitted_at,inviter_score,invitee_score,inviter_words,invitee_words,inviter_time_ms,invitee_time_ms,winner_telegram_id,settled_at";
+      const fields="select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,lang,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at,inviter_level_session_id,invitee_level_session_id,match_started_at,match_deadline_at,inviter_submitted_at,invitee_submitted_at,inviter_score,invitee_score,inviter_words,invitee_words,inviter_time_ms,invitee_time_ms,winner_telegram_id,settled_at,rating_delta_inviter,rating_delta_invitee,rating_applied_at";
       const ownFilter="or=(inviter_telegram_id.eq."+auth.id+",invitee_telegram_id.eq."+auth.id+")";
       const now=encodeURIComponent(new Date().toISOString());
       const [ownResponse,openResponse]=await Promise.all([
