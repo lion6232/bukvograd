@@ -197,11 +197,11 @@ Deno.serve(async req=>{
       const duels=Array.from(byId.values()).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
       const opponentIds=Array.from(new Set(duels.map((duel:any)=>String(duel.inviter_telegram_id)===auth.id?duel.invitee_telegram_id:duel.inviter_telegram_id).filter((id:any)=>id&&/^\d+$/.test(String(id))).map(String)));
       if(opponentIds.length){
-        const profileUrl=url.replace(/\/$/,"")+"/rest/v1/duel_player_stats?telegram_user_id=in.("+opponentIds.map(encodeURIComponent).join(",")+")&select=telegram_user_id,first_name,username";
+        const profileUrl=url.replace(/\/$/,"")+"/rest/v1/player_progress?telegram_user_id=in.("+opponentIds.map(encodeURIComponent).join(",")+")&select=telegram_user_id,telegram_first_name,telegram_last_name,telegram_username";
         const profilesResponse=await fetch(profileUrl,{headers});
         if(profilesResponse.ok){
           const profiles=await profilesResponse.json();
-          const profileMap=new Map((Array.isArray(profiles)?profiles:[]).map((profile:any)=>[String(profile.telegram_user_id),profile]));
+          const profileMap=new Map((Array.isArray(profiles)?profiles:[]).map((profile:any)=>[String(profile.telegram_user_id),{first_name:profile.telegram_first_name,last_name:profile.telegram_last_name,username:profile.telegram_username}]));
           for(const duel of duels){
             const opponentId=String(duel.inviter_telegram_id)===auth.id?duel.invitee_telegram_id:duel.inviter_telegram_id;
             const profile=profileMap.get(String(opponentId));
