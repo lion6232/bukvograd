@@ -147,6 +147,13 @@ Deno.serve(async(req:Request)=>{
    const t=await r.text();if(!r.ok){console.warn("Verified level start rejected",r.status,t);return response({error:"Could not start verified level"},409)}
    const id=JSON.parse(t);return response({ok:true,session_id:id});
   }
+  if(action==="progress"){
+   const sessionId=String(body.session_id||""),duelId=String(body.duel_id||""),word=String(body.word||"").normalize("NFC").toLocaleUpperCase();
+   if(!/^[0-9a-f-]{36}$/i.test(sessionId)||!/^[0-9a-f-]{36}$/i.test(duelId)||!word||word.length>9)return response({error:"Invalid duel progress"},400);
+   const r=await fetch(base+"record_duel_word",{method:"POST",headers,body:JSON.stringify({p_telegram_user_id:user.id,p_session_id:sessionId,p_duel_id:duelId,p_word:word})});
+   const t=await r.text();if(!r.ok){console.warn("Duel progress rejected",r.status,t);return response({error:"Could not save duel progress"},409)}
+   return response({ok:true,found_words:Number(JSON.parse(t))||0});
+  }
   if(action==="complete"){
    const sessionId=String(body.session_id||""),duelId=body.duel_id?String(body.duel_id):"";
    if(!/^[0-9a-f-]{36}$/i.test(sessionId)||!Array.isArray(body.words)||body.words.length<2||body.words.length>5||!body.words.every((w:any)=>typeof w==="string"))return response({error:"Invalid completion"},400);
