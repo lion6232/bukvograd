@@ -105,6 +105,8 @@ async function getTelegramProfile(id: string, botToken: string) {
   }
 }
 
+let rankingCache: { expiresAt: number; ranked: any[] } | null = null;
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "GET") return response({ error: "Method not allowed" }, 405);
@@ -126,19 +128,76 @@ Deno.serve(async (req: Request) => {
     const currentUser = await verifyTelegram(initData, botToken);
     if (!currentUser) return response({ error: "Invalid or expired Telegram session" }, 401);
 
-    const base = supabaseUrl.replace(/\/$/, "") + "/rest/v1/player_progress";
-    const headers = { apikey: secretKey, "Content-Type": "application/json" };
-    const query = new URLSearchParams({
-      select: "telegram_user_id,state,telegram_first_name,telegram_last_name,telegram_username,updated_at",
-    });
-    const rows: any[] = [];
-    for (let offset = 0; ; offset += 1000) {
-      const result = await fetch(base + "?" + query.toString(), {
-        headers: { ...headers, "Range": offset + "-" + (offset + 999) },
+    const requestedPage = Number(new URL(req.url).searchParams.get("page") || 0);
+    const page = Number.isFinite(requestedPage) ? Math.max(0, Math.min(100000, Math.floor(requestedPage))) : 0;
+    const nowMs = Date.now();
+    let ranked: any[];
+
+    if (rankingCache && rankingCache.expiresAt > nowMs) {
+      ranked = rankingCache.ranked;
+    } else {
+      const base = supabaseUrl.replace(/\/$/, "") + "/rest/v1/player_progress";
+      const headers = { apikey: secretKey, "Content-Type": "application/json" };
+      const query = new URLSearchParams({
+        select: "telegram_user_id,state,telegram_first_name,telegram_last_name,telegram_username,updated_at",
       });
-      if (!result.ok) {
-        console.error("Player ranking read failed", result.status, await result.text());
-        return response({ error: "Could not load player ranking" }, 500);
+      const rows: any[] = [];
+      for (let offset = 0; ; offset += 1000) {
+        const result = await fetch(base + "?" + query.toString(), {
+          headers: { ...headers, "Range": offset + "-" + (offset + 999) },
+        });
+        if (!result.ok) {
+          console.error("Player ranking read failed", result.status, await result.text());
+          return response({ error: "Could not load player ranking" }, 500);
+        }
+        const pageRows = await result.json();
+        if (!Array.isArray(pageRows)) {
+          console.error("Player ranking returned an invalid page");
+          return response({ error: "Could not load player ranking" }, 500);
+        }
+        rows.push(...pageRows);
+        if (pageRows.length < 1000) break;
+      }
+
+      ranked = rows.map((row: any) => {
+        const state = row.state && typeof row.state === "object" ? row.state : {};
+        const stars = countStars(state.stars) + countStars(state.starsE);
+        const coins = Number(state.coins);
+        return {
+          id: String(row.telegram_user_id),
+          first_name: clean(row.telegram_first_name, 64),
+          last_name: clean(row.telegram_last_name, 64),
+          username: clean(row.telegram_username, 32),
+          points: stars * 150 + (Number.isFinite(coins) ? Math.max(0, Math.floor(coins)) : 0),
+          updated_at: row.updated_at || "",
+        };
+      }).sort((a: any, b: any) =>
+        b.points - a.points || String(a.updated_at).localeCompare(String(b.updated_at))
+      ).map((player: any, index: number) => ({ ...player, rank: index + 1 }));
+
+      // Reuse the computed leaderboard briefly instead of rereading every player's save on each visit.
+      rankingCache = { ranked, expiresAt: nowMs + 30_000 };
+    }
+
+    const own = ranked.find((player: any) => player.id === currentUser.id);
+    // Telegram supplies the current player's profile in the signed initData; no per-player Bot API calls.
+    if (own) {
+      own.first_name = currentUser.first_name || own.first_name;
+      own.last_name = currentUser.last_name || own.last_name;
+      own.username = currentUser.username || own.username;
+    }
+    const totalPlayers = ranked.length;
+    const players = ranked.slice(page * 10, page * 10 + 10).map((player: any) => ({
+      rank: player.rank,
+      name: [player.first_name, player.last_name].filter(Boolean).join(" ") ||
+        (player.username ? "@" + player.username : "Игрок"),
+      username: player.username || null,
+      points: player.points,
+      is_me: player.id === currentUser.id,
+    }));
+    const mine = own ? { rank: own.rank, points: own.points } : null;
+
+    return response({ error: "Could not load player ranking" }, 500);
       }
       const page = await result.json();
       if (!Array.isArray(page)) {
@@ -222,7 +281,9 @@ Deno.serve(async (req: Request) => {
       players,
       my_rank: mine?.rank ?? null,
       my_points: mine?.points ?? 0,
-      total_players: ranked.length,
+      total_players: totalPlayers,
+      page,
+      page_size: 10,
     });
   } catch (error) {
     console.error("Unexpected player ranking error", error);
