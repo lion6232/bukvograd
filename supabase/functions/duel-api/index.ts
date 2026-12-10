@@ -51,18 +51,18 @@ Deno.serve(async req=>{
       if(!q.ok) throw new Error("Duel expiry check failed: "+q.status);
     };
     const getById=async(id:string)=>{
-      const q=await fetch(base+"?id=eq."+encodeURIComponent(id)+"&select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at,match_started_at,match_deadline_at,inviter_submitted_at,invitee_submitted_at,inviter_score,invitee_score,inviter_words,invitee_words,inviter_time_ms,invitee_time_ms,winner_telegram_id,settled_at", {headers});
+      const q=await fetch(base+"?id=eq."+encodeURIComponent(id)+"&select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,lang,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at,inviter_level_session_id,invitee_level_session_id,match_started_at,match_deadline_at,inviter_submitted_at,invitee_submitted_at,inviter_score,invitee_score,inviter_words,invitee_words,inviter_time_ms,invitee_time_ms,winner_telegram_id,settled_at", {headers});
       if(!q.ok) throw new Error("Database read failed: "+q.status);
       const rows=await q.json();return rows[0]||null;
     };
     if(body.action==="create"){
       await expire();
-      const stake=Number(body.stake),level=Number(body.level_index),mode=body.mode==="expert"?"expert":"normal";
-      if(![0,10,50].includes(stake)||!Number.isInteger(level)||level<0||level>10000) return reply({error:"Invalid duel settings"},400);
+      const stake=Number(body.stake),level=Number(body.level_index),mode=body.mode==="expert"?"expert":"normal",lang=String(body.lang||"");
+      if(![0,10,50].includes(stake)||!Number.isInteger(level)||level<0||level>999||!["ru","uk","en"].includes(lang)) return reply({error:"Invalid duel settings"},400);
       const user=auth.user;
       const q=await fetch(url.replace(/\/$/,"")+"/rest/v1/rpc/create_duel_invitation",{method:"POST",headers,body:JSON.stringify({
         p_telegram_user_id:auth.id,p_first_name:String(user.first_name||"Игрок").slice(0,64),
-        p_username:user.username?String(user.username).slice(0,64):null,p_stake:stake,p_level_index:level,p_mode:mode
+        p_username:user.username?String(user.username).slice(0,64):null,p_stake:stake,p_level_index:level,p_mode:mode,p_lang:lang
       })});
       if(!q.ok){const detail=await q.text();console.error("Duel create failed",q.status,detail);return reply({error:detail.includes("Not enough coins")?"Not enough coins":"Could not create duel"},409)}
       return reply(await q.json());
@@ -96,19 +96,24 @@ Deno.serve(async req=>{
       return reply(await q.json());
     }
     if(body.action==="complete"){
-      const id=String(body.id||"");
-      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return reply({error:"Invalid duel ID"},400);
-      const q=await fetch(base+"?id=eq."+encodeURIComponent(id)+"&status=eq.accepted&or=(inviter_telegram_id.eq."+encodeURIComponent(auth.id)+",invitee_telegram_id.eq."+encodeURIComponent(auth.id)+")",{method:"PATCH",headers,body:JSON.stringify({status:"completed",updated_at:new Date().toISOString()})});
-      if(!q.ok){console.error("Duel complete failed",q.status,await q.text());return reply({error:"Could not complete duel"},500)}
-      const rows=await q.json();
-      if(rows[0])return reply({duel:rows[0]});
-      const current=await getById(id);
-      if(current&&current.status==="completed"&&(String(current.inviter_telegram_id)===auth.id||String(current.invitee_telegram_id)===auth.id))return reply({duel:current});
-      return reply({error:"Duel is not active"},409);
+      const id=String(body.id||""),sessionId=String(body.session_id||"");
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
+         ||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)) return reply({error:"Invalid duel result"},400);
+      const q=await fetch(url.replace(/\/$/,"")+"/rest/v1/rpc/submit_duel_result",{
+        method:"POST",headers,body:JSON.stringify({p_duel_id:id,p_telegram_user_id:auth.id,p_session_id:sessionId})
+      });
+      if(!q.ok){
+        const detail=await q.text();
+        console.error("Duel result submission failed",q.status,detail);
+        if(detail.includes("Verified duel level is not completed")) return reply({error:"Complete the duel level first"},409);
+        if(detail.includes("not active")||detail.includes("not a participant")) return reply({error:"Duel is not active"},409);
+        return reply({error:"Could not submit duel result"},500);
+      }
+      return reply(await q.json());
     }
     if(body.action==="list"){
       await expire();
-      const fields="select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at";
+      const fields="select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,lang,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at,inviter_level_session_id,invitee_level_session_id,match_started_at,match_deadline_at,inviter_submitted_at,invitee_submitted_at,inviter_score,invitee_score,inviter_words,invitee_words,inviter_time_ms,invitee_time_ms,winner_telegram_id,settled_at";
       const ownFilter="or=(inviter_telegram_id.eq."+auth.id+",invitee_telegram_id.eq."+auth.id+")";
       const now=encodeURIComponent(new Date().toISOString());
       const [ownResponse,openResponse]=await Promise.all([

@@ -133,21 +133,31 @@ Deno.serve(async(req:Request)=>{
   const base=supabaseUrl.replace(/\/$/,"")+"/rest/v1/rpc/";
   const headers={apikey:secretKey,"Content-Type":"application/json"};
   if(action==="start"){
-   const lang=body.lang,mode=body.mode,index=Number(body.level_index);
+   const lang=body.lang,mode=body.mode,index=Number(body.level_index),duelId=body.duel_id?String(body.duel_id):"";
    if(!["ru","uk","en"].includes(lang)||!["normal","expert"].includes(mode)||!Number.isInteger(index)||index<0||index>=1000)return response({error:"Invalid level"},400);
+   if(duelId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(duelId))return response({error:"Invalid duel"},400);
    const words=getLevels(lang,mode==="expert")[index];
    if(!words||words.length<2)return response({error:"Level unavailable"},404);
    const canonicalWords=[...words].sort((a,b)=>b.length-a.length);
-   const r=await fetch(base+"start_verified_level",{method:"POST",headers,body:JSON.stringify({p_telegram_user_id:user.id,p_mode:mode,p_level_index:index,p_expected_words:canonicalWords})});
+   const rpcName=duelId?"start_duel_verified_level":"start_verified_level";
+   const params=duelId
+    ?{p_telegram_user_id:user.id,p_duel_id:duelId,p_mode:mode,p_level_index:index,p_lang:lang,p_expected_words:canonicalWords}
+    :{p_telegram_user_id:user.id,p_mode:mode,p_level_index:index,p_expected_words:canonicalWords};
+   const r=await fetch(base+rpcName,{method:"POST",headers,body:JSON.stringify(params)});
    const t=await r.text();if(!r.ok){console.warn("Verified level start rejected",r.status,t);return response({error:"Could not start verified level"},409)}
    const id=JSON.parse(t);return response({ok:true,session_id:id});
   }
   if(action==="complete"){
-   const sessionId=String(body.session_id||"");
+   const sessionId=String(body.session_id||""),duelId=body.duel_id?String(body.duel_id):"";
    if(!/^[0-9a-f-]{36}$/i.test(sessionId)||!Array.isArray(body.words)||body.words.length<2||body.words.length>5||!body.words.every((w:any)=>typeof w==="string"))return response({error:"Invalid completion"},400);
+   if(duelId&&!/^[0-9a-f-]{36}$/i.test(duelId))return response({error:"Invalid duel"},400);
    const used=Number(body.used);
    if(!Number.isInteger(used)||used<0||used>100)return response({error:"Invalid hint count"},400);
-   const r=await fetch(base+"complete_verified_level",{method:"POST",headers,body:JSON.stringify({p_telegram_user_id:user.id,p_session_id:sessionId,p_words:body.words,p_used:used})});
+   const rpcName=duelId?"complete_duel_verified_level":"complete_verified_level";
+   const params=duelId
+    ?{p_telegram_user_id:user.id,p_session_id:sessionId,p_duel_id:duelId,p_words:body.words,p_used:used}
+    :{p_telegram_user_id:user.id,p_session_id:sessionId,p_words:body.words,p_used:used};
+   const r=await fetch(base+rpcName,{method:"POST",headers,body:JSON.stringify(params)});
    const t=await r.text();if(!r.ok){console.warn("Verified level completion rejected",r.status,t);return response({error:"Completion not verified"},409)}
    return response(JSON.parse(t));
   }
