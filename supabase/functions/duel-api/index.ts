@@ -51,7 +51,7 @@ Deno.serve(async req=>{
       if(!q.ok) throw new Error("Duel expiry check failed: "+q.status);
     };
     const getById=async(id:string)=>{
-      const q=await fetch(base+"?id=eq."+encodeURIComponent(id)+"&select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at", {headers});
+      const q=await fetch(base+"?id=eq."+encodeURIComponent(id)+"&select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at,match_started_at,match_deadline_at,inviter_submitted_at,invitee_submitted_at,inviter_score,invitee_score,inviter_words,invitee_words,inviter_time_ms,invitee_time_ms,winner_telegram_id,settled_at", {headers});
       if(!q.ok) throw new Error("Database read failed: "+q.status);
       const rows=await q.json();return rows[0]||null;
     };
@@ -82,13 +82,18 @@ Deno.serve(async req=>{
       await expire();
       const id=String(body.id||"");
       if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return reply({error:"Invalid invitation link"},400);
-      const q=await fetch(base+"?id=eq."+encodeURIComponent(id)+"&status=eq.pending&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&invitee_telegram_id=is.null&inviter_telegram_id=neq."+encodeURIComponent(auth.id),{method:"PATCH",headers,body:JSON.stringify({invitee_telegram_id:auth.id,status:"accepted",accepted_at:new Date().toISOString(),updated_at:new Date().toISOString()})});
-      if(!q.ok){console.error("Duel accept failed",q.status,await q.text());return reply({error:"Could not accept invitation"},500)}
-      const rows=await q.json();
-      if(rows[0]) return reply({duel:rows[0]});
-      const current=await getById(id);
-      if(current&&String(current.invitee_telegram_id)===auth.id&&current.status==="accepted") return reply({duel:current});
-      return reply({error:"This invitation has already been accepted or expired"},409);
+      const q=await fetch(url.replace(/\/$/,"")+"/rest/v1/rpc/accept_duel_invitation",{
+        method:"POST",headers,body:JSON.stringify({p_duel_id:id,p_telegram_user_id:auth.id})
+      });
+      if(!q.ok){
+        const detail=await q.text();
+        console.error("Duel accept failed",q.status,detail);
+        if(detail.includes("Not enough coins")) return reply({error:"Not enough coins"},409);
+        if(detail.includes("no longer available")||detail.includes("already been accepted")) return reply({error:"This invitation has already been accepted or expired"},409);
+        if(detail.includes("cannot accept your own")) return reply({error:"You cannot accept your own invitation"},409);
+        return reply({error:"Could not accept invitation"},500);
+      }
+      return reply(await q.json());
     }
     if(body.action==="complete"){
       const id=String(body.id||"");
