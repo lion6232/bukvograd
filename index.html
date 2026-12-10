@@ -2519,7 +2519,9 @@ function submit(wd){
   if(!G||G.over||wd.length<2)return;
   wd=String(wd||'').normalize('NFC').toLocaleUpperCase();
   const reverseWord=[...wd].reverse().join('');
-  const w=G.words.find(x=>x.w===wd||x.w===reverseWord);
+  /* Prefer an exact, not-yet-found word before checking its reverse.
+     Otherwise anagrams such as КОТ/ТОК always resolve to the first entry. */
+  const w=G.words.find(x=>x.w===wd&&!x.found)||G.words.find(x=>x.w===reverseWord&&!x.found)||G.words.find(x=>x.w===wd)||G.words.find(x=>x.w===reverseWord);
   if(w){if(w.found){toast(t('found'));beep(250);return}w.cells.forEach(c=>c.open=true);beep(760,.18);check();if(!G.over)toast(t('wordFound'))}
   else if(G.bonus.includes(wd)||G.bonus.includes(reverseWord)){const bonus=G.bonus.includes(wd)?wd:reverseWord;if(G.bf.includes(bonus)){toast(t('found'));return}G.bf.push(bonus);S.bonusSeen=S.bonusSeen||{};const seenB=S.bonusSeen[S.lang]=S.bonusSeen[S.lang]||[];if(!seenB.includes(bonus)){seenB.push(bonus);S.coins+=5;$('#cn').textContent=S.coins;toast('+5 🪙 '+t('bonus'))}else toast(t('bonus'));save();beep(900,.2)}
   else{const e=$('#wheel');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');beep(180,.2,'square',.04)}
