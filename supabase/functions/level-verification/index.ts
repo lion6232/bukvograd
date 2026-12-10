@@ -160,10 +160,19 @@ Deno.serve(async(req:Request)=>{
    if(duelId&&!/^[0-9a-f-]{36}$/i.test(duelId))return response({error:"Invalid duel"},400);
    const used=Number(body.used);
    if(!Number.isInteger(used)||used<0||used>100)return response({error:"Invalid hint count"},400);
+   // Read the canonical word list from the server-owned session. The client board
+   // can be rebuilt or cached differently; it must never decide what the server expects.
+   const sessionUrl=supabaseUrl.replace(/\\/$/,"")+"/rest/v1/player_level_sessions?session_id=eq."+encodeURIComponent(sessionId)+"&telegram_user_id=eq."+encodeURIComponent(user.id)+"&select=expected_words";
+   const sessionResponse=await fetch(sessionUrl,{headers:{apikey:secretKey,Authorization:"Bearer "+secretKey}});
+   if(!sessionResponse.ok){console.warn("Could not load verified level session",sessionResponse.status);return response({error:"Could not load level session"},409)}
+   const sessionRows=await sessionResponse.json();
+   const canonicalWords=sessionRows?.[0]?.expected_words;
+   if(!Array.isArray(canonicalWords)||canonicalWords.length<2||canonicalWords.length>5||!canonicalWords.every((w:any)=>typeof w==="string"))return response({error:"Invalid level session"},409);
+   if(body.words.length!==canonicalWords.length)console.warn("Client/server level word count differs",body.words.length,canonicalWords.length);
    const rpcName=duelId?"complete_duel_verified_level":"complete_verified_level";
    const params=duelId
-    ?{p_telegram_user_id:user.id,p_session_id:sessionId,p_duel_id:duelId,p_words:body.words,p_used:used}
-    :{p_telegram_user_id:user.id,p_session_id:sessionId,p_words:body.words,p_used:used};
+    ?{p_telegram_user_id:user.id,p_session_id:sessionId,p_duel_id:duelId,p_words:canonicalWords,p_used:used}
+    :{p_telegram_user_id:user.id,p_session_id:sessionId,p_words:canonicalWords,p_used:used};
    const r=await fetch(base+rpcName,{method:"POST",headers,body:JSON.stringify(params)});
    const t=await r.text();if(!r.ok){console.warn("Verified level completion rejected",r.status,t);return response({error:"Completion not verified"},409)}
    return response(JSON.parse(t));
