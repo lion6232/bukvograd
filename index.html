@@ -1894,6 +1894,42 @@ body[data-screen="win"] #app{background:#143b63!important}
 }
 </style>
 
+
+<style id="bukvograd-unified-telegram-spacing">
+/* Единые вертикальные отступы для всех экранов с учётом панели Telegram. */
+#app .scr,
+#app .scr.menu.premium-home,
+#app .scr.levels-screen,
+#app .scr:has(>#gridw),
+#app .scr.referral-screen {
+  padding-top: calc(var(--bv-content-top, 0px) + 22px) !important;
+  padding-bottom: max(14px, calc(var(--bv-content-bottom, 0px) + 14px)) !important;
+}
+/* Шапки и верхние панели остаются в потоке и получают дополнительный зазор сверху. */
+#app .scr > .top,
+#app .scr > .bar,
+#app .scr > .hud,
+#app .scr > .tabs {
+  scroll-margin-top: calc(var(--bv-content-top, 0px) + 22px);
+}
+/* Угловые кнопки главного экрана располагаются ближе к верхней безопасной границе. */
+#app .scr.menu.premium-home button.rating-short,
+#app .scr.menu.premium-home button.settings-short {
+  top: calc(var(--bv-content-top, 0px) + 6px) !important;
+}
+/* Экран выбора языка также не заходит под системную панель. */
+#language-screen {
+  padding-top: calc(var(--bv-content-top, 0px) + 22px) !important;
+  padding-bottom: max(20px, calc(var(--bv-content-bottom, 0px) + 20px)) !important;
+}
+/* Не прижимаем нижние действия к краю при увеличении верхнего отступа. */
+#app .scr .btm,
+#app .scr .levels-bottom,
+#app .scr button.daily {
+  scroll-margin-bottom: calc(var(--bv-content-bottom, 0px) + 14px);
+}
+</style>
+
 </head>
 <body>
 <div id="language-screen" aria-label="Language selection"></div><div id="app"></div>
