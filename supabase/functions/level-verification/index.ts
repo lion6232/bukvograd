@@ -162,7 +162,8 @@ Deno.serve(async(req:Request)=>{
    if(!Number.isInteger(used)||used<0||used>100)return response({error:"Invalid hint count"},400);
    // Read the canonical word list from the server-owned session. The client board
    // can be rebuilt or cached differently; it must never decide what the server expects.
-   const sessionUrl=supabaseUrl.replace(/\\/$/,"")+"/rest/v1/player_level_sessions?session_id=eq."+encodeURIComponent(sessionId)+"&telegram_user_id=eq."+encodeURIComponent(user.id)+"&select=expected_words";
+   const projectUrl=supabaseUrl.endsWith("/")?supabaseUrl.slice(0,-1):supabaseUrl;
+   const sessionUrl=projectUrl+"/rest/v1/player_level_sessions?session_id=eq."+encodeURIComponent(sessionId)+"&telegram_user_id=eq."+encodeURIComponent(user.id)+"&select=expected_words";
    const sessionResponse=await fetch(sessionUrl,{headers:{apikey:secretKey,Authorization:"Bearer "+secretKey}});
    if(!sessionResponse.ok){console.warn("Could not load verified level session",sessionResponse.status);return response({error:"Could not load level session"},409)}
    const sessionRows=await sessionResponse.json();
