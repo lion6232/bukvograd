@@ -203,12 +203,12 @@ Deno.serve(async (req: Request) => {
     }
 
     const ranked = candidates
-      .filter((player: any) => player.first_name || player.username)
       .sort((a: any, b: any) => b.points - a.points ||
         String(a.updated_at).localeCompare(String(b.updated_at)))
       .map((player: any, index: number) => ({
         rank: index + 1,
-        name: [player.first_name, player.last_name].filter(Boolean).join(" ") || ("@" + player.username),
+        name: [player.first_name, player.last_name].filter(Boolean).join(" ") ||
+          (player.username ? "@" + player.username : "Игрок"),
         username: player.username || null,
         points: player.points,
         is_me: player.id === currentUser.id,
