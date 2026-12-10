@@ -4881,6 +4881,6 @@ html,body{
 /* Главный экран: поднять кубок и шестерёнку к безопасной верхней границе. */
 #app .scr.menu.premium-home button.rating-short,
 #app .scr.menu.premium-home button.settings-short {
-  top: calc(var(--bv-content-top, 0px) + 2px) !important;
+  top: calc(env(safe-area-inset-top) + 56px) !important;
 }
 </style>
