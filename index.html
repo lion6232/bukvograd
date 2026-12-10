@@ -2587,9 +2587,10 @@ const DuelsUI={
     const opponentWords=inviterIsMe?d.invitee_words:d.inviter_words;
     const myScore=inviterIsMe?d.inviter_score:d.invitee_score;
     const opponentScore=inviterIsMe?d.invitee_score:d.inviter_score;
+    const myRatingDelta=inviterIsMe?d.rating_delta_inviter:d.rating_delta_invitee;
     const mySubmitted=!!(inviterIsMe?d.inviter_submitted_at:d.invitee_submitted_at);
     const opponentSubmitted=!!(inviterIsMe?d.invitee_submitted_at:d.inviter_submitted_at);
-    return {...d,rawStatus,status,friend:String(playerId||'—'),playerId:String(playerId||'—'),result,time:Number.isFinite(Number(myTime))?fmt(Math.round(Number(myTime)/1000)):null,opponentTime:Number.isFinite(Number(opponentTime))?fmt(Math.round(Number(opponentTime)/1000)):null,words:Number(myWords)||0,opponentWords:Number(opponentWords)||0,myScore:Number(myScore)||0,opponentScore:Number(opponentScore)||0,mySubmitted,opponentSubmitted};
+    return {...d,rawStatus,status,friend:String(playerId||'—'),playerId:String(playerId||'—'),result,time:Number.isFinite(Number(myTime))?fmt(Math.round(Number(myTime)/1000)):null,opponentTime:Number.isFinite(Number(opponentTime))?fmt(Math.round(Number(opponentTime)/1000)):null,words:Number(myWords)||0,opponentWords:Number(opponentWords)||0,myScore:Number(myScore)||0,opponentScore:Number(opponentScore)||0,ratingDelta:Number(myRatingDelta)||0,mySubmitted,opponentSubmitted};
    });
    if(redraw&&cur==='duels'){const list=document.querySelector('.duel-list');if(list)list.innerHTML=this.listHtml()}
   }catch(error){console.warn('Duel list refresh failed',error)}
@@ -2722,7 +2723,8 @@ const DuelsUI={
   const isWaiting=((d.status==='friend'||d.status==='open')&&d.expires_at&&d.result!=='expired'&&d.result!=='accepted')||!!matchWaiting;
   const expiry=matchWaiting?d.match_deadline_at:d.expires_at;
   const acceptedStatus=d.mySubmitted?t('duelYourResultSubmitted'):d.opponentSubmitted?t('duelOpponentFinished'):t('duelWaitingOpponent');
-  const resultDetails=d.rawStatus==='completed'?' · '+t('duelYou')+': '+d.myScore+' ('+(d.time||'—')+') · '+t('duelOpponent')+': '+d.opponentScore+' ('+(d.opponentTime||'—')+')':'';
+  const ratingChange=d.ratingDelta?' · '+(d.ratingDelta>0?'+':'')+d.ratingDelta+' ⭐':'';
+  const resultDetails=d.rawStatus==='completed'?' · '+t('duelYou')+': '+d.myScore+' ('+(d.time||'—')+') · '+t('duelOpponent')+': '+d.opponentScore+' ('+(d.opponentTime||'—')+')'+ratingChange:'';
   const status=d.result==='expired'?t('duelExpired'):d.result==='cancelled'?t('duelCancelled'):d.result==='accepted'?acceptedStatus:d.status==='you'?t('duelWaitingYou'):(d.status==='friend'||d.status==='open')?t('duelWaitingFriend'):(d.result==='win'?t('duelWin'):d.result==='loss'?t('duelLoss'):t('duelDraw'))+resultDetails;
   const timer=isWaiting?'<span class="duel-countdown" data-expiry="'+expiry+'">'+t('duelTimeLeft')+': '+this.countdown(expiry)+'</span>':'';
   const action=(d.status==='you'||(d.status==='friend'&&d.result==='accepted'))?'<button class="btn g duel-card-action" data-a="duelPlay" data-id="'+d.id+'">'+t('duelPlay')+'</button>':d.status==='friend'&&d.rawStatus==='pending'?'<button class="btn p duel-card-action" data-a="duelCancel" data-id="'+d.id+'">'+t('duelCancel')+'</button>':d.status==='open'?'<button class="btn b duel-card-action" data-a="duelJoin" data-id="'+d.id+'">'+t('duelJoin')+'</button>':d.status==='done'&&d.result!=='expired'&&d.result!=='cancelled'?'<button class="btn p duel-card-action" data-a="duelRevenge" data-friend="'+d.friend+'">'+t('duelRevenge')+'</button>':'';
