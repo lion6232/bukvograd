@@ -118,7 +118,6 @@ Deno.serve(async (req: Request) => {
     const secretKey = secretKeysRaw
       ? JSON.parse(secretKeysRaw)["default"]
       : Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-
     if (!botToken || !supabaseUrl || !secretKey) {
       console.error("Missing required server environment configuration");
       return response({ error: "Server configuration error" }, 500);
@@ -175,12 +174,10 @@ Deno.serve(async (req: Request) => {
         b.points - a.points || String(a.updated_at).localeCompare(String(b.updated_at))
       ).map((player: any, index: number) => ({ ...player, rank: index + 1 }));
 
-      // Reuse the computed leaderboard briefly instead of rereading every player's save on each visit.
       rankingCache = { ranked, expiresAt: nowMs + 30_000 };
     }
 
     const own = ranked.find((player: any) => player.id === currentUser.id);
-    // Telegram supplies the current player's profile in the signed initData; no per-player Bot API calls.
     const totalPlayers = ranked.length;
     const players = ranked.slice(page * 10, page * 10 + 10).map((player: any) => {
       const isMe = player.id === currentUser.id;
@@ -197,86 +194,6 @@ Deno.serve(async (req: Request) => {
       };
     });
     const mine = own ? { rank: own.rank, points: own.points } : null;
-
-    return response({ error: "Could not load player ranking" }, 500);
-      }
-      const page = await result.json();
-      if (!Array.isArray(page)) {
-        console.error("Player ranking returned an invalid page");
-        return response({ error: "Could not load player ranking" }, 500);
-      }
-      rows.push(...page);
-      if (page.length < 1000) break;
-    }
-    const candidates = rows.map((row: any) => {
-      const state = row.state && typeof row.state === "object" ? row.state : {};
-      const stars = countStars(state.stars) + countStars(state.starsE);
-      const coins = Number(state.coins);
-      return {
-        id: String(row.telegram_user_id),
-        first_name: clean(row.telegram_first_name, 64),
-        last_name: clean(row.telegram_last_name, 64),
-        username: clean(row.telegram_username, 32),
-        points: stars * 150 + (Number.isFinite(coins) ? Math.max(0, Math.floor(coins)) : 0),
-        updated_at: row.updated_at || "",
-      };
-    });
-
-    const missingProfiles = candidates.filter((player: any) =>
-      !player.first_name && !player.username && player.id !== currentUser.id
-    );
-    for (let offset = 0; offset < missingProfiles.length; offset += 8) {
-      await Promise.all(missingProfiles.slice(offset, offset + 8).map(async (player: any) => {
-        const profile = await getTelegramProfile(player.id, botToken);
-        if (!profile) return;
-        Object.assign(player, profile);
-        const update = await fetch(base + "?telegram_user_id=eq." + encodeURIComponent(player.id), {
-          method: "PATCH",
-          headers: { ...headers, Prefer: "return=minimal" },
-          body: JSON.stringify({
-            telegram_first_name: profile.first_name,
-            telegram_last_name: profile.last_name,
-            telegram_username: profile.username,
-          }),
-        });
-        if (!update.ok) console.warn("Could not cache Telegram player profile", update.status);
-      }));
-    }
-
-    const own = candidates.find((player: any) => player.id === currentUser.id);
-    if (own) {
-      Object.assign(own, {
-        first_name: currentUser.first_name || own.first_name,
-        last_name: currentUser.last_name || own.last_name,
-        username: currentUser.username || own.username,
-      });
-      const update = await fetch(base + "?telegram_user_id=eq." + encodeURIComponent(currentUser.id), {
-        method: "PATCH",
-        headers: { ...headers, Prefer: "return=minimal" },
-        body: JSON.stringify({
-          telegram_first_name: own.first_name || null,
-          telegram_last_name: own.last_name || null,
-          telegram_username: own.username || null,
-        }),
-      });
-      if (!update.ok) console.warn("Could not refresh current Telegram profile", update.status);
-    }
-
-    const ranked = candidates
-      .sort((a: any, b: any) => b.points - a.points ||
-        String(a.updated_at).localeCompare(String(b.updated_at)))
-      .map((player: any, index: number) => ({
-        rank: index + 1,
-        name: [player.first_name, player.last_name].filter(Boolean).join(" ") ||
-          (player.username ? "@" + player.username : "Игрок"),
-        username: player.username || null,
-        points: player.points,
-        is_me: player.id === currentUser.id,
-      }));
-
-    const mine = ranked.find((player: any) => player.is_me) || null;
-    const players = ranked.slice(0, 50);
-    if (mine && !players.some((player: any) => player.is_me)) players.push(mine);
 
     return response({
       players,
