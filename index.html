@@ -3711,6 +3711,48 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
   transform:translateY(-4px)!important;
 }
 </style>
+
+<style id="bukvograd-friends-header-match-shop">
+/* Шапка «Друзья» оформлена как шапка вкладки «Магазин». */
+#app .referral-screen>.bar{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:72px!important;
+  padding:8px 12px!important;
+  border:1px solid #fff!important;
+  border-radius:20px!important;
+  background:linear-gradient(110deg,#1672d9ed,#399ff0ed)!important;
+  box-shadow:0 5px 0 #174b8a55,0 10px 20px #1b4d7625,inset 0 1px 0 #fff8!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  position:relative!important;
+}
+#app .referral-screen>.bar .back-btn{
+  position:absolute!important;
+  left:12px!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  width:46px!important;height:46px!important;
+  min-width:46px!important;min-height:46px!important;
+  margin:0!important;padding:0!important;
+}
+#app .referral-screen>.bar .back-btn .game-icon{
+  width:30px!important;height:30px!important;
+  max-width:30px!important;max-height:30px!important;
+  transform:none!important;
+  object-fit:contain!important;
+}
+#app .referral-screen>.bar>b{
+  color:#fff!important;
+  font-size:19px!important;
+  font-weight:900!important;
+  text-align:center!important;
+}
+#app .referral-screen>.bar .back-btn:active{
+  transform:translateY(-50%) scale(.97)!important;
+}
+</style>
 </body>
 </html>
 
