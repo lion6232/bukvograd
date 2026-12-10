@@ -3698,20 +3698,7 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
 </style>
 
 
-<style id="bukvograd-final-telegram-header-spacing">
-/* Внутренние экраны: дополнительный зазор под системной панелью Telegram. */
-#app .scr:not(.menu),
-#app .scr.levels-screen,
-#app .scr:has(>#gridw),
-#app .scr.referral-screen {
-  padding-top: calc(var(--bv-content-top, 0px) + 22px) !important;
-}
-/* Главный экран: поднять кубок и шестерёнку к безопасной верхней границе. */
-#app .scr.menu.premium-home button.rating-short,
-#app .scr.menu.premium-home button.settings-short {
-  top: calc(var(--bv-content-top, 0px) + 2px) !important;
-}
-</style>
+
 
 </body>
 </html>
@@ -4880,5 +4867,20 @@ html,body{
 #app .scr.menu.premium-home button.rating-short,
 #app .scr.menu.premium-home button.settings-short{
   top:calc(env(safe-area-inset-top) + 76px)!important;
+}
+</style>
+
+<style id="bukvograd-final-telegram-header-spacing">
+/* Внутренние экраны: дополнительный зазор под системной панелью Telegram. */
+#app .scr:not(.menu),
+#app .scr.levels-screen,
+#app .scr:has(>#gridw),
+#app .scr.referral-screen {
+  padding-top: calc(var(--bv-content-top, 0px) + 22px) !important;
+}
+/* Главный экран: поднять кубок и шестерёнку к безопасной верхней границе. */
+#app .scr.menu.premium-home button.rating-short,
+#app .scr.menu.premium-home button.settings-short {
+  top: calc(var(--bv-content-top, 0px) + 2px) !important;
 }
 </style>
