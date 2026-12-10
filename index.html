@@ -1756,6 +1756,82 @@ body[data-screen="win"] #app{background:#143b63!important}
 #app .duel-player-id{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:380px){#app .duel-card-action{flex-basis:104px!important;width:104px!important;max-width:104px!important;font-size:10px!important;padding:7px 5px!important;white-space:nowrap!important}#app .duels-screen>.bar{padding-left:8px!important;padding-right:8px!important}}
 </style>
+
+<style id="bukvograd-duels-buttons-no-overlap">
+/* Дуэли: отдельные неперекрывающиеся строки для «Новая дуэль» и вкладок. */
+#app .scr.duels-screen{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:14px!important;
+  overflow-x:hidden!important;
+}
+#app .duels-screen>.duel-new-btn{
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  min-height:54px!important;
+  height:auto!important;
+  margin:0!important;
+  transform:none;
+  z-index:1!important;
+}
+#app .duels-screen>.duel-tabs{
+  position:relative!important;
+  inset:auto!important;
+  display:grid!important;
+  flex:0 0 auto!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(46px,auto)!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  gap:10px!important;
+  width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+  z-index:1!important;
+}
+#app .duels-screen>.duel-tabs>.duel-tab{
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  flex:initial!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  min-height:46px!important;
+  height:auto!important;
+  margin:0!important;
+  transform:none;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.2!important;
+}
+#app .duels-screen>.duel-list{
+  position:relative!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+}
+@media(max-width:380px){
+  #app .scr.duels-screen{gap:12px!important}
+  #app .duels-screen>.duel-tabs{gap:9px!important}
+  #app .duels-screen>.duel-tabs>.duel-tab{padding:9px 5px!important;font-size:12px!important}
+}
+</style>
+
 </head>
 <body>
 <div id="language-screen" aria-label="Language selection"></div><div id="app"></div>
