@@ -2590,7 +2590,7 @@ const DuelsUI={
     const myRatingDelta=inviterIsMe?d.rating_delta_inviter:d.rating_delta_invitee;
     const mySubmitted=!!(inviterIsMe?d.inviter_submitted_at:d.invitee_submitted_at);
     const opponentSubmitted=!!(inviterIsMe?d.invitee_submitted_at:d.inviter_submitted_at);
-    return {...d,rawStatus,status,friend:String(playerId||'—'),playerId:String(playerId||'—'),result,time:Number.isFinite(Number(myTime))?fmt(Math.round(Number(myTime)/1000)):null,opponentTime:Number.isFinite(Number(opponentTime))?fmt(Math.round(Number(opponentTime)/1000)):null,words:Number(myWords)||0,opponentWords:Number(opponentWords)||0,myScore:Number(myScore)||0,opponentScore:Number(opponentScore)||0,ratingDelta:Number(myRatingDelta)||0,mySubmitted,opponentSubmitted};
+    return {...d,rawStatus,status,friend:String(playerId||'—'),playerId:String(playerId||'—'),result,time:myTime!==null&&myTime!==undefined&&Number.isFinite(Number(myTime))?fmt(Math.round(Number(myTime)/1000)):null,opponentTime:opponentTime!==null&&opponentTime!==undefined&&Number.isFinite(Number(opponentTime))?fmt(Math.round(Number(opponentTime)/1000)):null,words:Number(myWords)||0,opponentWords:Number(opponentWords)||0,myScore:Number(myScore)||0,opponentScore:Number(opponentScore)||0,ratingDelta:Number(myRatingDelta)||0,mySubmitted,opponentSubmitted};
    });
    if(redraw&&cur==='duels'){const list=document.querySelector('.duel-list');if(list)list.innerHTML=this.listHtml()}
   }catch(error){console.warn('Duel list refresh failed',error)}
@@ -2610,10 +2610,10 @@ const DuelsUI={
  rankingHtml(){
   const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const me=this.myStats;
-  const mine=me?'<article class="duel-card"><div class="duel-avatar">⭐</div><div class="duel-card-copy"><b>'+t('duelMyRating')+': '+Number(me.rating||1000)+'</b><small class="duel-status">'+Number(me.wins||0)+' '+t('duelWins')+' · '+Number(me.losses||0)+' '+t('duelLosses')+' · '+Number(me.draws||0)+' '+t('duelDraws')+' · '+Number(me.matches||0)+' '+t('duelMatches')+'</small></div></article>':'';
+  const mine=me?'<article class="duel-card"><div class="duel-avatar">⭐</div><div class="duel-card-copy"><b>'+t('duelMyRating')+': '+Number(me.rating??1000)+'</b><small class="duel-status">'+Number(me.wins||0)+' '+t('duelWins')+' · '+Number(me.losses||0)+' '+t('duelLosses')+' · '+Number(me.draws||0)+' '+t('duelDraws')+' · '+Number(me.matches||0)+' '+t('duelMatches')+'</small></div></article>':'';
   if(this.rankingLoading&&!this.ranking.length)return mine+'<div class="duel-empty">'+t('ratingLoading')+'</div>';
   if(!this.ranking.length)return mine+'<div class="duel-empty">'+t('duelRankEmpty')+'</div><button class="btn b" data-a="duelRankingRefresh">'+t('ratingRefresh')+'</button>';
-  const rows=this.ranking.map((p,i)=>'<article class="duel-card"><div class="duel-avatar">#'+(i+1)+'</div><div class="duel-card-copy"><b>'+esc(p.first_name||p.username||'Игрок')+'</b><span class="duel-stake-line">⭐ '+Number(p.rating||1000)+'</span><small class="duel-status">'+Number(p.wins||0)+' '+t('duelWins')+' · '+Number(p.losses||0)+' '+t('duelLosses')+' · '+Number(p.draws||0)+' '+t('duelDraws')+'</small></div></article>').join('');
+  const rows=this.ranking.map((p,i)=>'<article class="duel-card"><div class="duel-avatar">#'+(i+1)+'</div><div class="duel-card-copy"><b>'+esc(p.first_name||p.username||'Игрок')+'</b><span class="duel-stake-line">⭐ '+Number(p.rating??1000)+'</span><small class="duel-status">'+Number(p.wins||0)+' '+t('duelWins')+' · '+Number(p.losses||0)+' '+t('duelLosses')+' · '+Number(p.draws||0)+' '+t('duelDraws')+'</small></div></article>').join('');
   return mine+rows+'<button class="btn b" data-a="duelRankingRefresh">'+t('ratingRefresh')+'</button>';
  },
  loadDuels(){return this.duels.slice()},
