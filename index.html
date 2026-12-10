@@ -2487,21 +2487,31 @@ function drawGrid(){
 }
 A.game=()=>{
   drawGrid();updateProgress();
-  const w=$('#wheel'),n=G.letters.length,R=92,C=130;
+  const w=$('#wheel'),n=G.letters.length,R=98.8,C=130;
   const P=G.letters.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[C+R*Math.cos(a),C+R*Math.sin(a)]});
   let sel=[],pt=null,down=false;
   const pos=e=>{const r=w.getBoundingClientRect();return[(e.clientX-r.left)*260/r.width,(e.clientY-r.top)*260/r.height]};
-  const hit=p=>{let best=-1,bestD=30*30;P.forEach((q,i)=>{const dx=q[0]-p[0],dy=q[1]-p[1],d=dx*dx+dy*dy;if(d<=bestD){bestD=d;best=i}});return best};
+  const hit=p=>{let best=-1,bestD=34*34;P.forEach((q,i)=>{const dx=q[0]-p[0],dy=q[1]-p[1],d=dx*dx+dy*dy;if(d<=bestD){bestD=d;best=i}});return best};
   const draw=()=>{
     const pts=sel.map(i=>P[i]);if(pt&&down&&pts.length)pts.push(pt);
     $('#trail').innerHTML=pts.length>1?`<polyline points="${pts.map(p=>p.join(',')).join(' ')}"/>`:'';
     [...w.querySelectorAll('.lt')].forEach((el,i)=>el.classList.toggle('on',sel.includes(i)));
     const pv=$('#prev');pv.textContent=sel.map(i=>G.letters[i]).join('');pv.classList.toggle('show',sel.length>0);
   };
+  const addHit=i=>{
+    if(i<0)return;
+    if(sel.length>1&&sel[sel.length-2]===i){sel.pop();return}
+    if(!sel.includes(i)){sel.push(i);beep(520+sel.length*60,.05)}
+  };
+  const extend=p=>{
+    if(!pt){pt=p;addHit(hit(p));return}
+    const dx=p[0]-pt[0],dy=p[1]-pt[1],steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/6));
+    for(let k=1;k<=steps;k++){const f=k/steps;addHit(hit([pt[0]+dx*f,pt[1]+dy*f]))}
+    pt=p;
+  };
   w.onpointerdown=e=>{const p=pos(e),i=hit(p);if(i<0)return;down=true;try{w.setPointerCapture(e.pointerId)}catch(x){}sel=[i];pt=p;beep(520,.05);draw()};
-  w.onpointermove=e=>{if(!down)return;const p=pos(e);pt=p;const i=hit(p);
-    if(i>=0){if(sel.length>1&&sel[sel.length-2]===i)sel.pop();else if(!sel.includes(i)){sel.push(i);beep(520+sel.length*60,.05)}}draw()};
-  const up=()=>{if(!down)return;down=false;const wd=sel.map(i=>G.letters[i]).join('');sel=[];draw();submit(wd)};
+  w.onpointermove=e=>{if(!down)return;extend(pos(e));draw()};
+  const up=e=>{if(!down)return;if(e&&Number.isFinite(e.clientX))extend(pos(e));down=false;pt=null;const wd=sel.map(i=>G.letters[i]).join('');sel=[];draw();submit(wd)};
   w.onpointerup=up;
   w.onpointercancel=()=>{if(!down)return;down=false;sel=[];pt=null;draw()};
 };
