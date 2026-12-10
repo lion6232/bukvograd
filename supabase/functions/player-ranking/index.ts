@@ -181,20 +181,21 @@ Deno.serve(async (req: Request) => {
 
     const own = ranked.find((player: any) => player.id === currentUser.id);
     // Telegram supplies the current player's profile in the signed initData; no per-player Bot API calls.
-    if (own) {
-      own.first_name = currentUser.first_name || own.first_name;
-      own.last_name = currentUser.last_name || own.last_name;
-      own.username = currentUser.username || own.username;
-    }
     const totalPlayers = ranked.length;
-    const players = ranked.slice(page * 10, page * 10 + 10).map((player: any) => ({
-      rank: player.rank,
-      name: [player.first_name, player.last_name].filter(Boolean).join(" ") ||
-        (player.username ? "@" + player.username : "Игрок"),
-      username: player.username || null,
-      points: player.points,
-      is_me: player.id === currentUser.id,
-    }));
+    const players = ranked.slice(page * 10, page * 10 + 10).map((player: any) => {
+      const isMe = player.id === currentUser.id;
+      const firstName = isMe ? currentUser.first_name || player.first_name : player.first_name;
+      const lastName = isMe ? currentUser.last_name || player.last_name : player.last_name;
+      const username = isMe ? currentUser.username || player.username : player.username;
+      return {
+        rank: player.rank,
+        name: [firstName, lastName].filter(Boolean).join(" ") ||
+          (username ? "@" + username : "Игрок"),
+        username: username || null,
+        points: player.points,
+        is_me: isMe,
+      };
+    });
     const mine = own ? { rank: own.rank, points: own.points } : null;
 
     return response({ error: "Could not load player ranking" }, 500);
