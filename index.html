@@ -1902,7 +1902,13 @@ body[data-screen="win"] #app{background:#143b63!important}
 
 <script>
 const tg=window.Telegram&&Telegram.WebApp;
-if(tg){try{tg.ready();tg.expand();if(typeof tg.disableVerticalSwipes==='function')tg.disableVerticalSwipes();}catch(e){}}
+if(tg){try{
+ tg.ready();
+ tg.expand();
+ if(typeof tg.setHeaderColor==='function')tg.setHeaderColor('#168de5');
+ if(typeof tg.requestFullscreen==='function'&&(!tg.isVersionAtLeast||tg.isVersionAtLeast('8.0')))tg.requestFullscreen();
+ if(typeof tg.disableVerticalSwipes==='function')tg.disableVerticalSwipes();
+}catch(e){}}
 const $=s=>document.querySelector(s);
 
 /* ===== ADSGRAM SDK ===== */
