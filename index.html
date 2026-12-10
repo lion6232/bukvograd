@@ -2085,7 +2085,7 @@ async function startVerifiedLevel(mode,index,lang=S.lang,duelId=null){
   if(duelId)payload.duel_id=duelId;
   const response=await fetch(LEVEL_VERIFY_API,{method:'POST',headers,body:JSON.stringify(payload)});
   if(!response.ok)throw new Error('HTTP '+response.status);
-  const data=await response.json();return data.session_id||null;
+  const data=await response.json();return data.session_id?data:null;
  }catch(error){console.warn('Server level session could not be started.',error);return null}
 }
 async function completeVerifiedLevel(game){
@@ -2439,6 +2439,25 @@ function tick(){
 }
 setInterval(tick,1000);
 
+function applyVerifiedLevelWords(game,serverWords){
+ if(!game||!Array.isArray(serverWords)||serverWords.length<2)return false;
+ const current=game.words.map(x=>x.w).slice().sort().join('|');
+ const canonical=serverWords.slice().sort().join('|');
+ if(current===canonical)return false;
+ const b=build(serverWords);
+ const shuffle=(items,suffix)=>game.duelId?seededShuffle(items,String(game.duelId)+suffix):shuf(items);
+ let letters=shuffle(b.letters,':letters');
+ if(game.e){
+  const lang=game.duelLang||S.lang;
+  const al=shuffle(ALPHA[lang].split('').filter(c=>!b.letters.includes(c)&&!(lang==='ru'&&'ЁЪ'.includes(c))),':extra');
+  letters=shuffle([...letters,...al.slice(0,2)],':final');
+ }
+ game.words=b.words;game.cells=b.cells;game.rows=b.rows;game.cols=b.cols;game.letters=letters;
+ game.bonus=[...new Set([...b.skipped,...bonusWords(game.duelLang||S.lang,letters,new Set(b.words.map(x=>x.w)))])];
+ game.bf=[];game.used=0;game.over=false;game.winProcessed=false;game.verifying=false;game.acc=0;game.t0=Date.now();
+ if(G===game&&cur==='game')render();
+ return true;
+}
 function start(i,daily,duel){
   const duelLang=duel&&['ru','uk','en'].includes(duel.lang)?duel.lang:S.lang;
   const gameExpert=duel?duel.mode==='expert':E();
@@ -2454,7 +2473,7 @@ function start(i,daily,duel){
   const activeGame=G;
   const alreadyCompleted=!duel&&!daily&&!!((e?S.starsE:S.stars)[i]);
   G.serverSessionPromise=(!daily&&(!alreadyCompleted||duel))
-    ?startVerifiedLevel(e?'expert':'normal',i,duelLang,duel&&duel.id||null).then(id=>{if(G===activeGame)G.serverSessionId=id;return id})
+    ?startVerifiedLevel(e?'expert':'normal',i,duelLang,duel&&duel.id||null).then(session=>{const id=session&&session.session_id||null;if(G===activeGame){G.serverSessionId=id;if(session&&Array.isArray(session.words))applyVerifiedLevelWords(activeGame,session.words)}return id})
     :Promise.resolve(null);
   go('game');
   if(!S.tutorialSeenByLang[S.lang]){M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/puzzle.webp"> ${t('tutorialTitle')}</b></div><div style="font-size:18px;line-height:1.5;text-align:center;padding:8px 4px">${t('tutorialText')}</div><button class="btn g" data-a="tutorialDone">${t('tutorialOk')}</button></div>`);}
@@ -3281,7 +3300,7 @@ document.addEventListener('click',e=>{
     case 'start':start(+d.i);break;
     case 'daily':if(S.daily===today()){toast(t('dailyDone'));break}start((()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%LEVELS[S.lang].length})(),true);break;
     case 'expertRetry':closeM();start(G.i);break;
-    case 'retryWin':closeM();if(G&&!G.daily&&!G.serverSessionId)G.serverSessionPromise=startVerifiedLevel(G.e?'expert':'normal',G.i,G.duelLang||S.lang,G.duelId||null).then(id=>{if(G)G.serverSessionId=id;return id});win();break;
+    case 'retryWin':closeM();if(G&&!G.daily&&!G.serverSessionId)G.serverSessionPromise=startVerifiedLevel(G.e?'expert':'normal',G.i,G.duelLang||S.lang,G.duelId||null).then(session=>{const game=G,id=session&&session.session_id||null;if(game){game.serverSessionId=id;if(session&&Array.isArray(session.words)&&applyVerifiedLevelWords(game,session.words)){toast(S.lang==='uk'?'Список рівня оновлено. Пройди його ще раз.':S.lang==='en'?'Level data updated. Please solve it again.':'Список уровня обновлён. Пройди его ещё раз.');return null}}return id});win();break;
     case 'pause':pauseM();break;
     case 'resume':G.t0=Date.now();G.paused=false;closeM();break;
     case 'tolv':closeM();go('levels');break;
