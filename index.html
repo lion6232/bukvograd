@@ -1902,13 +1902,31 @@ body[data-screen="win"] #app{background:#143b63!important}
 
 <script>
 const tg=window.Telegram&&Telegram.WebApp;
+function syncTelegramSafeAreas(){
+ const safe=tg&&tg.safeAreaInset||{};
+ const content=tg&&tg.contentSafeAreaInset||{};
+ const top=Math.max(Number(safe.top)||0,Number(content.top)||0);
+ const bottom=Math.max(Number(safe.bottom)||0,Number(content.bottom)||0);
+ const left=Math.max(Number(safe.left)||0,Number(content.left)||0);
+ const right=Math.max(Number(safe.right)||0,Number(content.right)||0);
+ const root=document.documentElement;
+ root.style.setProperty('--bv-safe-top',Math.max(0,Number(safe.top)||0)+'px');
+ root.style.setProperty('--bv-content-top',top+'px');
+ root.style.setProperty('--bv-safe-bottom',Math.max(0,Number(safe.bottom)||0)+'px');
+ root.style.setProperty('--bv-content-bottom',bottom+'px');
+ root.style.setProperty('--bv-safe-left',left+'px');
+ root.style.setProperty('--bv-safe-right',right+'px');
+}
 if(tg){try{
  tg.ready();
  tg.expand();
  if(typeof tg.setHeaderColor==='function')tg.setHeaderColor('#168de5');
  if(typeof tg.requestFullscreen==='function'&&(!tg.isVersionAtLeast||tg.isVersionAtLeast('8.0')))tg.requestFullscreen();
  if(typeof tg.disableVerticalSwipes==='function')tg.disableVerticalSwipes();
+ syncTelegramSafeAreas();
+ ['safeAreaChanged','contentSafeAreaChanged','viewportChanged'].forEach(event=>{try{tg.onEvent(event,syncTelegramSafeAreas)}catch(e){}});
 }catch(e){}}
+window.addEventListener('resize',syncTelegramSafeAreas,{passive:true});
 const $=s=>document.querySelector(s);
 
 /* ===== ADSGRAM SDK ===== */
@@ -4640,6 +4658,153 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
   -webkit-text-fill-color:#17447f!important;
   font-weight:900!important;
   box-shadow:0 4px 0 #8fb4dd!important;
+}
+
+/* ===== TELEGRAM SAFE AREA + ADAPTIVE SCREEN FIT ===== */
+:root{
+ --bv-safe-top:0px;
+ --bv-content-top:0px;
+ --bv-safe-bottom:0px;
+ --bv-content-bottom:0px;
+ --bv-safe-left:0px;
+ --bv-safe-right:0px;
+}
+html,body{
+ width:100%!important;height:100%!important;min-height:100%!important;
+ margin:0!important;overflow:hidden!important;
+ background:#168de5!important;
+}
+#app{
+ position:relative!important;
+ width:100vw!important;max-width:none!important;
+ height:100dvh!important;min-height:100dvh!important;
+ margin:0!important;overflow:hidden!important;
+ background:linear-gradient(180deg,#48b8f4 0%,#c8efff 55%,#8fdc94 100%)!important;
+}
+#app .scr{
+ box-sizing:border-box!important;
+ width:100%!important;height:100%!important;min-height:0!important;
+ max-height:100%!important;
+ padding-top:calc(var(--bv-content-top) + 12px)!important;
+ padding-bottom:calc(var(--bv-content-bottom) + 14px)!important;
+ padding-left:max(14px,var(--bv-safe-left))!important;
+ padding-right:max(14px,var(--bv-safe-right))!important;
+ gap:clamp(7px,1.5vh,13px)!important;
+}
+#app .scr:not(.menu){
+ overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior:contain!important;
+}
+#app .scr>.bar,#app .scr>.hud,#app .scr>.tabs{
+ flex:0 0 auto!important;min-height:0!important;
+}
+#app .scr.menu.premium-home{
+ height:100%!important;min-height:0!important;
+ padding-top:calc(var(--bv-content-top) + 12px)!important;
+ padding-bottom:calc(var(--bv-content-bottom) + 14px)!important;
+ overflow:hidden!important;
+}
+#app .scr.menu.premium-home button.rating-short,
+#app .scr.menu.premium-home button.settings-short{
+ top:calc(var(--bv-content-top) + 12px)!important;
+}
+#app .scr.levels-screen{
+ height:100%!important;min-height:0!important;
+ display:flex!important;flex-direction:column!important;
+ overflow:hidden!important;
+ padding-top:calc(var(--bv-content-top) + 12px)!important;
+ padding-bottom:calc(var(--bv-content-bottom) + 20px)!important;
+ gap:clamp(7px,1.25vh,11px)!important;
+}
+#app .levels-screen>.lv{
+ flex:1 1 0!important;min-height:0!important;
+ align-content:start!important;overflow:auto!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+}
+#app .levels-screen .levels-bottom{
+ flex:0 0 auto!important;width:100%!important;
+ margin-top:auto!important;padding:0 0 4px!important;
+ gap:clamp(8px,1.4vh,13px)!important;
+}
+#app .levels-screen .level-pager{
+ min-height:clamp(42px,7vh,54px)!important;
+}
+#app .levels-screen .level-page-btn{
+ width:clamp(42px,11vw,54px)!important;
+ height:clamp(42px,7vh,54px)!important;
+ min-width:clamp(42px,11vw,54px)!important;
+ min-height:clamp(42px,7vh,54px)!important;
+ flex:0 0 clamp(42px,11vw,54px)!important;
+}
+#app .levels-screen button.daily{
+ height:auto!important;min-height:clamp(76px,12vh,92px)!important;
+ max-height:none!important;flex:0 0 auto!important;
+ padding:8px 12px!important;
+}
+#app .scr:has(>#gridw){
+ height:100%!important;min-height:0!important;
+ display:flex!important;flex-direction:column!important;
+ overflow:hidden!important;
+ padding-top:calc(var(--bv-content-top) + 12px)!important;
+ padding-bottom:calc(var(--bv-content-bottom) + 12px)!important;
+ gap:clamp(6px,1.1vh,10px)!important;
+}
+#app .scr:has(>#gridw)>.hud{
+ flex:0 0 auto!important;min-height:54px!important;
+ margin:0!important;
+}
+#app .scr:has(>#gridw)>.game-progress{
+ flex:0 0 auto!important;margin:0!important;
+}
+#app .scr:has(>#gridw)>#gridw{
+ flex:1 1 0!important;min-height:72px!important;
+ max-height:none!important;margin:0!important;
+ overflow:hidden!important;padding:8px!important;
+}
+#app .scr:has(>#gridw)>.wheelw{
+ flex:0 0 auto!important;flex-shrink:1!important;
+ min-height:0!important;height:auto!important;
+ margin:0!important;padding:4px 0!important;
+ grid-template-columns:clamp(42px,12vw,54px) minmax(0,min(58vw,30dvh,280px)) clamp(42px,12vw,54px)!important;
+ column-gap:clamp(4px,1.5vw,8px)!important;
+}
+#app .scr:has(>#gridw)>.wheelw #wheel{
+ width:min(58vw,30dvh,280px)!important;
+ max-width:100%!important;height:auto!important;aspect-ratio:1!important;
+}
+#app .scr:has(>#gridw)>.wheelw .wheel-tools{
+ width:100%!important;gap:clamp(7px,1.5vh,12px)!important;
+}
+#app .scr:has(>#gridw)>.wheelw button.ib.sq{
+ width:clamp(42px,12vw,54px)!important;
+ height:clamp(42px,12vw,54px)!important;
+ min-width:clamp(42px,12vw,54px)!important;
+ min-height:clamp(42px,12vw,54px)!important;
+ max-width:clamp(42px,12vw,54px)!important;
+ max-height:clamp(42px,12vw,54px)!important;
+ flex:0 0 clamp(42px,12vw,54px)!important;
+}
+#app .referral-screen{
+ height:100%!important;min-height:0!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ padding-top:calc(var(--bv-content-top) + 12px)!important;
+ padding-bottom:calc(var(--bv-content-bottom) + 18px)!important;
+ gap:clamp(8px,1.5vh,14px)!important;
+}
+#app .referral-screen>.bar{flex:0 0 auto!important}
+#app .referral-screen .referral-list{
+ max-height:min(30dvh,220px)!important;
+ overflow:auto!important;overscroll-behavior:contain!important;
+}
+@media(max-height:680px){
+ #app .scr{gap:6px!important}
+ #app .scr.levels-screen{gap:6px!important}
+ #app .levels-screen button.daily{min-height:72px!important;padding:6px 10px!important}
+ #app .levels-screen button.daily>.daily-calendar{width:46px!important;height:46px!important}
+ #app .levels-screen button.daily>em{width:48px!important;height:48px!important;min-width:48px!important}
+ #app .scr:has(>#gridw)>.hud{min-height:48px!important}
+ #app .scr:has(>#gridw)>#gridw{min-height:58px!important}
+ #app .scr:has(>#gridw)>.wheelw #wheel{width:min(54vw,27dvh,230px)!important}
 }
 </style>
 
