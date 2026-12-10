@@ -50,6 +50,10 @@ Deno.serve(async req=>{
       const q=await fetch(url.replace(/\/$/,"")+"/rest/v1/rpc/expire_duel_invitations",{method:"POST",headers,body:"{}"});
       if(!q.ok) throw new Error("Duel expiry check failed: "+q.status);
     };
+    const expireMatches=async()=>{
+      const q=await fetch(url.replace(/\/$/,"")+"/rest/v1/rpc/expire_duel_matches",{method:"POST",headers,body:"{}"});
+      if(!q.ok) throw new Error("Duel match expiry check failed: "+q.status);
+    };
     const getById=async(id:string)=>{
       const q=await fetch(base+"?id=eq."+encodeURIComponent(id)+"&select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,lang,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at,inviter_level_session_id,invitee_level_session_id,match_started_at,match_deadline_at,inviter_submitted_at,invitee_submitted_at,inviter_score,invitee_score,inviter_words,invitee_words,inviter_time_ms,invitee_time_ms,winner_telegram_id,settled_at", {headers});
       if(!q.ok) throw new Error("Database read failed: "+q.status);
@@ -57,6 +61,7 @@ Deno.serve(async req=>{
     };
     if(body.action==="create"){
       await expire();
+      await expireMatches();
       const stake=Number(body.stake),level=Number(body.level_index),mode=body.mode==="expert"?"expert":"normal",lang=String(body.lang||"");
       if(![0,10,50].includes(stake)||!Number.isInteger(level)||level<0||level>999||!["ru","uk","en"].includes(lang)) return reply({error:"Invalid duel settings"},400);
       const user=auth.user;
@@ -69,6 +74,7 @@ Deno.serve(async req=>{
     }
     if(body.action==="get"){
       await expire();
+      await expireMatches();
       const id=String(body.id||"");
       if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return reply({error:"Invalid invitation link"},400);
       const duel=await getById(id);
@@ -80,6 +86,7 @@ Deno.serve(async req=>{
     }
     if(body.action==="accept"){
       await expire();
+      await expireMatches();
       const id=String(body.id||"");
       if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return reply({error:"Invalid invitation link"},400);
       const q=await fetch(url.replace(/\/$/,"")+"/rest/v1/rpc/accept_duel_invitation",{
@@ -95,7 +102,25 @@ Deno.serve(async req=>{
       }
       return reply(await q.json());
     }
+    if(body.action==="cancel"){
+      await expire();
+      await expireMatches();
+      const id=String(body.id||"");
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return reply({error:"Invalid duel ID"},400);
+      const q=await fetch(url.replace(/\/$/,"")+"/rest/v1/rpc/cancel_duel_invitation",{
+        method:"POST",headers,body:JSON.stringify({p_duel_id:id,p_telegram_user_id:auth.id})
+      });
+      if(!q.ok){
+        const detail=await q.text();
+        console.error("Duel cancellation failed",q.status,detail);
+        if(detail.includes("Only the creator")) return reply({error:"Only the creator can cancel this invitation"},403);
+        if(detail.includes("Only pending")) return reply({error:"This invitation can no longer be cancelled"},409);
+        return reply({error:"Could not cancel invitation"},500);
+      }
+      return reply(await q.json());
+    }
     if(body.action==="complete"){
+      await expireMatches();
       const id=String(body.id||""),sessionId=String(body.session_id||"");
       if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
          ||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)) return reply({error:"Invalid duel result"},400);
@@ -113,6 +138,7 @@ Deno.serve(async req=>{
     }
     if(body.action==="list"){
       await expire();
+      await expireMatches();
       const fields="select=id,inviter_telegram_id,inviter_first_name,inviter_username,invitee_telegram_id,lang,stake,level_index,mode,status,created_at,accepted_at,expires_at,stake_refunded_at,inviter_level_session_id,invitee_level_session_id,match_started_at,match_deadline_at,inviter_submitted_at,invitee_submitted_at,inviter_score,invitee_score,inviter_words,invitee_words,inviter_time_ms,invitee_time_ms,winner_telegram_id,settled_at";
       const ownFilter="or=(inviter_telegram_id.eq."+auth.id+",invitee_telegram_id.eq."+auth.id+")";
       const now=encodeURIComponent(new Date().toISOString());
