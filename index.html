@@ -1682,7 +1682,7 @@ body[data-screen="win"] #app{background:#143b63!important}
 #app .shop-chest-panel .btn{width:100%;min-height:48px}
 
 .duel-live-progress{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 12px 10px;padding:9px 12px;border-radius:12px;background:rgba(24,48,92,.10);font-size:12px;font-weight:700;color:var(--text,#26334a)}.duel-live-progress b{color:#2878d0;white-space:nowrap}
-</style>
+.rating-pager{display:flex;align-items:center;justify-content:center;gap:18px;padding:14px 8px 4px}.rating-pager .btn{min-width:48px;min-height:42px;font-size:24px;line-height:1}.rating-pager span{font-weight:800;font-variant-numeric:tabular-nums}.rating-my-rank{padding:8px 12px;margin-bottom:8px;text-align:center;font-weight:800}</style>
 
 <style id="bukvograd-gameplay-field-contrast">
 /* Игровой экран: лёгкая верхняя часть и свободное место под поле. */
@@ -2765,38 +2765,30 @@ async function loadReferralStats(){
 }
 V.referrals=()=>{const link=tu?'https://t.me/BukvogradGameBot?startapp=ref_'+tu.id:'';return '<div class="scr referral-screen"><div class="bar">'+backBtn('menu')+'<b>'+t('friendsTitle')+'</b></div><div class="referral-card"><div class="referral-title">'+t('referralTitle')+'</div><div class="referral-description">'+t('referralDescription')+'</div><div class="panel referral-stats"><div><b id="ref-invited">0</b><span>'+t('referralInvited')+'</span></div><div><b id="ref-earned">0</b><span>'+t('referralEarned')+'</span></div><div><b id="ref-vip-days">0</b><span>'+t('referralVipDays')+'</span></div></div><div class="referral-link">'+(link||t('referralOpenTelegram'))+'</div><div class="referral-actions"><button class="btn g" data-a="shareReferral">'+t('referralShare')+'</button><button class="btn b" data-a="copyReferral">'+t('referralCopy')+'</button></div><div class="duel-friends-block"><b class="duel-friends-title">⚔️ '+t('duelInvite')+'</b><div class="duel-friend-row"><span>'+t('duelFriend')+' 1</span><button class="duel-friend-action" data-a="newDuel" data-friend="'+t('duelFriend')+' 1">⚔️</button></div><div class="duel-friend-row"><span>'+t('duelFriend')+' 2</span><button class="duel-friend-action" data-a="newDuel" data-friend="'+t('duelFriend')+' 2">⚔️</button></div></div></div><div class="referral-list" id="ref-friends"><div class="referral-friend">'+t('referralLoading')+'</div></div></div>'};
 A.referrals=()=>{loadReferralStats();refreshVipStatus(false)};
-let playerRankingRequest=0;
+let playerRankingRequest=0,playerRankingPage=0;
 const PLAYER_RANKING_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/player-ranking';
-function escapeRatingText(value){
- return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-}
-async function loadPlayerRanking(){
- const requestId=++playerRankingRequest;
- const list=$('#rating-list');
- if(!list)return;
- list.textContent=t('ratingLoading');
- const headers=telegramProgressHeaders();
- if(!headers){list.textContent=t('ratingError');return}
+function escapeRatingText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+async function loadPlayerRanking(page=playerRankingPage){
+ const requestId=++playerRankingRequest;playerRankingPage=Math.max(0,Math.floor(Number(page)||0));
+ const list=$('#rating-list');if(!list)return;list.textContent=t('ratingLoading');
+ const headers=telegramProgressHeaders();if(!headers){list.textContent=t('ratingError');return}
  try{
-  const response=await fetch(PLAYER_RANKING_API,{method:'GET',headers,cache:'no-store'});
+  const response=await fetch(PLAYER_RANKING_API+'?page='+playerRankingPage,{method:'GET',headers,cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
-  const data=await response.json();
-  if(requestId!==playerRankingRequest||cur!=='rating')return;
-  const players=Array.isArray(data.players)?data.players:[];
+  const data=await response.json();if(requestId!==playerRankingRequest||cur!=='rating')return;
+  const players=Array.isArray(data.players)?data.players:[],totalPages=Math.max(1,Math.ceil((Number(data.total_players)||0)/10));
   if(!players.length){list.innerHTML='<div class="rating-state">'+t('ratingEmpty')+'</div>';return}
-  list.innerHTML=players.map(player=>{
+  const rows=players.map(player=>{
    const username=String(player.username||'').replace(/^@/,'').replace(/[^a-zA-Z0-9_]/g,'');
-   const displayName=username?'@'+username:String(player.name||'Игрок');
-   const safeName=escapeRatingText(displayName);
+   const displayName=username?'@'+username:String(player.name||'Игрок'),safeName=escapeRatingText(displayName);
    const initial=escapeRatingText((username||displayName).replace(/^@/,'').slice(0,1).toUpperCase()||'И');
    const you=player.is_me?'<small class="rating-you">'+t('ratingYou')+'</small>':'';
    return '<div class="row rating-player'+(player.is_me?' me':player.rank===1?' first':'')+'"><b>'+Number(player.rank||0)+'</b><i class="rating-avatar">'+initial+'</i><span class="rating-name">'+safeName+you+'</span><strong class="rating-score">'+Number(player.points||0).toLocaleString()+' <small>'+t('ratingPoints')+'</small></strong></div>';
   }).join('');
- }catch(error){
-  if(requestId!==playerRankingRequest||cur!=='rating')return;
-  console.warn('Real player ranking is temporarily unavailable.',error);
-  list.textContent=t('ratingError');
- }
+  const mine=data.my_rank?'<div class="rating-my-rank">'+t('ratingYou')+': #'+Number(data.my_rank)+'</div>':'';
+  const pager='<div class="rating-pager"><button class="btn b" data-a="ratingPage" data-page="'+(playerRankingPage-1)+'" '+(playerRankingPage===0?'disabled':'')+'>‹</button><span>'+(playerRankingPage+1)+' / '+totalPages+'</span><button class="btn b" data-a="ratingPage" data-page="'+(playerRankingPage+1)+'" '+(playerRankingPage>=totalPages-1?'disabled':'')+'>›</button></div>';
+  list.innerHTML=mine+rows+pager;
+ }catch(error){if(requestId!==playerRankingRequest||cur!=='rating')return;console.warn('Real player ranking is temporarily unavailable.',error);list.textContent=t('ratingError')}
 }
 
 const DuelsUI={
@@ -3315,7 +3307,8 @@ document.addEventListener('click',e=>{
     case 'resume':G.t0=Date.now();G.paused=false;closeM();break;
     case 'tolv':closeM();go('levels');break;
     case 'rating':closeM();go('rating');break;
-    case 'ratingRefresh':loadPlayerRanking();break;
+    case 'ratingRefresh':playerRankingPage=0;loadPlayerRanking(0);break;
+    case 'ratingPage':loadPlayerRanking(Number(d.page));break;
     case 'shuf':if(G.over)break;if(S.inv.s<=0){back='game';go('shop');break}S.inv.s--;save();G.letters=shuf(G.letters);beep(500,.1);render();break;
     case 'shop':{closeM();back=cur;dailyChestStatus=null;go('shop');dailyChestRequest('status').then(data=>{dailyChestStatus=data;if(cur==='shop'){const panel=document.querySelector('.shop-chest-panel');if(panel)panel.outerHTML=renderDailyChestShopPanel()}}).catch(e=>console.warn('Daily chest status failed',e));break}
     case 'shopback':go(back==='game'&&G&&!G.over?'game':back==='menu'?'menu':'levels');break;
