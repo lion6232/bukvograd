@@ -190,8 +190,24 @@ Deno.serve(async (req: Request) => {
       return response({ error: "Could not save progress" }, 500);
     }
     const applied = await result.json();
+
+    // Persist the verified Telegram profile independently of the progress RPC.
+    // Older deployed save_player_progress definitions may not yet write profile columns.
+    const profileResult = await fetch(base + "?telegram_user_id=eq." + encodeURIComponent(telegramUserId), {
+      method: "PATCH",
+      headers: { ...headers, "Prefer": "return=minimal" },
+      body: JSON.stringify({
+        telegram_first_name: telegramUser.first_name || null,
+        telegram_last_name: telegramUser.last_name || null,
+        telegram_username: telegramUser.username || null,
+      }),
+    });
+    if (!profileResult.ok) {
+      console.warn("Telegram profile persistence after progress save failed", profileResult.status, await profileResult.text());
+    }
+
     await processStartReferral(telegramUser.start_param || "", telegramUserId, supabaseUrl, headers);
-    return response({ ok: true, applied: applied === true });
+    return response({ ok: true, applied: applied === true, profile_saved: profileResult.ok });
   } catch (error) {
     console.error("Unexpected progress function error", error);
     return response({ error: "Internal server error" }, 500);
