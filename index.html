@@ -2422,7 +2422,7 @@ function render(){
  $('#app').innerHTML=V[cur]();A[cur]&&A[cur]();applyBukvogradBackgrounds();
 }
 
-const roundSvgIcon=(name)=>{const paths={back:'<path d="M19 12H5m7 7-7-7 7-7"/>',settings:'<path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/><circle cx="12" cy="12" r="4"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v5m-4 2h8"/>',pause:'<path d="M8 5v14M16 5v14"/>'};return `<svg class="round-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`};
+const roundSvgIcon=(name)=>{if(name!=='back'){const files={settings:'settings',trophy:'trophy',pause:'pause'};return `<img class="game-icon" src="assets/icons/${files[name]}.webp?v=20261211e" alt="">`}return `<svg class="round-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>`;};
 const roundButton=(action,icon,label,extra='')=>`<button class="ib btn-3d btn-3d--round ${extra}" data-a="${action}" aria-label="${label}">${roundSvgIcon(icon)}</button>`;
 const backBtn=(action='menu',round=false)=>round?roundButton(action,'back',t('back'),'back-btn'):`<button class="ib back-btn" data-a="${action}" aria-label="${t('back')}"><img class="game-icon" src="assets/icons/back.webp?v=20261211e" alt=""></button>`;
 const coinBalance=(action='shop',countId='')=>`<div class="coin"><img class="game-icon" src="assets/icons/coin.webp?v=20261211e" alt=""><b${countId?` id="${countId}"`:''}>${S.coins}</b><button class="plus coin-plus btn-3d btn-3d--round btn-3d--green" data-a="${action}" aria-label="${t('shop')}">+</button></div>`;
@@ -5916,5 +5916,67 @@ html,body{
   #app .scr.shop-screen>.bar,
   #app .scr.levels-screen>.bar{min-height:70px!important;padding:6px 8px 8px!important}
   #app .scr:not(.menu) .btn-3d--round:not(.coin-plus){flex-basis:52px!important;width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important}
+}
+</style>
+
+<style id="bukvograd-stage3-partial-rollback">
+/* Restore the original 30px image icons inside the retained round 3D buttons. */
+#app .scr.menu.premium-home button.rating-short.btn-3d--round>.game-icon,
+#app .scr.menu.premium-home button.settings-short.btn-3d--round>.game-icon,
+#app .scr.levels-screen .bar button.btn-3d--round>.game-icon,
+#app .scr:has(>#gridw)>.hud button.btn-3d--round>.game-icon{
+  display:block!important;width:30px!important;height:30px!important;
+  min-width:30px!important;min-height:30px!important;max-width:30px!important;max-height:30px!important;
+  flex:0 0 30px!important;margin:0!important;object-fit:contain!important;
+}
+/* One shared coin capsule layout for shop, levels and gameplay. */
+#app .scr.shop-screen>.bar>.coin,
+#app .levels-screen>.hud>.coin,
+#app .scr:has(>#gridw)>.hud>.coin{
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;
+  justify-content:space-between!important;gap:6px!important;
+  height:50px!important;min-height:50px!important;max-height:50px!important;
+  padding:6px 6px 6px 10px!important;overflow:visible!important;
+  align-self:center!important;
+}
+#app .scr.shop-screen>.bar>.coin>button.plus.coin-plus.btn-3d--round,
+#app .levels-screen>.hud>.coin>button.plus.coin-plus.btn-3d--round,
+#app .scr:has(>#gridw)>.hud>.coin>button.plus.coin-plus.btn-3d--round{
+  box-sizing:border-box!important;position:static!important;
+  inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;
+  flex:0 0 36px!important;width:36px!important;height:36px!important;
+  min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;
+  aspect-ratio:1!important;margin:0!important;padding:0!important;
+  border-radius:50%!important;display:grid!important;place-items:center!important;
+  font-size:23px!important;line-height:1!important;font-weight:900!important;
+  color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 1px 1px rgba(0,55,16,.3)!important;
+  box-shadow:0 3px 0 var(--edge),0 5px 8px rgba(0,0,0,.2),inset 0 0 0 3px rgba(255,255,255,.3)!important;
+}
+#app .scr.shop-screen>.bar>.coin>button.plus.coin-plus.btn-3d--round::before,
+#app .levels-screen>.hud>.coin>button.plus.coin-plus.btn-3d--round::before,
+#app .scr:has(>#gridw)>.hud>.coin>button.plus.coin-plus.btn-3d--round::before{
+  content:none!important;display:none!important;
+}
+#app .scr.shop-screen>.bar>.coin>button.plus.coin-plus.btn-3d--round:active,
+#app .levels-screen>.hud>.coin>button.plus.coin-plus.btn-3d--round:active,
+#app .scr:has(>#gridw)>.hud>.coin>button.plus.coin-plus.btn-3d--round:active{
+  transform:none!important;
+  box-shadow:0 3px 0 var(--edge),0 5px 8px rgba(0,0,0,.2),inset 0 0 0 3px rgba(255,255,255,.3)!important;
+}
+/* Restore large, bold level pagination chevrons. */
+#app .levels-screen .level-page-btn>.pager-arrow{
+  display:block!important;font-size:30px!important;font-weight:900!important;
+  line-height:1!important;color:#fff!important;opacity:1!important;
+  -webkit-text-fill-color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.3)!important;
+}
+/* Return the daily-level calendar image to the original 56px slot size. */
+#app .levels-screen button.daily>.daily-calendar{
+  width:56px!important;height:56px!important;max-width:56px!important;
+}
+@media(max-height:680px){
+  #app .levels-screen button.daily>.daily-calendar{
+    width:46px!important;height:46px!important;max-width:46px!important;
+  }
 }
 </style>
