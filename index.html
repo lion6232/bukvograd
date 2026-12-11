@@ -5083,3 +5083,59 @@ html,body{
   }
 }
 </style>
+
+
+<style id="bukvograd-home-icon-optical-balance">
+/* Верхние круглые кнопки: +20% к текущему размеру иконок (80% -> 96%). */
+#app .scr.menu.premium-home button.rating-short .game-icon,
+#app .scr.menu.premium-home button.settings-short .game-icon{
+  width:96%!important;
+  height:96%!important;
+  max-width:96%!important;
+  max-height:96%!important;
+  object-fit:contain!important;
+  filter:drop-shadow(0 1.5px 2px rgba(0,20,65,.62))
+         drop-shadow(0 0 1px rgba(255,255,255,.62))!important;
+}
+
+/* Единый базовый объём и центрирование всех пиктограмм нижнего меню. */
+#app .scr.menu.premium-home .menu-bottom .game-icon{
+  object-position:center!important;
+  vertical-align:middle!important;
+  filter:drop-shadow(0 2px 2px rgba(0,25,70,.38))!important;
+}
+#app .scr.menu.premium-home .menu-secondary .btn,
+#app .scr.menu.premium-home .menu-rewards-duels>.btn,
+#app .scr.menu.premium-home button.home-shortcut{
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px!important;
+}
+#app .scr.menu.premium-home .menu-secondary .btn>.game-icon,
+#app .scr.menu.premium-home .menu-rewards-duels>.btn>.game-icon,
+#app .scr.menu.premium-home button.home-shortcut>.game-icon{
+  flex-shrink:0!important;
+  margin:0!important;
+}
+
+/* Оптическая компенсация тонких силуэтов: медаль +12%, мечи +18%. */
+#app .scr.menu.premium-home .menu-rewards-duels button[data-a="extras"]>.game-icon{
+  transform:scale(1.12)!important;
+  transform-origin:center!important;
+}
+#app .scr.menu.premium-home .menu-rewards-duels button[data-a="duels"]>.game-icon{
+  transform:scale(1.18)!important;
+  transform-origin:center!important;
+  /* Убираем белый ореол у перекрестия, оставляя только аккуратную глубину. */
+  filter:drop-shadow(0 2px 2px rgba(12,35,80,.48))!important;
+}
+
+/* На очень узких экранах не меняем ширину кнопок и не допускаем сжатия иконок. */
+@media(max-width:360px){
+  #app .scr.menu.premium-home .menu-secondary .btn,
+  #app .scr.menu.premium-home .menu-rewards-duels>.btn,
+  #app .scr.menu.premium-home button.home-shortcut{
+    gap:8px!important;
+  }
+}
+</style>
