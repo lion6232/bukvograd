@@ -5377,3 +5377,116 @@ html,body{
   #app .scr.menu.premium-home button.settings-short{transition:none!important}
 }
 </style>
+
+
+<style id="bukvograd-home-balanced-gold-controls">
+/* Верхние управляющие кнопки: единая геометрия, симметрия и спокойный объём. */
+#app .scr.menu.premium-home button.rating-short,
+#app .scr.menu.premium-home button.settings-short{
+  position:absolute!important;
+  top:calc(env(safe-area-inset-top) + 12px)!important;
+  width:clamp(44px,11vw,56px)!important;
+  height:clamp(44px,11vw,56px)!important;
+  min-width:clamp(44px,11vw,56px)!important;
+  min-height:clamp(44px,11vw,56px)!important;
+  max-width:clamp(44px,11vw,56px)!important;
+  max-height:clamp(44px,11vw,56px)!important;
+  aspect-ratio:1/1!important;
+  box-sizing:border-box!important;
+  display:grid!important;
+  place-items:center!important;
+  padding:0!important;
+  margin:0!important;
+  border:2px solid rgba(255,218,130,.92)!important;
+  border-radius:50%!important;
+  box-shadow:0 4px 10px rgba(13,42,75,.22),inset 0 1px 0 rgba(255,255,255,.5)!important;
+  filter:none!important;
+  overflow:hidden!important;
+}
+#app .scr.menu.premium-home button.rating-short{
+  left:12px!important;right:auto!important;bottom:auto!important;
+  background:linear-gradient(155deg,#ffd978 0%,#f4ad35 100%)!important;
+}
+#app .scr.menu.premium-home button.settings-short{
+  right:12px!important;left:auto!important;bottom:auto!important;
+  background:linear-gradient(155deg,#55b5ff 0%,#2375df 100%)!important;
+}
+#app .scr.menu.premium-home button.rating-short .game-icon,
+#app .scr.menu.premium-home button.settings-short .game-icon{
+  display:block!important;
+  width:70%!important;height:70%!important;
+  max-width:70%!important;max-height:70%!important;
+  object-fit:contain!important;object-position:center!important;
+  margin:0!important;
+  filter:drop-shadow(0 1.5px 2px rgba(8,32,66,.28))!important;
+}
+#app .scr.menu.premium-home button.settings-short .game-icon{
+  filter:brightness(1.28) contrast(1.16) saturate(.82)
+         drop-shadow(0 1.5px 2px rgba(5,28,65,.32))!important;
+}
+
+/* Нижние действия: сохраняем их фирменные цветовые градиенты, возвращаем золотой кант
+   и мягкий объём без тяжёлого нижнего бортика. */
+#app .scr.menu.premium-home .menu-secondary .btn,
+#app .scr.menu.premium-home .menu-rewards-duels>.btn,
+#app .scr.menu.premium-home button.home-shortcut{
+  box-sizing:border-box!important;
+  min-height:56px!important;
+  border:2px solid rgba(255,210,105,.92)!important;
+  border-radius:16px!important;
+  box-shadow:0 5px 12px rgba(18,48,76,.2),
+             inset 0 1.5px 0 rgba(255,255,255,.48),
+             inset 0 -1px 0 rgba(132,82,15,.12)!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:11px!important;
+  padding:5px 9px!important;
+  line-height:1.12!important;
+}
+#app .scr.menu.premium-home .menu-secondary .btn>.game-icon,
+#app .scr.menu.premium-home .menu-rewards-duels>.btn>.game-icon,
+#app .scr.menu.premium-home button.home-shortcut>.game-icon{
+  display:block!important;
+  flex:0 0 42px!important;
+  width:42px!important;height:42px!important;
+  min-width:42px!important;max-width:42px!important;
+  object-fit:contain!important;object-position:center!important;
+  align-self:center!important;
+  margin:0!important;
+  transform:none!important;
+  filter:drop-shadow(0 1.5px 2px rgba(12,36,62,.28))!important;
+}
+#app .scr.menu.premium-home button.home-shortcut>.game-icon{
+  flex-basis:42px!important;width:42px!important;height:42px!important;
+  min-width:42px!important;max-width:42px!important;
+}
+#app .scr.menu.premium-home .menu-secondary .btn:active,
+#app .scr.menu.premium-home .menu-rewards-duels>.btn:active,
+#app .scr.menu.premium-home button.home-shortcut:active,
+#app .scr.menu.premium-home button.rating-short:active,
+#app .scr.menu.premium-home button.settings-short:active{
+  transform:translateY(1px) scale(.99)!important;
+}
+@media(max-width:380px){
+  #app .scr.menu.premium-home .menu-secondary .btn,
+  #app .scr.menu.premium-home .menu-rewards-duels>.btn,
+  #app .scr.menu.premium-home button.home-shortcut{
+    gap:9px!important;padding-left:6px!important;padding-right:6px!important;
+  }
+  #app .scr.menu.premium-home .menu-secondary .btn>.game-icon,
+  #app .scr.menu.premium-home .menu-rewards-duels>.btn>.game-icon,
+  #app .scr.menu.premium-home button.home-shortcut>.game-icon{
+    flex-basis:38px!important;width:38px!important;height:38px!important;
+    min-width:38px!important;max-width:38px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #app .scr.menu.premium-home .menu-secondary .btn,
+  #app .scr.menu.premium-home .menu-rewards-duels>.btn,
+  #app .scr.menu.premium-home button.home-shortcut,
+  #app .scr.menu.premium-home button.rating-short,
+  #app .scr.menu.premium-home button.settings-short{transition:none!important}
+}
+</style>
