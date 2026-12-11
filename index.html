@@ -2102,6 +2102,7 @@ S=Object.assign({lang:null,langSet:false,coins:125,open:0,stars:{},sfx:true,musi
 if(!S.inv)S.inv={l:1,w:0};if(S.inv.s===undefined)S.inv.s=3;if(!S.tutorialSeenByLang||typeof S.tutorialSeenByLang!=='object')S.tutorialSeenByLang={};
 if(!S.lang){const c=((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||navigator.language||'ru').slice(0,2);S.lang=T[c]?c:'ru'}
 const PROGRESS_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/player-progress';
+const WALLET_ACTIONS_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/wallet-actions';
 const LEVEL_VERIFY_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/level-verification';
 const DUEL_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/duel-api';
 async function startVerifiedLevel(mode,index,lang=S.lang,duelId=null){
@@ -2134,6 +2135,23 @@ const progressWrites=new Set();
 function telegramProgressHeaders(){
   const initData=tg&&tg.initData;
   return initData?{'Content-Type':'application/json','x-telegram-init-data':initData}:null;
+}
+let walletActionBusy=false;
+async function performWalletAction(action,item=null){
+  const headers=telegramProgressHeaders();
+  if(!headers)throw new Error(t('duelTelegramOnly'));
+  if(walletActionBusy)throw new Error('Подожди завершения предыдущей операции');
+  walletActionBusy=true;
+  try{
+    const response=await fetch(WALLET_ACTIONS_API,{method:'POST',headers,body:JSON.stringify({action,item,request_id:crypto.randomUUID()})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||data.ok!==true)throw new Error(data.error||'Операция отклонена сервером');
+    S.coins=Math.max(0,Number(data.coins)||0);
+    S.inv=data.inv&&typeof data.inv==='object'?data.inv:{l:0,w:0,p:0,s:0};
+    S._localUpdatedAt=Date.now();
+    try{localStorage.setItem('bukvograd1',JSON.stringify(S))}catch(e){}
+    return data;
+  }finally{walletActionBusy=false}
 }
 async function callDuelApi(payload){
   const headers=telegramProgressHeaders();
@@ -3340,19 +3358,17 @@ document.addEventListener('click',e=>{
     case 'rating':closeM();go('rating');break;
     case 'ratingRefresh':playerRankingPage=0;loadPlayerRanking(0);break;
     case 'ratingPage':loadPlayerRanking(Number(d.page));break;
-    case 'shuf':if(G.over)break;if(S.inv.s<=0){back='game';go('shop');break}S.inv.s--;save();G.letters=shuf(G.letters);beep(500,.1);render();break;
+    case 'shuf':if(G.over)break;if(S.inv.s<=0){back='game';go('shop');break}el.disabled=true;performWalletAction('shuffle').then(()=>{if(!G||G.over)return;G.letters=shuf(G.letters);save();beep(500,.1);render()}).catch(error=>{toast(error.message||t('poor'));el.disabled=false});break;
     case 'shop':{closeM();back=cur;dailyChestStatus=null;go('shop');dailyChestRequest('status').then(data=>{dailyChestStatus=data;if(cur==='shop'){const panel=document.querySelector('.shop-chest-panel');if(panel)panel.outerHTML=renderDailyChestShopPanel()}}).catch(e=>console.warn('Daily chest status failed',e));break}
     case 'shopback':go(back==='game'&&G&&!G.over?'game':back==='menu'?'menu':'levels');break;
-    case 'buy':{const p=+d.p;if(S.coins<p){toast(t('poor'));beep(180,.2,'square',.04);break}
-      S.coins-=p;S.inv[d.k]+=(d.k==='s'?3:1);save();beep(900,.2);toast(t('bought'));render();break}
+    case 'buy':{const item=d.k;if(!['l','w','s'].includes(item)){toast(t('poor'));break}el.disabled=true;performWalletAction('shop_buy',item).then(()=>{save();beep(900,.2);toast(t('bought'));render()}).catch(error=>{toast(error.message||t('poor'));el.disabled=false});break}
     case 'hint':case 'hintw':{
       if(G.over)break;
       if(G.e){toast(t('noHint'));break}
       const w=a==='hintw';
       if(S.inv[w?'w':'l']<=0){if(!w){const copy=S.lang==='uk'?['Підказки закінчилися','Отримай 10 підказок «Показати літеру» за 49 ⭐','Купити 10 підказок']:S.lang==='en'?['No hints left','Get 10 “Reveal a letter” hints for 49 ⭐','Buy 10 hints']:['Подсказки закончились','Получи 10 подсказок «Показать букву» за 49 ⭐','Купить 10 подсказок'];M('<div class="mod"><div class="mh"><b>💡 '+copy[0]+'</b><button class="x" data-a="close">×</button></div><p>'+copy[1]+'</p><button class="btn p" data-a="buyCoins" data-product="hints_10">'+copy[2]+' · 49 ⭐</button><button class="btn b" data-a="shop">'+t('shop')+'</button></div>')}else{back='game';go('shop')}break}
-      if(w){const c=G.words.filter(x=>!x.found);if(!c.length)break;c[Math.random()*c.length|0].cells.forEach(x=>x.open=true);S.inv.w--}
-      else{const c=Object.values(G.cells).filter(x=>!x.open);if(!c.length)break;c[Math.random()*c.length|0].open=true;S.inv.l--}
-      G.used++;save();beep(660,.2);render();check();break}
+      const candidates=w?G.words.filter(x=>!x.found):Object.values(G.cells).filter(x=>!x.open);if(!candidates.length)break;
+      performWalletAction(w?'hint_word':'hint_letter').then(()=>{if(!G||G.over)return;const target=candidates[Math.random()*candidates.length|0];if(w)target.cells.forEach(x=>x.open=true);else target.open=true;G.used++;save();beep(660,.2);render();check()}).catch(error=>toast(error.message||t('poor')));break}
     case 'next':continueToNextLevel(el);break
   }
 });
