@@ -2156,6 +2156,14 @@ async function syncProgressNow(method='POST',keepalive=false){
   try{
     const response=await request;
     if(!response.ok)throw new Error('HTTP '+response.status);
+    if(method==='POST'){
+      const saved=await response.json().catch(()=>null);
+      if(saved&&saved.state&&typeof saved.state==='object'){
+        S.coins=Math.max(0,Number(saved.state.coins)||0);
+        S.inv=saved.state.inv&&typeof saved.state.inv==='object'?saved.state.inv:{l:0,w:0,p:0,s:0};
+        try{localStorage.setItem('bukvograd1',JSON.stringify(S))}catch(e){}
+      }
+    }
     return true;
   }catch(error){console.warn('Bukvograd cloud save is temporarily unavailable.',error);return false}
   finally{progressWrites.delete(request)}
