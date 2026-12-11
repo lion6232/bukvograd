@@ -2057,26 +2057,37 @@ const LEVELS=lazyLevels(lang=>{
 /* ===== ОТДЕЛЬНЫЕ УРОВНИ РЕЖИМА «ЭРУДИТ» =====
    Первые 10 уровней оставлены совместимыми со старым прогрессом.
    Далее создаются уровни из трёх слов; каждый вариант проверяется crossword-построителем. */
-const EXPERT_LEVELS=lazyLevels(lang=>{
- const out=LEVELS[lang].slice(0,10).map(words=>[...words]),seen=new Set();
- for(const words of out)seen.add(words.slice().sort().join("|"));
- const bank=[...new Set(playableWordBank(lang).filter(w=>w.length<=7))];
- let seed=lang.split("").reduce((a,ch)=>((a*31+ch.charCodeAt(0))>>>0),2166136261);
- const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
- for(let tries=0;tries<60000&&out.length<1000;tries++){
-  const a=bank[(rnd()*bank.length)|0],b=bank[(rnd()*bank.length)|0],d=bank[(rnd()*bank.length)|0];
-  if(!a||!b||!d||a===b||a===d||b===d)continue;
-  if(![...a].some(ch=>b.includes(ch)))continue;
-  if(![...a,...b].some(ch=>d.includes(ch)))continue;
-  const words=[a,b,d],key=words.slice().sort().join("|");
-  if(seen.has(key))continue;
-  const placed=build(words);
-  if(placed.skipped.length||placed.words.length!==3||placed.letters.length>8||placed.rows>12||placed.cols>12)continue;
-  out.push(words);seen.add(key);
- }
- if(out.length<1000)console.warn("Expert level generation produced",out.length,"levels for",lang);
- return out;
-});
+/* Expert levels are generated in small batches so the Telegram WebView never freezes.
+   The generation order and validation rules stay identical to the previous synchronous builder. */
+const EXPERT_LEVELS={};
+const expertLevelPromises={};
+async function ensureExpertLevels(lang){
+ if(EXPERT_LEVELS[lang])return EXPERT_LEVELS[lang];
+ if(expertLevelPromises[lang])return expertLevelPromises[lang];
+ expertLevelPromises[lang]=(async()=>{
+  const out=LEVELS[lang].slice(0,10).map(words=>[...words]),seen=new Set();
+  for(const words of out)seen.add(words.slice().sort().join("|"));
+  const bank=[...new Set(playableWordBank(lang).filter(w=>w.length<=7))];
+  let seed=lang.split("").reduce((a,ch)=>((a*31+ch.charCodeAt(0))>>>0),2166136261);
+  const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  for(let tries=0;tries<60000&&out.length<1000;tries++){
+   const a=bank[(rnd()*bank.length)|0],b=bank[(rnd()*bank.length)|0],d=bank[(rnd()*bank.length)|0];
+   if(!a||!b||!d||a===b||a===d||b===d)continue;
+   if(![...a].some(ch=>b.includes(ch)))continue;
+   if(![...a,...b].some(ch=>d.includes(ch)))continue;
+   const words=[a,b,d],key=words.slice().sort().join("|");
+   if(seen.has(key))continue;
+   const placed=build(words);
+   if(placed.skipped.length||placed.words.length!==3||placed.letters.length>8||placed.rows>12||placed.cols>12)continue;
+   out.push(words);seen.add(key);
+   if(tries%250===249)await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  if(out.length<1000)console.warn("Expert level generation produced",out.length,"levels for",lang);
+  EXPERT_LEVELS[lang]=out;
+  return out;
+ })().catch(error=>{delete expertLevelPromises[lang];throw error});
+ return expertLevelPromises[lang];
+}
 
 
 /* ===== СОХРАНЕНИЕ ===== */
@@ -2419,6 +2430,7 @@ V.menu=()=>`<div class="scr menu premium-home">
 <div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp"></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="referrals">👥 ${t('friendsBtn')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop.webp"> ${S.lang==='en'?'Shop':'Магазин'}</button></div><div class="menu-rewards-duels"><button class="btn b" data-a="extras">🏅 ${S.lang==='en'?'Rewards':S.lang==='uk'?'Нагороди':'Награды'}</button><button class="btn duel-menu-btn" data-a="duels">⚔️ ${t('duels')}</button></div><button class="btn b home-shortcut" data-a="homeShortcut">⌂ ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
 
 V.levels=()=>{
+  if(E()&&!EXPERT_LEVELS[S.lang])return '<div class="scr levels-screen"><div class="bar">'+backBtn('menu')+'<b>'+t('pick')+'</b><span></span></div><div class="panel" style="margin:auto;text-align:center;padding:28px;color:#194777;font-weight:900">'+(S.lang==='en'?'Preparing Erudite levels…':S.lang==='uk'?'Підготовка рівнів Ерудита…':'Подготавливаем уровни Эрудита…')+'</div></div>';
   const n=LV().length,pages=Math.ceil(n/20);
   levelPage=Math.max(0,Math.min(levelPage,pages-1));
   const first=levelPage*20,last=Math.min(first+20,n);
@@ -3254,7 +3266,7 @@ document.addEventListener('click',e=>{
     case 'claimMedal':{const x=exA().find(z=>z.id===d.id);if(x&&x.v>=x.g){S.medals=S.medals||[];if(!S.medals.includes(x.id)){S.medals.push(x.id);S.coins=(Number(S.coins)||0)+x.r;save();render()}}break}
     case 'chestAd':watchDailyChestAd(el);break;
     case 'claimChest':claimDailyChest(el);break;
-    case 'play':go('levels');break;
+    case 'play':go('levels');if(E()&&!EXPERT_LEVELS[S.lang])ensureExpertLevels(S.lang).then(()=>{if(cur==='levels'&&E())render()}).catch(error=>{console.warn('Erudite levels could not be prepared.',error);toast(S.lang==='en'?'Could not load Erudite levels':S.lang==='uk'?'Не вдалося завантажити рівні Ерудита':'Не удалось загрузить уровни Эрудита')});break;
     case 'referrals':go('referrals');break;
     case 'duels':go('duels');break;
     case 'newDuel':DuelsUI.selectedFriend=d.friend||'';DuelsUI.openStakeModal();break;
@@ -3281,7 +3293,7 @@ document.addEventListener('click',e=>{
     case 'tutorialDone':S.onboardingSeen=true;S.tutorialSeen=true;S.tutorialSeenByLang=S.tutorialSeenByLang||{};S.tutorialSeenByLang[S.lang]=true;save();closeM();break;
 
     case 'menu':closeM();go('menu');break;
-    case 'mode':S.mode=d.m;levelPage=Math.floor(OP()/20);save();render();break;
+    case 'mode':S.mode=d.m;levelPage=Math.floor(OP()/20);save();render();if(S.mode==='e')ensureExpertLevels(S.lang).then(()=>{if(cur==='levels'&&E())render()}).catch(error=>{console.warn('Erudite levels could not be prepared.',error);toast(S.lang==='en'?'Could not load Erudite levels':S.lang==='uk'?'Не вдалося завантажити рівні Ерудита':'Не удалось загрузить уровни Эрудита')});break;
     case 'levelPage':levelPage=Math.max(0,Math.min(Math.ceil(LV().length/20)-1,levelPage+(+d.dir||0)));render();break;
     case 'reset':M(`<div class="mod"><div class="mh"><b>${t('reset')}</b><button class="x" data-a="cancelReset">×</button></div><p>${t('resetOk')}</p><div class="two"><button class="btn b" data-a="cancelReset">${t('back')}</button><button class="btn" style="background:#c0392b" data-a="confirmReset">${t('reset')}</button></div></div>`);break;
      case 'cancelReset':closeM();settingsM();break;
