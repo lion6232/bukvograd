@@ -2447,7 +2447,7 @@ V.menu=()=>`<div class="scr menu premium-home">
 <div class="mascot-wrap"><img class="mascot-art" id="bukvograd-mascot" src="assets/mascot.webp" alt="${S.lang==='uk'?'Кіт-мандрівник':S.lang==='en'?'Travelling cat':'Кот-путешественник'}" draggable="false"></div>
 <div class="scene-letter letter-a">${S.lang==='en'?'A':'А'}</div><div class="scene-letter letter-b">${S.lang==='en'?'B':'В'}</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
-<div class="menu-bottom"><button class="btn g big play-cta btn-3d btn-3d--green" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp?v=20261211d" alt=""></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="referrals"><img class="game-icon" src="assets/icons/friends.webp?v=20261211d" alt=""> ${t('friendsBtn')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop-v2.webp?v=20261211d" alt=""> ${S.lang==='en'?'Shop':'Магазин'}</button></div><div class="menu-rewards-duels"><button class="btn b" data-a="extras"><img class="game-icon" src="assets/icons/rewards.webp?v=20261211d" alt=""> ${S.lang==='en'?'Rewards':S.lang==='uk'?'Нагороди':'Награды'}</button><button class="btn duel-menu-btn" data-a="duels"><img class="game-icon" src="assets/icons/duels.webp?v=20261211d" alt=""> ${t('duels')}</button></div><button class="btn b home-shortcut" data-a="homeShortcut"><img class="game-icon" src="assets/icons/add_to_home_q68.webp?v=20261211d" alt=""> ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
+<div class="menu-bottom"><button class="btn g big play-cta btn-3d btn-3d--green" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp?v=20261211d" alt=""></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p btn-3d" data-a="referrals"><img class="game-icon" src="assets/icons/friends.webp?v=20261211d" alt=""> ${t('friendsBtn')}</button><button class="btn b btn-3d" data-a="shop"><img class="game-icon" src="assets/icons/shop-v2.webp?v=20261211d" alt=""> ${S.lang==='en'?'Shop':'Магазин'}</button></div><div class="menu-rewards-duels"><button class="btn b btn-3d" data-a="extras"><img class="game-icon" src="assets/icons/rewards.webp?v=20261211d" alt=""> ${S.lang==='en'?'Rewards':S.lang==='uk'?'Нагороди':'Награды'}</button><button class="btn duel-menu-btn btn-3d" data-a="duels"><img class="game-icon" src="assets/icons/duels.webp?v=20261211d" alt=""> ${t('duels')}</button></div><button class="btn b home-shortcut" data-a="homeShortcut"><img class="game-icon" src="assets/icons/add_to_home_q68.webp?v=20261211d" alt=""> ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
 
 V.levels=()=>{
   const n=LV().length,pages=Math.ceil(n/20);
@@ -5800,6 +5800,56 @@ html,body{
   pointer-events:none!important;z-index:0!important;
 }
 #app .scr.menu.premium-home button.play-cta.btn-3d:active{
+  transform:translateY(4px)!important;
+  box-shadow:0 2px 0 var(--edge),0 4px 8px rgba(0,0,0,.25),inset 0 0 0 2px rgba(255,255,255,.3)!important;
+  transition:transform .08s ease,box-shadow .08s ease!important;
+}
+</style>
+
+<style id="bukvograd-stage2-menu-buttons-3d">
+/* Этап 2: только четыре дополнительные кнопки главного меню. */
+#app .scr.menu.premium-home .menu-bottom{padding-bottom:20px!important}
+#app .scr.menu.premium-home .menu-secondary,
+#app .scr.menu.premium-home .menu-rewards-duels{
+  display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;
+  width:100%!important;min-width:0!important;
+}
+#app .scr.menu.premium-home .menu-secondary>button[data-a="referrals"],
+#app .scr.menu.premium-home .menu-secondary>button[data-a="shop"],
+#app .scr.menu.premium-home .menu-rewards-duels>button[data-a="extras"],
+#app .scr.menu.premium-home .menu-rewards-duels>button[data-a="duels"]{
+  box-sizing:border-box!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:center!important;gap:10px!important;
+  width:100%!important;min-width:0!important;height:56px!important;min-height:56px!important;max-height:56px!important;
+  padding:6px 5px!important;white-space:nowrap!important;overflow:visible!important;
+  border:0!important;border-radius:22px!important;
+  background:linear-gradient(180deg,var(--top) 0%,var(--mid) 55%,var(--bot) 100%)!important;
+  box-shadow:0 6px 0 var(--edge),0 10px 14px rgba(0,0,0,.28),inset 0 0 0 2px rgba(255,255,255,.3)!important;
+  text-shadow:0 2px 0 rgba(0,0,0,.3)!important;
+  font-size:clamp(13px,3.6vw,16px)!important;line-height:1!important;text-align:center!important;
+  transition:transform .08s ease,box-shadow .08s ease!important;
+}
+#app .scr.menu.premium-home .menu-secondary>button[data-a="referrals"]::before,
+#app .scr.menu.premium-home .menu-secondary>button[data-a="shop"]::before,
+#app .scr.menu.premium-home .menu-rewards-duels>button[data-a="extras"]::before,
+#app .scr.menu.premium-home .menu-rewards-duels>button[data-a="duels"]::before{
+  content:""!important;position:absolute!important;inset:4px 8px auto 8px!important;height:40%!important;
+  border-radius:inherit!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0))!important;
+  pointer-events:none!important;z-index:0!important;
+}
+#app .scr.menu.premium-home .menu-secondary>button[data-a="referrals"]>.game-icon,
+#app .scr.menu.premium-home .menu-secondary>button[data-a="shop"]>.game-icon,
+#app .scr.menu.premium-home .menu-rewards-duels>button[data-a="extras"]>.game-icon,
+#app .scr.menu.premium-home .menu-rewards-duels>button[data-a="duels"]>.game-icon{
+  display:block!important;flex:0 0 32px!important;width:32px!important;height:32px!important;
+  min-width:32px!important;max-width:32px!important;min-height:32px!important;max-height:32px!important;
+  object-fit:contain!important;object-position:center!important;margin:0!important;align-self:center!important;transform:none!important;
+}
+#app .scr.menu.premium-home .menu-secondary>button[data-a="referrals"]:active,
+#app .scr.menu.premium-home .menu-secondary>button[data-a="shop"]:active,
+#app .scr.menu.premium-home .menu-rewards-duels>button[data-a="extras"]:active,
+#app .scr.menu.premium-home .menu-rewards-duels>button[data-a="duels"]:active{
   transform:translateY(4px)!important;
   box-shadow:0 2px 0 var(--edge),0 4px 8px rgba(0,0,0,.25),inset 0 0 0 2px rgba(255,255,255,.3)!important;
   transition:transform .08s ease,box-shadow .08s ease!important;
