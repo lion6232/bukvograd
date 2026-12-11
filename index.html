@@ -2143,7 +2143,7 @@ async function performWalletAction(action,item=null){
   if(walletActionBusy)throw new Error('Подожди завершения предыдущей операции');
   walletActionBusy=true;
   try{
-    const response=await fetch(WALLET_ACTIONS_API,{method:'POST',headers,body:JSON.stringify({action,item,request_id:(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}))})});
+    const response=await fetch(WALLET_ACTIONS_API,{method:'POST',headers,body:JSON.stringify({action,item,reward_code:action==='claim_reward'?item:undefined,request_id:(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}))})});
     const data=await response.json().catch(()=>({}));
     if(!response.ok||data.ok!==true)throw new Error(data.error||'Операция отклонена сервером');
     S.coins=Math.max(0,Number(data.coins)||0);
@@ -3296,8 +3296,8 @@ document.addEventListener('click',e=>{
     case 'achievements':go('achievements');break;
     case 'challenges':go('challenges');break;
     case 'league':go('league');break;
-    case 'claimChallenge':{const q=exQ(),x=exT().find(z=>z.id===d.id);if(x&&x.v>=x.g&&!q.claimed.includes(x.id)){q.claimed.push(x.id);S.coins=(Number(S.coins)||0)+x.r;save();render()}break}
-    case 'claimMedal':{const x=exA().find(z=>z.id===d.id);if(x&&x.v>=x.g){S.medals=S.medals||[];if(!S.medals.includes(x.id)){S.medals.push(x.id);S.coins=(Number(S.coins)||0)+x.r;save();render()}}break}
+    case 'claimChallenge':{const q=exQ(),x=exT().find(z=>z.id===d.id);if(x&&x.v>=x.g&&!q.claimed.includes(x.id)){el.disabled=true;performWalletAction('claim_reward',x.id).then(()=>{q.claimed.push(x.id);save();render()}).catch(error=>{toast(error.message||'Награда пока недоступна');el.disabled=false})}break}
+    case 'claimMedal':{const x=exA().find(z=>z.id===d.id);if(x&&x.v>=x.g){S.medals=S.medals||[];if(!S.medals.includes(x.id)){el.disabled=true;performWalletAction('claim_reward',x.id).then(()=>{S.medals.push(x.id);save();render()}).catch(error=>{toast(error.message||'Награда пока недоступна');el.disabled=false})}}break}
     case 'chestAd':watchDailyChestAd(el);break;
     case 'claimChest':claimDailyChest(el);break;
     case 'play':{const expertPrep=E()?ensureExpertLevels(S.lang):null;go('levels');if(expertPrep)expertPrep.then(()=>{if(cur==='levels'&&E())render()}).catch(error=>{console.warn('Erudite levels could not be prepared.',error);toast(S.lang==='en'?'Could not load Erudite levels':S.lang==='uk'?'Не вдалося завантажити рівні Ерудита':'Не удалось загрузить уровни Эрудита')});break;}
