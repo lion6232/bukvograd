@@ -3268,7 +3268,7 @@ document.addEventListener('click',e=>{
     case 'claimMedal':{const x=exA().find(z=>z.id===d.id);if(x&&x.v>=x.g){S.medals=S.medals||[];if(!S.medals.includes(x.id)){S.medals.push(x.id);S.coins=(Number(S.coins)||0)+x.r;save();render()}}break}
     case 'chestAd':watchDailyChestAd(el);break;
     case 'claimChest':claimDailyChest(el);break;
-    case 'play':go('levels');if(E()&&!EXPERT_LEVELS[S.lang])ensureExpertLevels(S.lang).then(()=>{if(cur==='levels'&&E())render()}).catch(error=>{console.warn('Erudite levels could not be prepared.',error);toast(S.lang==='en'?'Could not load Erudite levels':S.lang==='uk'?'Не вдалося завантажити рівні Ерудита':'Не удалось загрузить уровни Эрудита')});break;
+    case 'play':{const expertPrep=E()?ensureExpertLevels(S.lang):null;go('levels');if(expertPrep)expertPrep.then(()=>{if(cur==='levels'&&E())render()}).catch(error=>{console.warn('Erudite levels could not be prepared.',error);toast(S.lang==='en'?'Could not load Erudite levels':S.lang==='uk'?'Не вдалося завантажити рівні Ерудита':'Не удалось загрузить уровни Эрудита')});break;}
     case 'referrals':go('referrals');break;
     case 'duels':go('duels');break;
     case 'newDuel':DuelsUI.selectedFriend=d.friend||'';DuelsUI.openStakeModal();break;
@@ -3295,7 +3295,7 @@ document.addEventListener('click',e=>{
     case 'tutorialDone':S.onboardingSeen=true;S.tutorialSeen=true;S.tutorialSeenByLang=S.tutorialSeenByLang||{};S.tutorialSeenByLang[S.lang]=true;save();closeM();break;
 
     case 'menu':closeM();go('menu');break;
-    case 'mode':S.mode=d.m;levelPage=Math.floor(OP()/20);save();render();if(S.mode==='e')ensureExpertLevels(S.lang).then(()=>{if(cur==='levels'&&E())render()}).catch(error=>{console.warn('Erudite levels could not be prepared.',error);toast(S.lang==='en'?'Could not load Erudite levels':S.lang==='uk'?'Не вдалося завантажити рівні Ерудита':'Не удалось загрузить уровни Эрудита')});break;
+    case 'mode':{S.mode=d.m;levelPage=Math.floor(OP()/20);save();const expertPrep=S.mode==='e'?ensureExpertLevels(S.lang):null;render();if(expertPrep)expertPrep.then(()=>{if(cur==='levels'&&E())render()}).catch(error=>{console.warn('Erudite levels could not be prepared.',error);toast(S.lang==='en'?'Could not load Erudite levels':S.lang==='uk'?'Не вдалося завантажити рівні Ерудита':'Не удалось загрузить уровни Эрудита')});break;}
     case 'levelPage':levelPage=Math.max(0,Math.min(Math.ceil(LV().length/20)-1,levelPage+(+d.dir||0)));render();break;
     case 'reset':M(`<div class="mod"><div class="mh"><b>${t('reset')}</b><button class="x" data-a="cancelReset">×</button></div><p>${t('resetOk')}</p><div class="two"><button class="btn b" data-a="cancelReset">${t('back')}</button><button class="btn" style="background:#c0392b" data-a="confirmReset">${t('reset')}</button></div></div>`);break;
      case 'cancelReset':closeM();settingsM();break;
