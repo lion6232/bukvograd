@@ -4995,3 +4995,91 @@ html,body{
   top: calc(env(safe-area-inset-top) + 46px) !important;
 }
 </style>
+
+
+<style id="bukvograd-home-icon-readability">
+<!-- HOME ICON LEGIBILITY AND MENU BUTTON ALIGNMENT -->
+/* Верхние круглые кнопки: увеличиваем рисунок примерно на 18%, не меняя диаметр круга. */
+#app .scr.menu.premium-home button.rating-short .game-icon,
+#app .scr.menu.premium-home button.settings-short .game-icon{
+  display:block!important;
+  width:80%!important;
+  height:80%!important;
+  max-width:80%!important;
+  max-height:80%!important;
+  object-fit:contain!important;
+  filter:drop-shadow(0 2px 2px rgba(0,20,65,.58))
+         drop-shadow(0 0 1px rgba(255,255,255,.72))!important;
+}
+
+/* Одинаковый визуальный масштаб иконок в двух рядах дополнительных действий. */
+#app .scr.menu.premium-home .menu-secondary .btn,
+#app .scr.menu.premium-home .menu-rewards-duels>.btn{
+  box-sizing:border-box!important;
+  min-height:56px!important;
+  padding:4px 7px!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px!important;
+  line-height:1.12!important;
+  text-align:center!important;
+}
+#app .scr.menu.premium-home .menu-secondary .btn>.game-icon,
+#app .scr.menu.premium-home .menu-rewards-duels>.btn>.game-icon{
+  display:block!important;
+  flex:0 0 clamp(40px,11vw,44px)!important;
+  width:clamp(40px,11vw,44px)!important;
+  height:clamp(40px,11vw,44px)!important;
+  min-width:clamp(40px,11vw,44px)!important;
+  max-width:clamp(40px,11vw,44px)!important;
+  object-fit:contain!important;
+  margin:0!important;
+  filter:drop-shadow(0 2px 2px rgba(0,25,70,.42))
+         drop-shadow(0 0 1px rgba(255,255,255,.42))!important;
+}
+
+/* Кнопка установки: отдельный размер иконки, ровный зазор и безопасные отступы. */
+#app .scr.menu.premium-home button.home-shortcut{
+  box-sizing:border-box!important;
+  min-height:56px!important;
+  padding:7px 12px!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px!important;
+  text-align:center!important;
+}
+#app .scr.menu.premium-home button.home-shortcut>.game-icon{
+  display:block!important;
+  flex:0 0 36px!important;
+  width:36px!important;
+  height:36px!important;
+  min-width:36px!important;
+  max-width:36px!important;
+  object-fit:contain!important;
+  margin:0!important;
+  filter:drop-shadow(0 2px 2px rgba(0,25,70,.42))!important;
+}
+
+/* На узких экранах сохраняем пропорции и не даём иконкам сжиматься. */
+@media(max-width:360px){
+  #app .scr.menu.premium-home .menu-secondary .btn,
+  #app .scr.menu.premium-home .menu-rewards-duels>.btn{
+    gap:8px!important;
+    padding-left:5px!important;
+    padding-right:5px!important;
+    font-size:clamp(13px,3.7vw,15px)!important;
+  }
+  #app .scr.menu.premium-home .menu-secondary .btn>.game-icon,
+  #app .scr.menu.premium-home .menu-rewards-duels>.btn>.game-icon{
+    flex-basis:38px!important;
+    width:38px!important;
+    height:38px!important;
+    min-width:38px!important;
+    max-width:38px!important;
+  }
+}
+</style>
