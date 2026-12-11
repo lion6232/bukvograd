@@ -5139,3 +5139,150 @@ html,body{
   }
 }
 </style>
+
+
+
+<style id="bukvograd-global-soft-highlight-pass">
+/* GLOBAL MATERIAL POLISH — reduce hard white rims and halos without changing layout or game logic. */
+#app :is(.bar,.ib,.btn,.tab,.tile,.daily,.panel,.mod,.item,.row,.lrow,.lang-card,.lang-choice,.referral-card,.chest-card,.chest-entry,.duel-card,.duel-tab,.duel-stake,.duel-friends-block,.duel-friend-action,.shop-item,.shop-featured,.ex-header,.ex-card,.ex-card-icon,.ex-league-panel,.ex-info-card,.win-stats,.win-ribbon,.level-page-btn,.game-progress,#gridw,.storybook-scene,.town-scene,.scene-letter,.brand-mark,.lt,.cell,.track),
+#modal .mod :is(button,.item,.row,.lrow,.fl,.x){
+  border-color:rgba(255,255,255,.36)!important;
+}
+
+/* Keep button depth, but replace the sharp white inset rim with a restrained dark edge. */
+#app .scr button,
+#modal .mod button{
+  box-shadow:0 4px 0 rgba(12,43,76,.28),0 7px 13px rgba(10,35,65,.14)!important;
+}
+#app .scr .btn.g,#modal .mod .btn.g{box-shadow:0 5px 0 #187b3b,0 8px 14px rgba(14,74,43,.18)!important}
+#app .scr .btn.b,#modal .mod .btn.b,
+#app .scr .ib,#modal .mod .ib{box-shadow:0 5px 0 #174b91,0 8px 14px rgba(15,55,100,.18)!important}
+#app .scr .btn.p,#modal .mod .btn.p{box-shadow:0 5px 0 #51319c,0 8px 14px rgba(55,35,100,.18)!important}
+#app .scr.menu.premium-home .menu-bottom .btn{
+  border-color:rgba(255,255,255,.42)!important;
+  box-shadow:0 4px 0 rgba(15,48,78,.35),0 9px 16px rgba(12,38,65,.18),inset 0 -3px 0 rgba(0,25,60,.13)!important;
+}
+#app .scr.menu.premium-home .play-cta{
+  box-shadow:0 5px 0 #19833d,0 9px 17px rgba(15,75,43,.2),inset 0 -3px 0 rgba(0,70,30,.16)!important;
+}
+#app .scr.menu.premium-home .menu-secondary .btn,
+#app .scr.menu.premium-home .menu-rewards-duels>.btn{
+  box-shadow:0 4px 0 #245487,0 8px 15px rgba(15,55,90,.18),inset 0 -3px 0 rgba(0,35,80,.15)!important;
+}
+#app .scr.menu.premium-home .settings-short{
+  border-color:rgba(255,255,255,.42)!important;
+  box-shadow:0 4px 0 #214e7b,0 8px 14px rgba(15,45,75,.2)!important;
+}
+
+/* 3D buttons shared by game, shop, modals and rewards: retain the dark lower bevel only. */
+#app button.btn-3d,#modal button.btn-3d{
+  border-color:rgba(255,255,255,.42)!important;
+  box-shadow:0 7px 0 var(--btn3d-edge,#104b9a),0 12px 17px rgba(0,30,80,.24),inset 0 -5px 9px rgba(0,0,0,.16)!important;
+}
+#app button.btn-3d::after,#modal button.btn-3d::after{
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0))!important;
+}
+
+/* Panels and cards: calm perimeter, soft blue-grey depth; preserve their light surfaces. */
+#app :is(.panel,.mod,.daily,.lang-card,.lang-choice,.referral-card,.chest-card,.duel-card,.duel-friends-block,.shop-item,.shop-featured,.ex-card,.ex-league-panel,.ex-info-card,.win-stats,.storybook-scene,.town-scene){
+  box-shadow:0 5px 0 rgba(39,83,119,.2),0 10px 20px rgba(17,52,82,.13)!important;
+}
+#app .scr:not(.menu) .bar,
+#app .referral-screen>.bar,
+#app .duels-screen>.bar,
+#app .ex-header{
+  border-color:rgba(255,255,255,.4)!important;
+  box-shadow:0 5px 0 rgba(12,54,111,.3),0 9px 17px rgba(20,55,90,.16)!important;
+}
+
+/* Game board, letter tiles, progress and wheel: keep clear edges, remove the white plastic rim. */
+#app .scr:not(.menu) .tile,
+#app .scr:not(.menu) .lt,
+#app .scr:not(.menu) .cell,
+#app .scr:has(>#gridw)>#gridw,
+#app .scr:has(>.game-progress)>.game-progress,
+#app .scr:has(>.game-progress)>.game-progress .track,
+#app .scr:has(>#gridw)>.game-progress .track,
+#app #wheel{
+  border-color:rgba(255,255,255,.38)!important;
+}
+#app .scr:not(.menu) .tile,
+#app .scr:not(.menu) .lt,
+#app .scr:not(.menu) .cell{
+  box-shadow:0 4px 0 rgba(28,76,120,.32),0 6px 10px rgba(20,55,90,.12)!important;
+}
+#app #wheel{
+  box-shadow:0 7px 0 #6c91b7,0 13px 22px rgba(25,78,121,.2),inset 0 2px 5px rgba(35,75,110,.1)!important;
+}
+#app .scr.menu.premium-home .scene-letter{
+  border-color:rgba(255,255,255,.48)!important;
+  box-shadow:0 7px 0 var(--tile-edge),0 11px 18px rgba(20,45,75,.24),inset 0 2px 0 rgba(255,255,255,.28)!important;
+}
+#app .scr.menu.premium-home .scene-letter::before{
+  background:linear-gradient(180deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,.12) 18%,transparent 45%)!important;
+}
+
+/* All raster game icons: a dark contact shadow, never a white outline/glow. */
+#app img.game-icon,
+#app .game-icon{
+  filter:drop-shadow(0 1.5px 2px rgba(13,35,62,.34))!important;
+}
+#app .scr.menu.premium-home button.rating-short .game-icon,
+#app .scr.menu.premium-home button.settings-short .game-icon{
+  filter:drop-shadow(0 1.5px 2px rgba(0,20,65,.5))!important;
+}
+#app .scr.menu.premium-home .menu-bottom .game-icon{
+  filter:drop-shadow(0 2px 2px rgba(0,25,70,.34))!important;
+}
+#app .scr.menu.premium-home .mascot-art{
+  filter:drop-shadow(0 5px 7px rgba(20,40,60,.3))!important;
+}
+#app .scr.menu.premium-home .wordmark-premium,
+#app .scr.menu .logo{
+  filter:drop-shadow(0 3px 3px rgba(25,48,70,.2))!important;
+}
+#app .scr.menu.premium-home .tag{
+  filter:none!important;
+}
+
+/* Results and achievement artwork: replace pale halos with subtle warm/dark separation. */
+#app .win-stars{filter:drop-shadow(0 3px 3px rgba(90,55,10,.24))!important}
+#app .win-stat>svg{filter:drop-shadow(0 1px 1px rgba(20,45,75,.22))!important}
+#app .win-reward{filter:drop-shadow(0 2px 2px rgba(35,45,60,.28))!important}
+#app .ex-trophy{filter:drop-shadow(0 5px 3px rgba(75,55,20,.24))!important}
+#app .ex-card-icon{box-shadow:0 4px 0 rgba(95,70,25,.28),0 6px 10px rgba(25,45,70,.12)!important}
+#app .ex-progress{box-shadow:inset 0 3px 5px rgba(0,0,0,.38)!important}
+#app .ex-progress>span{box-shadow:inset 0 1px 0 rgba(255,255,255,.28)!important}
+#app .ex-coin{filter:drop-shadow(0 1px 2px rgba(70,50,15,.28))!important}
+
+/* The green daily-level card and plus controls keep their contrast without a white frame. */
+#app .levels-screen button.daily,
+#app .scr:not(.menu):not(.levels-screen)>.hud>.coin>.plus,
+#app .levels-screen>.hud>.coin>.plus{
+  border-color:rgba(255,255,255,.42)!important;
+}
+#app .levels-screen button.daily{
+  box-shadow:0 7px 0 #103d7d,0 11px 17px rgba(0,25,75,.2),inset 0 -3px 0 rgba(0,20,50,.12)!important;
+}
+#app .levels-screen>.hud>.coin>.plus,
+#app .scr:not(.menu):not(.levels-screen)>.hud>.coin>.plus{
+  box-shadow:0 5px 0 #126b27,0 7px 9px rgba(20,75,30,.2),inset 0 -2px 0 rgba(0,55,20,.12)!important;
+}
+#app .levels-screen button.daily>em{
+  border-color:rgba(255,255,255,.42)!important;
+  box-shadow:0 5px 0 #b87512,0 6px 10px rgba(70,45,10,.14)!important;
+}
+
+/* Keep focus visible for keyboard/accessibility, but use a muted gold rather than a white halo. */
+#app .scr.menu.premium-home .menu-bottom .btn:focus-visible{
+  outline:2px solid rgba(255,218,112,.9)!important;
+  outline-offset:3px!important;
+}
+
+/* Narrow Telegram WebViews: only paint properties change; sizing and safe-area rules remain untouched. */
+@media(max-width:380px){
+  #app :is(.panel,.mod,.daily,.duel-card,.ex-card,.ex-league-panel){
+    box-shadow:0 4px 0 rgba(39,83,119,.2),0 8px 15px rgba(17,52,82,.12)!important;
+  }
+}
+</style>
