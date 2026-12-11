@@ -2438,7 +2438,7 @@ V.levels=()=>{
   levelPage=Math.max(0,Math.min(levelPage,pages-1));
   const first=levelPage*20,last=Math.min(first+20,n);
   let h=`<div class="scr levels-screen"><div class="bar">${backBtn('menu')}<b>${t('pick')}</b><button class="ib" data-a="settings"><img class="game-icon" src="assets/icons/settings.webp?v=20261211c"></button></div>
-  <div class="hud"><div class="coin"><img class="game-icon" src="assets/icons/coin.webp?v=20261211c"> <b>${S.coins}</b><button class="plus" data-a="shop">+</button></div><button class="btn b hint-shop-btn" data-a="shop"><img class="game-icon" src="assets/icons/shop-v2.webp?v=20261211c" alt=""><span>${t('shop')}</span></button></div>
+  <div class="hud"><div class="coin"><img class="game-icon" src="assets/icons/coin.webp?v=20261211c"> <b>${S.coins}</b><button class="plus coin-plus" data-a="shop">+</button></div><button class="btn b hint-shop-btn" data-a="shop"><img class="game-icon" src="assets/icons/shop-v2.webp?v=20261211c" alt=""><span>${t('shop')}</span></button></div>
   <div class="tabs"><button class="tab ${E()?'':'on'}" data-a="mode" data-m="n">${t('normal')}</button><button class="tab ${E()?'on':''}" data-a="mode" data-m="e">${t('erud')}</button></div><div class="lv">`;
   for(let i=first;i<last;i++){
     if(i<=OP()){const stars=ST()[i]||0;h+=`<button class="tile${i===OP()?' cur':''}" data-a="start" data-i="${i}">${i+1}<small>${Array.from({length:3},(_,k)=>'<img class="game-icon" src="assets/icons/star.webp?v=20261211c" style="width:13px;opacity:'+(k<stars?'1':'.28')+'">').join('')}</small></button>`}
@@ -2510,7 +2510,7 @@ V.game=()=>{
   const gs=G.e?'':(G.used===0?3:G.used<=1?2:1),gst=gs?`<span class="game-stars">${Array.from({length:3},(_,i)=>'<img class="game-icon" src="assets/icons/star.webp?v=20261211c" style="width:15px;opacity:'+(i<gs?'1':'.25')+'">').join('')}</span>`:'';
   const lt=G.letters.map((ch,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return`<div class="lt" style="left:50%;top:50%;--letter-angle:${a}rad;transform:translate(-50%,-50%) rotate(${a}rad) translateX(98.8px) rotate(${-a}rad)">${ch}</div>`}).join('');
   return `<div class="scr"><div class="hud"><button class="ib" data-a="pause"><img class="game-icon" src="assets/icons/pause.webp?v=20261211c"></button>
-  <div class="coin"><img class="game-icon" src="assets/icons/coin.webp?v=20261211c"> <b id="cn">${S.coins}</b><button class="plus" data-a="shop">+</button></div>
+  <div class="coin"><img class="game-icon" src="assets/icons/coin.webp?v=20261211c"> <b id="cn">${S.coins}</b><button class="plus coin-plus" data-a="shop">+</button></div>
   <div class="lvb">${t('lvl')} ${G.i+1}${G.daily?' <img class="game-icon" src="assets/icons/calendar.webp?v=20261211c">':G.e?' 🧠':''}${gst}${G.e?' <span id="expert-clock" class="expert-clock">03:00</span>':''}</div></div>
   <div class="game-progress"><span>${t('progress')}</span><div class="track"><div class="fill" id="progress-fill"></div></div><span class="count" id="progress-count">0/${G.words.length}</span></div>
   ${G.duelId?'<div class="duel-live-progress" id="duel-live-progress"><span>'+t('duelYou')+': 0/'+G.words.length+'</span><span>'+t('duelOpponent')+': 0/'+G.words.length+'</span><b>'+t('duelOpponentNotStarted')+'</b></div>':''}
@@ -2685,7 +2685,7 @@ V.shop=()=>{
   const coinPackTitle=t('coinPackTitle');
   const coinPackInfo=t('coinPackInfo');
   const buyLabel=t('buy');
-  return`<div class="scr shop-screen"><div class="bar">${backBtn('shopback')}<b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.webp?v=20261211c"> <b>${S.coins}</b><button class="plus" data-a="coinPacks">+</button></div></div>
+  return`<div class="scr shop-screen"><div class="bar">${backBtn('shopback')}<b style="font-size:18px">${t('shop')}</b><div class="coin"><img class="game-icon" src="assets/icons/coin.webp?v=20261211c"> <b>${S.coins}</b><button class="plus coin-plus" data-a="coinPacks">+</button></div></div>
   ${chestPanel}
   ${adsPanel}
 
@@ -6081,3 +6081,47 @@ html,body{
   #app .scr.menu.premium-home button.settings-short{right:12px!important;left:auto!important}
 }
 </style>
+
+<style id="bukvograd-targeted-coin-plus-and-header-circles">
+/* Shared coin-plus component: same glossy green circle on shop, levels and gameplay HUD. */
+#app .scr .coin>button.plus.coin-plus{
+  position:relative!important;display:grid!important;place-items:center!important;
+  box-sizing:border-box!important;flex:0 0 28px!important;
+  width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
+  max-width:28px!important;max-height:28px!important;margin:0!important;padding:0!important;
+  border:1.5px solid rgba(255,255,255,.96)!important;border-radius:50%!important;
+  background:linear-gradient(180deg,#a0f77d 0%,#65df4e 30%,#39c43b 66%,#229b32 100%)!important;
+  box-shadow:0 3px 0 #126b27,0 5px 8px rgba(20,75,30,.22),inset 0 2px 0 rgba(255,255,255,.76)!important;
+  color:#fff!important;font-family:'Rubik',system-ui,sans-serif!important;
+  font-size:19px!important;font-weight:900!important;line-height:1!important;text-align:center!important;
+  -webkit-text-stroke:0!important;text-shadow:0 1px 1px rgba(0,55,16,.38)!important;
+  overflow:visible!important;transform:none!important;
+}
+#app .scr .coin>button.plus.coin-plus::before,
+#app .scr .coin>button.plus.coin-plus::after{content:none!important;display:none!important}
+#app .scr .coin>button.plus.coin-plus:active{
+  transform:translateY(1px)!important;
+  box-shadow:0 2px 0 #126b27,0 3px 5px rgba(20,75,30,.18),inset 0 1px 0 rgba(255,255,255,.58)!important;
+}
+
+/* Header controls: true circles with a complete lower rim and no self-clipping. */
+#app .scr:not(.menu) .ib:not(.sq),
+#app .scr.menu.premium-home button.rating-short,
+#app .scr.menu.premium-home button.settings-short{
+  box-sizing:border-box!important;display:grid!important;place-items:center!important;
+  aspect-ratio:1/1!important;flex:0 0 44px!important;
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  max-width:44px!important;max-height:44px!important;margin:0!important;padding:0!important;
+  border-radius:50%!important;overflow:visible!important;clip-path:none!important;
+  -webkit-mask:none!important;mask:none!important;
+  box-shadow:0 4px 0 #174d91,0 7px 11px rgba(15,49,87,.2),inset 0 1px 0 rgba(255,255,255,.58)!important;
+}
+#app .scr:not(.menu) .ib:not(.sq)>.game-icon,
+#app .scr.menu.premium-home button.rating-short>.game-icon,
+#app .scr.menu.premium-home button.settings-short>.game-icon{
+  display:block!important;width:72%!important;height:72%!important;
+  max-width:72%!important;max-height:72%!important;margin:0!important;
+  object-fit:contain!important;object-position:center!important;
+}
+</style>
+
