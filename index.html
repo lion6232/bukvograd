@@ -5626,3 +5626,265 @@ html,body{
              inset 0 -2px 0 rgba(0,91,35,.18)!important;
 }
 </style>
+
+
+<style id="bukvograd-unified-casual-ui-system">
+/* Единая система материалов: синий, зелёный, золотой и мягкие тени. */
+:root{
+  --bv-blue-top:#66b8f2;
+  --bv-blue-mid:#378bd9;
+  --bv-blue-bottom:#2368bd;
+  --bv-blue-edge:#174d91;
+  --bv-green-top:#8bf27b;
+  --bv-green-mid:#43ce56;
+  --bv-green-bottom:#24a843;
+  --bv-green-edge:#167b38;
+  --bv-gold-line:rgba(255,218,132,.88);
+  --bv-soft-shadow:0 6px 12px rgba(18,48,78,.16);
+  --bv-inset-highlight:inset 0 1.5px 0 rgba(255,255,255,.58);
+}
+
+/* Общая шапка для магазина, выбора уровня, рейтинга, дуэлей и остальных экранов. */
+#app .scr:not(.menu) .bar,
+#modal .mod .bar{
+  box-sizing:border-box!important;
+  min-height:56px!important;
+  padding:6px 10px!important;
+  gap:8px!important;
+  border:1.5px solid rgba(255,255,255,.68)!important;
+  border-radius:18px!important;
+  background:linear-gradient(180deg,#5ca9ed 0%,#347bc9 58%,#245da9 100%)!important;
+  box-shadow:0 4px 0 rgba(24,76,139,.58),0 7px 13px rgba(18,48,78,.16),var(--bv-inset-highlight)!important;
+  color:#fff!important;
+}
+#app .scr:not(.menu) .bar>b,
+#modal .mod .bar>b{
+  color:#fff!important;
+  font-weight:900!important;
+  text-shadow:0 1px 2px rgba(15,54,100,.32)!important;
+}
+
+/* Один синий круглый контрол: назад, пауза, настройки, рейтинг и кнопки шапки. */
+#app .scr:not(.menu) .ib:not(.sq),
+#app .scr.menu.premium-home button.rating-short,
+#app .scr.menu.premium-home button.settings-short,
+#modal .mod .ib:not(.sq){
+  box-sizing:border-box!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 44px!important;
+  width:44px!important;height:44px!important;
+  min-width:44px!important;min-height:44px!important;
+  max-width:44px!important;max-height:44px!important;
+  padding:0!important;margin:0!important;
+  border:1.5px solid var(--bv-gold-line)!important;
+  border-radius:50%!important;
+  background:linear-gradient(180deg,var(--bv-blue-top) 0%,var(--bv-blue-mid) 56%,var(--bv-blue-bottom) 100%)!important;
+  box-shadow:0 4px 0 var(--bv-blue-edge),0 7px 11px rgba(15,49,87,.17),var(--bv-inset-highlight)!important;
+  color:#fff!important;
+  filter:none!important;
+  overflow:visible!important;
+}
+#app .scr.menu.premium-home button.rating-short,
+#app .scr.menu.premium-home button.settings-short{
+  flex-basis:clamp(44px,11vw,56px)!important;
+  width:clamp(44px,11vw,56px)!important;
+  height:clamp(44px,11vw,56px)!important;
+  min-width:clamp(44px,11vw,56px)!important;
+  min-height:clamp(44px,11vw,56px)!important;
+  max-width:clamp(44px,11vw,56px)!important;
+  max-height:clamp(44px,11vw,56px)!important;
+}
+#app .scr:not(.menu) .ib:not(.sq)>.game-icon,
+#app .scr.menu.premium-home button.rating-short>.game-icon,
+#app .scr.menu.premium-home button.settings-short>.game-icon,
+#modal .mod .ib:not(.sq)>.game-icon{
+  display:block!important;
+  width:72%!important;height:72%!important;
+  max-width:72%!important;max-height:72%!important;
+  object-fit:contain!important;object-position:center!important;
+  margin:0!important;
+  filter:drop-shadow(0 1.5px 2px rgba(7,34,70,.34))!important;
+}
+#app .scr:not(.menu) .ib:active,
+#app .scr.menu.premium-home button.rating-short:active,
+#app .scr.menu.premium-home button.settings-short:active,
+#modal .mod .ib:active{
+  transform:translateY(2px)!important;
+  box-shadow:0 2px 0 var(--bv-blue-edge),0 4px 7px rgba(15,49,87,.14),inset 0 1px 0 rgba(255,255,255,.42)!important;
+}
+
+/* Баланс монет: одинаковая высота, монета, цифры и отступы на всех HUD и в магазине. */
+#app .scr .coin,
+#modal .mod .coin{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex:0 1 auto!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:7px!important;
+  width:max-content!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:46px!important;min-height:46px!important;max-height:46px!important;
+  padding:4px 7px 4px 10px!important;
+  border:1.5px solid rgba(255,255,255,.86)!important;
+  border-radius:16px!important;
+  background:linear-gradient(180deg,#fffef8 0%,#ffedb9 62%,#f6d47e 100%)!important;
+  box-shadow:0 3px 0 #c18b2e,0 6px 10px rgba(104,76,30,.14),inset 0 1px 0 #fff!important;
+  color:#684817!important;
+  font-size:18px!important;font-weight:900!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+}
+#app .scr .coin>.game-icon,
+#modal .mod .coin>.game-icon{
+  display:block!important;
+  flex:0 0 27px!important;
+  width:27px!important;height:27px!important;
+  min-width:27px!important;max-width:27px!important;
+  object-fit:contain!important;margin:0!important;
+  filter:drop-shadow(0 1.5px 2px rgba(105,68,18,.24))!important;
+}
+#app .scr .coin>b,
+#modal .mod .coin>b{
+  flex:0 1 auto!important;
+  min-width:0!important;margin:0!important;padding:0!important;
+  color:#684817!important;
+  font-size:18px!important;font-weight:900!important;
+  line-height:1!important;font-variant-numeric:tabular-nums!important;
+  text-shadow:none!important;-webkit-text-stroke:0!important;
+}
+
+/* Зелёный плюс: один круглый размер и один градиент для магазина, уровней и игрового HUD. */
+#app .scr .coin>.plus,
+#modal .mod .coin>.plus{
+  position:relative!important;inset:auto!important;
+  display:grid!important;place-items:center!important;
+  flex:0 0 28px!important;
+  width:28px!important;height:28px!important;
+  min-width:28px!important;min-height:28px!important;
+  max-width:28px!important;max-height:28px!important;
+  box-sizing:border-box!important;
+  margin:0!important;padding:0!important;
+  border:1.5px solid rgba(255,255,255,.94)!important;
+  border-radius:50%!important;
+  background:linear-gradient(180deg,var(--bv-green-top) 0%,var(--bv-green-mid) 58%,var(--bv-green-bottom) 100%)!important;
+  background-image:linear-gradient(180deg,var(--bv-green-top) 0%,var(--bv-green-mid) 58%,var(--bv-green-bottom) 100%)!important;
+  box-shadow:0 3px 0 var(--bv-green-edge),0 5px 7px rgba(20,75,30,.16),inset 0 1px 0 rgba(255,255,255,.68)!important;
+  color:#fff!important;
+  font-family:inherit!important;font-size:19px!important;font-weight:900!important;
+  line-height:1!important;
+  -webkit-text-stroke:0!important;
+  text-shadow:0 1px 1px rgba(0,65,22,.36)!important;
+  overflow:hidden!important;
+}
+#app .scr .coin>.plus::before,
+#app .scr .coin>.plus::after,
+#modal .mod .coin>.plus::before,
+#modal .mod .coin>.plus::after{content:none!important;display:none!important}
+#app .scr .coin>.plus:active,
+#modal .mod .coin>.plus:active{
+  transform:translateY(2px)!important;
+  box-shadow:0 1px 0 var(--bv-green-edge),0 2px 4px rgba(20,75,30,.14),inset 0 1px 0 rgba(255,255,255,.5)!important;
+}
+
+/* Общая база кнопок действий: одинаковые скругления, кант, блик и выравнивание. */
+#app .scr .btn,
+#modal .mod .btn{
+  box-sizing:border-box!important;
+  border:1.5px solid rgba(255,255,255,.72)!important;
+  border-radius:16px!important;
+  color:#fff!important;
+  font-weight:850!important;
+  text-shadow:0 1px 1.5px rgba(12,43,82,.32)!important;
+  transition:transform .12s ease,filter .12s ease,box-shadow .12s ease!important;
+}
+#app .scr .btn:not(.g):not(.p),
+#modal .mod .btn:not(.g):not(.p){
+  background:linear-gradient(180deg,var(--bv-blue-top) 0%,var(--bv-blue-mid) 52%,var(--bv-blue-bottom) 100%)!important;
+  box-shadow:0 4px 0 var(--bv-blue-edge),0 7px 12px rgba(15,55,95,.16),inset 0 1.5px 0 rgba(255,255,255,.52)!important;
+}
+#app .scr .btn.g,
+#modal .mod .btn.g,
+#app .scr.menu.premium-home .play-cta{
+  border-color:rgba(255,235,175,.9)!important;
+  background:linear-gradient(180deg,var(--bv-green-top) 0%,#4bd15a 52%,var(--bv-green-bottom) 100%)!important;
+  box-shadow:0 4px 0 var(--bv-green-edge),0 7px 12px rgba(15,75,42,.17),inset 0 1.5px 0 rgba(255,255,255,.56)!important;
+}
+#app .scr .btn.p,
+#modal .mod .btn.p{
+  border-color:rgba(255,255,255,.7)!important;
+  box-shadow:0 4px 0 #51319c,0 7px 12px rgba(55,35,100,.15),inset 0 1px 0 rgba(255,255,255,.5)!important;
+}
+#app .scr .btn>.game-icon,
+#modal .mod .btn>.game-icon{
+  display:inline-block!important;
+  width:26px!important;height:26px!important;
+  max-width:26px!important;max-height:26px!important;
+  object-fit:contain!important;vertical-align:middle!important;
+  margin:0 6px 0 0!important;
+  filter:drop-shadow(0 1.5px 2px rgba(8,34,68,.28))!important;
+}
+#app .scr .btn:active,
+#modal .mod .btn:active{
+  transform:translateY(2px)!important;
+  filter:brightness(.98)!important;
+}
+#app .scr .btn:disabled,
+#modal .mod .btn:disabled{
+  filter:saturate(.72) brightness(.96)!important;
+}
+
+/* Кнопка перехода в магазин в HUD уровня подчиняется общей геометрии. */
+#app .levels-screen>.hud{
+  align-items:center!important;gap:8px!important;
+}
+#app .levels-screen>.hud>.coin{
+  flex:0 1 auto!important;
+  width:max-content!important;min-width:0!important;
+  height:46px!important;min-height:46px!important;
+}
+#app .levels-screen>.hud>.hint-shop-btn{
+  box-sizing:border-box!important;
+  height:46px!important;min-height:46px!important;
+  padding:4px 10px!important;gap:7px!important;
+  border-radius:16px!important;
+  font-size:clamp(14px,3.8vw,17px)!important;
+}
+#app .levels-screen>.hud>.hint-shop-btn>.game-icon{
+  flex:0 0 26px!important;width:26px!important;height:26px!important;
+  max-width:26px!important;margin:0!important;
+}
+
+/* Иконки внутри круглых слотов и кнопок: чистый силуэт, одинаковая мягкая тень. */
+#app .scr .ib:not(.sq)>.game-icon,
+#app .scr .btn>.game-icon,
+#modal .mod .ib:not(.sq)>.game-icon,
+#modal .mod .btn>.game-icon{
+  object-position:center!important;
+}
+@media(max-width:380px){
+  #app .scr .bar,#modal .mod .bar{min-height:52px!important;padding:5px 7px!important;gap:6px!important}
+  #app .scr:not(.menu) .ib:not(.sq),#modal .mod .ib:not(.sq){
+    flex-basis:42px!important;width:42px!important;height:42px!important;
+    min-width:42px!important;min-height:42px!important;
+  }
+  #app .scr .coin,#modal .mod .coin{
+    height:42px!important;min-height:42px!important;max-height:42px!important;
+    gap:5px!important;padding:3px 6px 3px 8px!important;
+  }
+  #app .scr .coin>.game-icon,#modal .mod .coin>.game-icon{
+    flex-basis:24px!important;width:24px!important;height:24px!important;max-width:24px!important;
+  }
+  #app .scr .coin>b,#modal .mod .coin>b{font-size:16px!important}
+  #app .scr .coin>.plus,#modal .mod .coin>.plus{
+    flex-basis:26px!important;width:26px!important;height:26px!important;
+    min-width:26px!important;min-height:26px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #app .scr .btn,#app .scr .ib,#app .scr .coin>.plus,
+  #modal .mod .btn,#modal .mod .ib,#modal .mod .coin>.plus{transition:none!important}
+}
+</style>
