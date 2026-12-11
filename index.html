@@ -2447,7 +2447,7 @@ V.menu=()=>`<div class="scr menu premium-home">
 <div class="mascot-wrap"><img class="mascot-art" id="bukvograd-mascot" src="assets/mascot.webp" alt="${S.lang==='uk'?'Кіт-мандрівник':S.lang==='en'?'Travelling cat':'Кот-путешественник'}" draggable="false"></div>
 <div class="scene-letter letter-a">${S.lang==='en'?'A':'А'}</div><div class="scene-letter letter-b">${S.lang==='en'?'B':'В'}</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
-<div class="menu-bottom"><button class="btn g big play-cta" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp?v=20261211d" alt=""></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="referrals"><img class="game-icon" src="assets/icons/friends.webp?v=20261211d" alt=""> ${t('friendsBtn')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop-v2.webp?v=20261211d" alt=""> ${S.lang==='en'?'Shop':'Магазин'}</button></div><div class="menu-rewards-duels"><button class="btn b" data-a="extras"><img class="game-icon" src="assets/icons/rewards.webp?v=20261211d" alt=""> ${S.lang==='en'?'Rewards':S.lang==='uk'?'Нагороди':'Награды'}</button><button class="btn duel-menu-btn" data-a="duels"><img class="game-icon" src="assets/icons/duels.webp?v=20261211d" alt=""> ${t('duels')}</button></div><button class="btn b home-shortcut" data-a="homeShortcut"><img class="game-icon" src="assets/icons/add_to_home_q68.webp?v=20261211d" alt=""> ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
+<div class="menu-bottom"><button class="btn g big play-cta btn-3d btn-3d--green" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp?v=20261211d" alt=""></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p" data-a="referrals"><img class="game-icon" src="assets/icons/friends.webp?v=20261211d" alt=""> ${t('friendsBtn')}</button><button class="btn b" data-a="shop"><img class="game-icon" src="assets/icons/shop-v2.webp?v=20261211d" alt=""> ${S.lang==='en'?'Shop':'Магазин'}</button></div><div class="menu-rewards-duels"><button class="btn b" data-a="extras"><img class="game-icon" src="assets/icons/rewards.webp?v=20261211d" alt=""> ${S.lang==='en'?'Rewards':S.lang==='uk'?'Нагороди':'Награды'}</button><button class="btn duel-menu-btn" data-a="duels"><img class="game-icon" src="assets/icons/duels.webp?v=20261211d" alt=""> ${t('duels')}</button></div><button class="btn b home-shortcut" data-a="homeShortcut"><img class="game-icon" src="assets/icons/add_to_home_q68.webp?v=20261211d" alt=""> ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
 
 V.levels=()=>{
   const n=LV().length,pages=Math.ceil(n/20);
@@ -3566,120 +3566,38 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
   #app .btn-3d{animation:none!important}
 }
 
-/* One shared 3D finish for all game buttons */
-#app button.btn-3d,#modal button.btn-3d{
-  position:relative!important;isolation:isolate!important;overflow:hidden!important;
-  box-sizing:border-box!important;border:3px solid rgba(255,255,255,.9)!important;
-  border-radius:22px!important;color:#fff!important;
-  font-family:Rubik,system-ui,sans-serif!important;font-size:18px!important;font-weight:800!important;
-  text-shadow:0 2px 0 rgba(0,0,0,.35)!important;
-  -webkit-text-stroke:0!important;
-  box-shadow:0 8px 0 var(--btn3d-edge,#104b9a),0 14px 18px rgba(0,30,80,.35),inset 0 3px 0 rgba(255,255,255,.55),inset 0 -6px 10px rgba(0,0,0,.18)!important;
-  transition:transform 80ms ease,box-shadow 80ms ease,filter 80ms ease!important;
+/* Общий 3D-класс. По умолчанию синий; варианты меняют только переменные. */
+.btn-3d{
+  --top:#5bb6ff;--mid:#2f7fe8;--bot:#2563c9;--edge:#1a4a9e;
+  position:relative!important;
+  border:none!important;
+  border-radius:22px!important;
+  color:#fff!important;
+  font-weight:800!important;
+  text-shadow:0 2px 0 rgba(0,0,0,.3)!important;
+  background:linear-gradient(180deg,var(--top) 0%,var(--mid) 55%,var(--bot) 100%)!important;
+  box-shadow:0 6px 0 var(--edge),0 10px 14px rgba(0,0,0,.28),inset 0 0 0 2px rgba(255,255,255,.3)!important;
+  margin-bottom:8px!important;
+  transition:transform .08s ease,box-shadow .08s ease!important;
 }
-#app button.btn-3d::after,#modal button.btn-3d::after{
-  content:""!important;position:absolute!important;z-index:0!important;
-  left:5px!important;right:5px!important;top:4px!important;height:38%!important;
-  border-radius:17px 17px 12px 12px!important;
-  background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0))!important;
-  pointer-events:none!important;
+.btn-3d::before{
+  content:"";position:absolute;inset:4px 8px auto 8px;height:40%;
+  border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));
+  pointer-events:none;
 }
-#app button.btn-3d>* ,#modal button.btn-3d>*{position:relative;z-index:1}
-#app button.btn-3d.btn-3d--green,#modal button.btn-3d.btn-3d--green,
-#app button.btn-3d.g,#modal button.btn-3d.g,#app button.btn-3d.play-cta{
-  --btn3d-edge:#116c34!important;background:linear-gradient(180deg,#a0f58b 0%,#35bd59 55%,#147d3a 100%)!important;
-}
-#app button.btn-3d.btn-3d--blue,#modal button.btn-3d.btn-3d--blue,
-#app button.btn-3d.b,#modal button.btn-3d.b,#app button.btn-3d.ib{
-  --btn3d-edge:#104486!important;background:linear-gradient(180deg,#8bd6ff 0%,#287fda 55%,#124b9e 100%)!important;
-}
-#app button.btn-3d.btn-3d--purple,#modal button.btn-3d.btn-3d--purple,
-#app button.btn-3d.p,#modal button.btn-3d.p{
-  --btn3d-edge:#45217e!important;background:linear-gradient(180deg,#c59aff 0%,#8050d1 55%,#4b278b 100%)!important;
-}
-#app button.btn-3d.btn-3d--gold,#modal button.btn-3d.btn-3d--gold,
-#app button.btn-3d.gold,#modal button.btn-3d.gold{
-  --btn3d-edge:#96600b!important;background:linear-gradient(180deg,#ffe88a 0%,#e9a91c 55%,#a96908 100%)!important;
-}
-#app button.btn-3d.btn-3d--red,#modal button.btn-3d.btn-3d--red,
-#app button.btn-3d.red,#modal button.btn-3d.red{
-  --btn3d-edge:#8b2028!important;background:linear-gradient(180deg,#ff9b9b 0%,#df414b 55%,#98212c 100%)!important;
-}
-#app button.btn-3d:active,#modal button.btn-3d:active{
-  transform:translateY(6px)!important;
-  box-shadow:0 2px 0 var(--btn3d-edge,#104b9a),0 4px 7px rgba(0,30,80,.22),inset 0 3px 7px rgba(0,0,0,.22)!important;
-  transition:transform 80ms ease,box-shadow 80ms ease!important;
-}
-#app button.btn-3d.ib{border-radius:50%!important}
-#app button.btn-3d.ib::after{border-radius:50%!important;inset:3px 3px auto!important;height:45%!important}
-#app button.btn-3d.tile{border-radius:13px!important}
-#app button.btn-3d .game-icon,#app button.btn-3d>img{
-  width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3));
-}
-#app button.btn-3d.play-cta .game-icon{width:42px;height:42px}
-#app button.btn-3d.home-shortcut{font-size:15px!important;line-height:1.2!important;white-space:normal!important}
-#app button.btn-3d.ib{min-width:44px;min-height:44px}
-
-/* Keep the daily-level card content aligned after the shared 3D button styling. */
-#app button.daily.btn-3d{
-  display:flex!important;flex-direction:row!important;align-items:center!important;
-  justify-content:flex-start!important;gap:12px!important;text-align:left!important;
-  white-space:normal!important;line-height:1.2!important;text-shadow:none!important;
-  padding:10px 14px!important;min-width:0!important;
-}
-#app button.daily.btn-3d>img.game-icon{
-  display:block!important;flex:0 0 34px!important;width:34px!important;height:34px!important;
-  max-width:34px!important;object-fit:contain!important;
-}
-#app button.daily.btn-3d>span{
-  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
-  align-items:flex-start!important;justify-content:center!important;gap:3px!important;
-  min-width:0!important;position:relative!important;z-index:1!important;
-}
-#app button.daily.btn-3d>span>b,
-#app button.daily.btn-3d>span>small{
-  display:block!important;width:100%!important;min-width:0!important;
-  text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;
-  line-height:1.2!important;
-}
-#app button.daily.btn-3d>span>b{font-size:16px!important;font-weight:900!important;color:#173e76!important}
-#app button.daily.btn-3d>span>small{font-size:12px!important;font-weight:700!important;color:#315f8d!important}
-#app button.daily.btn-3d>em{
-  display:grid!important;flex:0 0 38px!important;place-items:center!important;
-  width:38px!important;height:38px!important;margin-left:auto!important;
-}
-#app button.daily.btn-3d>em .game-icon{
-  display:block!important;width:26px!important;height:26px!important;
-  max-width:26px!important;object-fit:contain!important;
+.btn-3d>*{position:relative;z-index:1}
+.btn-3d--green{--top:#7be05a;--mid:#4cc84a;--bot:#35b84a;--edge:#1f7a2e}
+.btn-3d--purple{--top:#c08cff;--mid:#a066ee;--bot:#8a4fe0;--edge:#52289a}
+.btn-3d--yellow{--top:#ffe27a;--mid:#fbc441;--bot:#f5a623;--edge:#b86f0c}
+.btn-3d:active{
+  transform:translateY(4px)!important;
+  box-shadow:0 2px 0 var(--edge),0 4px 8px rgba(0,0,0,.25),inset 0 0 0 2px rgba(255,255,255,.3)!important;
+  transition:transform .08s ease,box-shadow .08s ease!important;
 }
 </style>
 
-<script id="bukvograd-apply-btn-3d">
-(()=>{
- const root=document.getElementById('app');
- if(!root||root.dataset.btn3dObserver==='1')return;
- root.dataset.btn3dObserver='1';
- const apply=el=>{
-   if(!(el instanceof HTMLElement)||el.tagName!=='BUTTON')return;
-   el.classList.add('btn-3d');
-   el.classList.remove('btn-3d--green','btn-3d--blue','btn-3d--purple','btn-3d--gold','btn-3d--red');
-   if(el.classList.contains('g')||el.classList.contains('play-cta')||el.classList.contains('ex-claim'))el.classList.add('btn-3d--green');
-   else if(el.classList.contains('p'))el.classList.add('btn-3d--purple');
-   else if(el.classList.contains('gold')||el.classList.contains('btn-gold')||el.classList.contains('y'))el.classList.add('btn-3d--gold');
-   else if(el.classList.contains('red')||el.classList.contains('danger')||el.classList.contains('btn-red'))el.classList.add('btn-3d--red');
-   else el.classList.add('btn-3d--blue');
- };
- const scan=node=>{
-   if(node.nodeType!==1)return;
-   if(node.matches&&node.matches('button'))apply(node);
-   node.querySelectorAll&&node.querySelectorAll('button').forEach(apply);
- };
- root.querySelectorAll('button').forEach(apply);
- const modal=document.getElementById('modal');if(modal)modal.querySelectorAll('button').forEach(apply);
- new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(scan))).observe(root,{childList:true,subtree:true});
- if(modal)new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(scan))).observe(modal,{childList:true,subtree:true});
-})();
-</script>
+
 
 <style id="bukvograd-home-menu-only-fix">
 /* Только главное меню: логотип, кот, буквы и нижний блок кнопок */
@@ -5863,3 +5781,27 @@ html,body{
 }
 </style>
 
+<style id="bukvograd-stage1-play-3d">
+/* Этап 1: объём применяется только к главной кнопке «Играть». */
+#app .scr.menu.premium-home button.play-cta.btn-3d{
+  position:relative!important;overflow:visible!important;
+  border:none!important;border-radius:22px!important;
+  color:#fff!important;font-weight:800!important;
+  text-shadow:0 2px 0 rgba(0,0,0,.3)!important;
+  background:linear-gradient(180deg,var(--top) 0%,var(--mid) 55%,var(--bot) 100%)!important;
+  box-shadow:0 6px 0 var(--edge),0 10px 14px rgba(0,0,0,.28),inset 0 0 0 2px rgba(255,255,255,.3)!important;
+  margin-bottom:8px!important;
+  transition:transform .08s ease,box-shadow .08s ease!important;
+}
+#app .scr.menu.premium-home button.play-cta.btn-3d::before{
+  content:""!important;position:absolute!important;inset:4px 8px auto 8px!important;
+  height:40%!important;border-radius:inherit!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0))!important;
+  pointer-events:none!important;z-index:0!important;
+}
+#app .scr.menu.premium-home button.play-cta.btn-3d:active{
+  transform:translateY(4px)!important;
+  box-shadow:0 2px 0 var(--edge),0 4px 8px rgba(0,0,0,.25),inset 0 0 0 2px rgba(255,255,255,.3)!important;
+  transition:transform .08s ease,box-shadow .08s ease!important;
+}
+</style>
