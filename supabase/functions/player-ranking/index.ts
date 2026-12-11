@@ -162,12 +162,17 @@ Deno.serve(async (req: Request) => {
         const state = row.state && typeof row.state === "object" ? row.state : {};
         const stars = countStars(state.stars) + countStars(state.starsE);
         const coins = Number(state.coins);
+        const weekly = state.weeklyLeague && typeof state.weeklyLeague === "object"
+          ? state.weeklyLeague
+          : {};
         return {
           id: String(row.telegram_user_id),
           first_name: clean(row.telegram_first_name, 64),
           last_name: clean(row.telegram_last_name, 64),
           username: clean(row.telegram_username, 32),
           points: stars * 150 + (Number.isFinite(coins) ? Math.max(0, Math.floor(coins)) : 0),
+          weekly_points: Number.isFinite(Number(weekly.points)) ? Math.max(0, Math.floor(Number(weekly.points))) : 0,
+          weekly_week: clean(weekly.week, 10),
           updated_at: row.updated_at || "",
         };
       }).sort((a: any, b: any) =>
@@ -176,6 +181,31 @@ Deno.serve(async (req: Request) => {
 
       rankingCache = { ranked, expiresAt: nowMs + 30_000 };
     }
+
+    const weekStart = new Date();
+    weekStart.setUTCHours(0, 0, 0, 0);
+    weekStart.setUTCDate(weekStart.getUTCDate() - ((weekStart.getUTCDay() + 6) % 7));
+    const currentWeek = weekStart.toISOString().slice(0, 10);
+    const weeklyRanked = ranked
+      .filter((player: any) => player.weekly_week === currentWeek && player.weekly_points > 0)
+      .sort((a: any, b: any) => b.weekly_points - a.weekly_points ||
+        String(a.updated_at).localeCompare(String(b.updated_at)))
+      .map((player: any, index: number) => ({ ...player, rank: index + 1 }));
+
+    const weeklyPlayers = weeklyRanked.map((player: any) => {
+      const isMe = player.id === currentUser.id;
+      const firstName = isMe ? currentUser.first_name || player.first_name : player.first_name;
+      const lastName = isMe ? currentUser.last_name || player.last_name : player.last_name;
+      const username = isMe ? currentUser.username || player.username : player.username;
+      return {
+        rank: player.rank,
+        name: [firstName, lastName].filter(Boolean).join(" ") ||
+          (username ? "@" + username : "Игрок"),
+        username: username || null,
+        points: player.weekly_points,
+        is_me: isMe,
+      };
+    });
 
     const own = ranked.find((player: any) => player.id === currentUser.id);
     const totalPlayers = ranked.length;
@@ -200,6 +230,8 @@ Deno.serve(async (req: Request) => {
       my_rank: mine?.rank ?? null,
       my_points: mine?.points ?? 0,
       total_players: totalPlayers,
+      weekly_players: weeklyPlayers,
+      weekly_week: currentWeek,
       page,
       page_size: 10,
     });
