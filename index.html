@@ -3270,7 +3270,7 @@ async function continueToNextLevel(button){
   if(Number(S.levelsSinceAd)>0){S.levelsSinceAd=0;save()}
   start(n);return;
  }
- if(Number(S.levelsSinceAd)>=4){
+ if((G.i+1)%4===0){
   interlevelAdBusy=true;
   if(button){button.disabled=true;button.textContent='…'}
   try{
