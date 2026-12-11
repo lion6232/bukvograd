@@ -2179,7 +2179,13 @@ async function syncProgressNow(method='POST',keepalive=false){
       if(saved&&saved.state&&typeof saved.state==='object'){
         S.coins=Math.max(0,Number(saved.state.coins)||0);
         S.inv=saved.state.inv&&typeof saved.state.inv==='object'?saved.state.inv:{l:0,w:0,p:0,s:0};
+        if(Number.isFinite(Number(saved.state.open)))S.open=Math.max(0,Number(saved.state.open));
+        if(Number.isFinite(Number(saved.state.openE)))S.openE=Math.max(0,Number(saved.state.openE));
+        if(saved.state.stars&&typeof saved.state.stars==='object')S.stars=saved.state.stars;
+        if(saved.state.starsE&&typeof saved.state.starsE==='object')S.starsE=saved.state.starsE;
+        levelPage=Math.floor(OP()/20);
         try{localStorage.setItem('bukvograd1',JSON.stringify(S))}catch(e){}
+        if(cur==='menu')render();
       }
     }
     return true;
