@@ -3811,6 +3811,140 @@ restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFi
   transform:translateY(-50%) scale(.97)!important;
 }
 </style>
+
+<style id="bukvograd-final-visual-consistency-pass">
+/* Единый баланс монет и круглая кнопка «+» для экранов, HUD и модалок. */
+#app .scr .coin,
+#modal .mod .coin{
+  box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:7px!important;height:46px!important;min-height:46px!important;max-height:46px!important;
+  padding:4px 8px 4px 10px!important;overflow:visible!important;
+  border:1.5px solid rgba(255,255,255,.78)!important;border-radius:16px!important;
+  background:linear-gradient(180deg,#fffef9 0%,#fff0c3 64%,#f7d98d 100%)!important;
+  box-shadow:0 2px 5px rgba(104,76,30,.13),inset 0 1px 0 rgba(255,255,255,.72)!important;
+  color:#684817!important;line-height:1!important;
+}
+#app .scr .coin>.game-icon,
+#modal .mod .coin>.game-icon{
+  display:block!important;flex:0 0 27px!important;width:27px!important;height:27px!important;
+  min-width:27px!important;max-width:27px!important;object-fit:contain!important;
+  margin:0!important;filter:none!important;
+}
+#app .scr .coin>b,
+#modal .mod .coin>b{
+  flex:0 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;
+  color:#684817!important;font-size:18px!important;font-weight:900!important;
+  line-height:1!important;font-variant-numeric:tabular-nums!important;
+  text-shadow:none!important;-webkit-text-stroke:0!important;
+}
+#app .scr .coin>.plus,
+#modal .mod .coin>.plus{
+  position:relative!important;inset:auto!important;align-self:center!important;
+  display:grid!important;place-items:center!important;
+  box-sizing:border-box!important;flex:0 0 28px!important;
+  width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
+  max-width:28px!important;max-height:28px!important;margin:0!important;padding:0!important;
+  border:1.5px solid rgba(255,255,255,.88)!important;border-radius:50%!important;
+  background:linear-gradient(180deg,#83eb70 0%,#42c957 56%,#22a844 100%)!important;
+  background-image:linear-gradient(180deg,#83eb70 0%,#42c957 56%,#22a844 100%)!important;
+  box-shadow:0 2px 4px rgba(20,85,43,.2),inset 0 1px 0 rgba(255,255,255,.58)!important;
+  color:#fff!important;font-family:inherit!important;font-size:19px!important;
+  font-weight:900!important;line-height:1!important;text-align:center!important;
+  -webkit-text-stroke:0!important;text-shadow:0 1px 1px rgba(0,65,22,.25)!important;
+  overflow:hidden!important;transform:none!important;filter:none!important;
+}
+#app .scr .coin>.plus::before,#app .scr .coin>.plus::after,
+#modal .mod .coin>.plus::before,#modal .mod .coin>.plus::after{
+  content:none!important;display:none!important;
+}
+#app .scr .coin>.plus:active,#modal .mod .coin>.plus:active{
+  transform:translateY(1px)!important;
+  box-shadow:0 1px 2px rgba(20,85,43,.18),inset 0 1px 0 rgba(255,255,255,.48)!important;
+}
+@media(max-width:380px){
+  #app .scr .coin,#modal .mod .coin{
+    height:46px!important;min-height:46px!important;max-height:46px!important;
+    gap:7px!important;padding:4px 8px 4px 10px!important;
+  }
+  #app .scr .coin>.game-icon,#modal .mod .coin>.game-icon{
+    flex-basis:27px!important;width:27px!important;height:27px!important;max-width:27px!important;
+  }
+  #app .scr .coin>b,#modal .mod .coin>b{font-size:18px!important}
+  #app .scr .coin>.plus,#modal .mod .coin>.plus{
+    flex-basis:28px!important;width:28px!important;height:28px!important;
+    min-width:28px!important;min-height:28px!important;max-width:28px!important;max-height:28px!important;
+  }
+}
+
+/* Общий мягкий казуальный финиш кнопок без жёстких двойных кантов и ореолов. */
+#app .scr .btn,#modal .mod .btn,
+#app .scr .ib,#modal .mod .ib,
+#app .scr .tab,#modal .mod .tab,
+#app .scr .duel-tab,#app .scr .duel-stake,
+#app .scr .ex-menu-btn,#app .scr .ex-claim{
+  box-sizing:border-box!important;border-width:1.5px!important;
+  border-style:solid!important;border-color:rgba(255,255,255,.48)!important;
+  filter:none!important;
+}
+#app .scr .btn:not(.g):not(.p),#modal .mod .btn:not(.g):not(.p){
+  box-shadow:0 3px 6px rgba(12,43,76,.16),inset 0 1px 0 rgba(255,255,255,.32)!important;
+}
+#app .scr .btn.g,#modal .mod .btn.g,
+#app .scr.menu.premium-home .play-cta{
+  box-shadow:0 3px 6px rgba(14,74,43,.17),inset 0 1px 0 rgba(255,255,255,.36)!important;
+}
+#app .scr .btn.p,#modal .mod .btn.p{
+  box-shadow:0 3px 6px rgba(55,35,100,.16),inset 0 1px 0 rgba(255,255,255,.3)!important;
+}
+#app .scr .ib,#modal .mod .ib{
+  box-shadow:0 3px 6px rgba(15,55,100,.16),inset 0 1px 0 rgba(255,255,255,.34)!important;
+}
+#app .scr .btn>.game-icon,#modal .mod .btn>.game-icon,
+#app .scr .ib>.game-icon,#modal .mod .ib>.game-icon,
+#app img.game-icon,#modal img.game-icon{
+  filter:none!important;-webkit-filter:none!important;
+}
+#app .scr .btn:active,#modal .mod .btn:active,
+#app .scr .ib:active,#modal .mod .ib:active{
+  filter:brightness(.98)!important;
+}
+#app .scr .btn:focus-visible,#modal .mod .btn:focus-visible,
+#app .scr .ib:focus-visible,#modal .mod .ib:focus-visible{
+  outline:2px solid rgba(255,224,139,.9)!important;outline-offset:2px!important;
+}
+
+/* Верхние угловые кнопки: только Telegram content safe area + 10px, все состояния и ширины. */
+#app .scr.menu.premium-home button.rating-short,
+#app .scr.menu.premium-home button.settings-short,
+#app .scr.menu.premium-home button.rating-short:active,
+#app .scr.menu.premium-home button.rating-short:focus,
+#app .scr.menu.premium-home button.rating-short:hover,
+#app .scr.menu.premium-home button.settings-short:active,
+#app .scr.menu.premium-home button.settings-short:focus,
+#app .scr.menu.premium-home button.settings-short:hover{
+  position:fixed!important;top:calc(var(--bv-content-top,0px) + 10px)!important;
+  bottom:auto!important;margin:0!important;transform:none!important;translate:none!important;
+  animation:none!important;transition:none!important;will-change:auto!important;
+  z-index:1000!important;
+}
+#app .scr.menu.premium-home button.rating-short{
+  left:12px!important;right:auto!important;
+}
+#app .scr.menu.premium-home button.settings-short{
+  right:12px!important;left:auto!important;
+}
+@media(max-width:600px),(min-width:601px){
+  #app .scr.menu.premium-home button.rating-short,
+  #app .scr.menu.premium-home button.settings-short{
+    position:fixed!important;top:calc(var(--bv-content-top,0px) + 10px)!important;
+    bottom:auto!important;transform:none!important;translate:none!important;
+  }
+  #app .scr.menu.premium-home button.rating-short{left:12px!important;right:auto!important}
+  #app .scr.menu.premium-home button.settings-short{right:12px!important;left:auto!important}
+}
+</style>
+
 </body>
 </html>
 
