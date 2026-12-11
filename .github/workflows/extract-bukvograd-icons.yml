@@ -33,3 +33,5 @@ jobs:
             git commit -m "Add refreshed home screen WebP icons"
             git push origin HEAD:main
           fi
+
+# Trigger extraction on the next main update.
