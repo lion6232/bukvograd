@@ -3381,8 +3381,12 @@ async function restoreBukvogradProgress(){
         if(S.inv.s===undefined)S.inv.s=3;
         try{localStorage.setItem('bukvograd1',JSON.stringify(S))}catch(e){}
         document.documentElement.lang=S.lang||'ru';
-        render();
-        if(!S.langSet)showFirstLanguageScreen();
+        // Cloud restore may finish after the player has already opened another screen.
+        // Never repaint over an active screen: this caused a visible pause/flicker after taps.
+        if(cur==='menu'){
+          render();
+          if(!S.langSet)showFirstLanguageScreen();
+        }
         
       }
     }else{
