@@ -2143,7 +2143,7 @@ async function performWalletAction(action,item=null){
   if(walletActionBusy)throw new Error('Подожди завершения предыдущей операции');
   walletActionBusy=true;
   try{
-    const response=await fetch(WALLET_ACTIONS_API,{method:'POST',headers,body:JSON.stringify({action,item,request_id:crypto.randomUUID()})});
+    const response=await fetch(WALLET_ACTIONS_API,{method:'POST',headers,body:JSON.stringify({action,item,request_id:(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}))})});
     const data=await response.json().catch(()=>({}));
     if(!response.ok||data.ok!==true)throw new Error(data.error||'Операция отклонена сервером');
     S.coins=Math.max(0,Number(data.coins)||0);
