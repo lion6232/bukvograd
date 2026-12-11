@@ -5888,3 +5888,62 @@ html,body{
   #modal .mod .btn,#modal .mod .ib,#modal .mod .coin>.plus{transition:none!important}
 }
 </style>
+
+
+<style id="bukvograd-home-corner-controls-position-lock">
+/* ФИКСИРОВАННЫЕ КООРДИНАТЫ главного экрана.
+   Отсчёт top начинается от нижней границы Telegram content safe area + 10px. */
+#app .scr.menu.premium-home button.rating-short,
+#app .scr.menu.premium-home button.settings-short{
+  position:fixed!important;
+  top:calc(var(--bv-content-top,0px) + 10px)!important;
+  bottom:auto!important;
+  width:clamp(44px,11vw,56px)!important;
+  height:clamp(44px,11vw,56px)!important;
+  min-width:clamp(44px,11vw,56px)!important;
+  min-height:clamp(44px,11vw,56px)!important;
+  max-width:clamp(44px,11vw,56px)!important;
+  max-height:clamp(44px,11vw,56px)!important;
+  margin:0!important;
+  transform:none!important;
+  translate:none!important;
+  animation:none!important;
+  transition:none!important;
+  will-change:auto!important;
+  z-index:1000!important;
+  pointer-events:auto!important;
+}
+#app .scr.menu.premium-home button.rating-short{
+  left:12px!important;
+  right:auto!important;
+}
+#app .scr.menu.premium-home button.settings-short{
+  right:12px!important;
+  left:auto!important;
+}
+/* Блокируем сдвиг этих двух кнопок во всех состояниях и на любых ширинах. */
+#app .scr.menu.premium-home button.rating-short:active,
+#app .scr.menu.premium-home button.rating-short:focus,
+#app .scr.menu.premium-home button.rating-short:hover,
+#app .scr.menu.premium-home button.settings-short:active,
+#app .scr.menu.premium-home button.settings-short:focus,
+#app .scr.menu.premium-home button.settings-short:hover{
+  top:calc(var(--bv-content-top,0px) + 10px)!important;
+  bottom:auto!important;
+  transform:none!important;
+  translate:none!important;
+  animation:none!important;
+}
+@media(max-width:600px), (min-width:601px){
+  #app .scr.menu.premium-home button.rating-short,
+  #app .scr.menu.premium-home button.settings-short{
+    position:fixed!important;
+    top:calc(var(--bv-content-top,0px) + 10px)!important;
+    bottom:auto!important;
+    transform:none!important;
+    translate:none!important;
+  }
+  #app .scr.menu.premium-home button.rating-short{left:12px!important;right:auto!important}
+  #app .scr.menu.premium-home button.settings-short{right:12px!important;left:auto!important}
+}
+</style>
