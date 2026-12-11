@@ -5286,3 +5286,94 @@ html,body{
   }
 }
 </style>
+
+
+
+<style id="bukvograd-home-soft-casual-finish">
+/* Главный экран: мягкий казуальный объём без жёсткой нижней кромки. */
+#app .scr.menu.premium-home .menu-bottom .btn,
+#app .scr.menu.premium-home button.rating-short,
+#app .scr.menu.premium-home button.settings-short{
+  border:1px solid rgba(255,255,255,.28)!important;
+  box-shadow:
+    0 6px 14px rgba(10,25,60,.25),
+    inset 0 1px 0 rgba(255,255,255,.35)!important;
+  filter:none!important;
+  transition:transform .14s ease,box-shadow .14s ease,filter .14s ease!important;
+}
+#app .scr.menu.premium-home .menu-bottom .btn:active,
+#app .scr.menu.premium-home button.rating-short:active,
+#app .scr.menu.premium-home button.settings-short:active{
+  transform:translateY(1px) scale(.99)!important;
+  box-shadow:0 3px 8px rgba(10,25,60,.2),inset 0 1px 0 rgba(255,255,255,.3)!important;
+}
+/* Сохраняем фирменные цвета кнопок, но убираем резкий тёмный бортик. */
+#app .scr.menu.premium-home .play-cta{
+  border-color:rgba(255,255,255,.32)!important;
+  box-shadow:0 7px 16px rgba(10,25,60,.24),inset 0 1px 0 rgba(255,255,255,.38)!important;
+}
+#app .scr.menu.premium-home .menu-secondary .btn,
+#app .scr.menu.premium-home .menu-rewards-duels>.btn,
+#app .scr.menu.premium-home button.home-shortcut{
+  border-color:rgba(255,255,255,.3)!important;
+  box-shadow:0 6px 14px rgba(10,25,60,.23),inset 0 1px 0 rgba(255,255,255,.34)!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px!important;
+}
+/* Кубок и шестерёнка: крупные, чёткие, без белого контура вокруг PNG. */
+#app .scr.menu.premium-home button.rating-short .game-icon,
+#app .scr.menu.premium-home button.settings-short .game-icon{
+  display:block!important;
+  width:82%!important;height:82%!important;
+  max-width:82%!important;max-height:82%!important;
+  object-fit:contain!important;object-position:center!important;
+  filter:drop-shadow(0 2px 4px rgba(10,25,60,.24))!important;
+}
+/* Единый размер и вертикальная ось четырёх основных иконок. */
+#app .scr.menu.premium-home .menu-secondary .btn>.game-icon,
+#app .scr.menu.premium-home .menu-rewards-duels>.btn>.game-icon{
+  display:block!important;
+  flex:0 0 30px!important;
+  width:30px!important;height:30px!important;
+  min-width:30px!important;max-width:30px!important;
+  object-fit:contain!important;object-position:center!important;
+  margin:0!important;align-self:center!important;
+  transform:none!important;
+  filter:drop-shadow(0 2px 4px rgba(10,25,60,.24))!important;
+}
+/* Иконка добавления на домашний экран — немного меньше, чтобы не спорила с текстом. */
+#app .scr.menu.premium-home button.home-shortcut>.game-icon{
+  display:block!important;
+  flex:0 0 28px!important;
+  width:28px!important;height:28px!important;
+  min-width:28px!important;max-width:28px!important;
+  object-fit:contain!important;object-position:center!important;
+  margin:0!important;align-self:center!important;
+  filter:drop-shadow(0 2px 4px rgba(10,25,60,.22))!important;
+}
+/* Текст остаётся контрастным; его обводки и тени не меняем. */
+#app .scr.menu.premium-home .menu-bottom .btn{
+  text-align:center!important;
+}
+/* Компактная адаптация для узких Android/Telegram WebView. */
+@media(max-width:380px){
+  #app .scr.menu.premium-home .menu-secondary .btn,
+  #app .scr.menu.premium-home .menu-rewards-duels>.btn,
+  #app .scr.menu.premium-home button.home-shortcut{
+    gap:8px!important;padding-left:7px!important;padding-right:7px!important;
+  }
+  #app .scr.menu.premium-home .menu-secondary .btn>.game-icon,
+  #app .scr.menu.premium-home .menu-rewards-duels>.btn>.game-icon{
+    flex-basis:28px!important;width:28px!important;height:28px!important;
+    min-width:28px!important;max-width:28px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #app .scr.menu.premium-home .menu-bottom .btn,
+  #app .scr.menu.premium-home button.rating-short,
+  #app .scr.menu.premium-home button.settings-short{transition:none!important}
+}
+</style>
