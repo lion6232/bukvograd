@@ -2,8 +2,6 @@ name: Extract Bukvograd icon pack
 on:
   push:
     branches: [main]
-    paths:
-      - 'bukvograd_icons_webp-v2.zip'
 permissions:
   contents: write
 jobs:
