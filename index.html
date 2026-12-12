@@ -3066,42 +3066,40 @@ A.league=()=>loadWeeklyLeague();
 const M=h=>{const m=$('#modal');m.innerHTML=h;m.classList.add('on')};
 const closeM=()=>$('#modal').classList.remove('on');
 let introStep=0;
-const BUKVOGRAD_LAUNCH_ID=(()=>{try{let v=sessionStorage.getItem('bukvograd:launchId');if(!v){v=String(Date.now());sessionStorage.setItem('bukvograd:launchId',v)}return v}catch(e){return String(Date.now())}})();
+const BUKVOGRAD_LAUNCH_ID=String(Date.now())+'-'+Math.random().toString(36).slice(2,8);
+const BUKVOGRAD_ENTRY_NUMBER=(()=>{const userId=String(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id||'guest');if(userId==='guest')return 0;const countKey='bukvograd:entryCount:'+userId,lastKey='bukvograd:lastCountedLaunch:'+userId;try{if(localStorage.getItem(lastKey)===BUKVOGRAD_LAUNCH_ID)return Math.max(0,Number(localStorage.getItem(countKey))||0);const next=(Math.max(0,Number(localStorage.getItem(countKey))||0)+1);localStorage.setItem(countKey,String(next));localStorage.setItem(lastKey,BUKVOGRAD_LAUNCH_ID);return next}catch(e){return 0}})();
 let homeScreenStatus='checking';
 let homeScreenWasAdded=false;
 try{homeScreenWasAdded=localStorage.getItem('bukvogradHomeScreenAdded')==='1'}catch(e){}
 function showReferralWelcome(){
   const userId=String(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id||'guest');
   const tutorialComplete=!!(S.tutorialSeenByLang&&S.tutorialSeenByLang[S.lang])||!!S.tutorialSeen||!!S.onboardingSeen;
-  if(!tutorialComplete)return;
-  try{if(localStorage.getItem('bukvograd:supportThanksSeen:'+userId)!=='1'||localStorage.getItem('bukvograd:supportThanksLaunch:'+userId)===BUKVOGRAD_LAUNCH_ID)return}catch(e){return}
-  const key='bukvograd:referralWelcomeSeen:'+userId;
-  try{
-    if(localStorage.getItem(key)==='1')return;
-    // Preserve the one-time display already completed on the original test account.
-    if(userId===BUKVOGRAD_TEST_ACCOUNT_ID&&localStorage.getItem(bukvogradTestStorageKey('referralWelcomeSeen'))==='1'){
-      localStorage.setItem(key,'1');return;
-    }
-  }catch(e){return}
+  if(!tutorialComplete||userId==='guest'||BUKVOGRAD_ENTRY_NUMBER<1||BUKVOGRAD_ENTRY_NUMBER%3!==0)return;
+  const key='bukvograd:referralWelcomeLastLaunch:'+userId;
+  try{if(localStorage.getItem(key)===BUKVOGRAD_LAUNCH_ID)return}catch(e){return}
   M('<div class="mod intro-mod"><div class="mh"><b>'+t('referralWelcomeTitle')+'</b><button class="x" data-a="referralWelcomeClose">×</button></div><div class="intro-symbol">🎁</div><div class="intro-step-text">'+t('referralWelcomeText')+'</div><div class="panel" style="display:flex;justify-content:center;gap:12px;align-items:center;font-size:19px;font-weight:900;color:#18407f"><span>🪙 +100</span><span>⭐ '+t('referralWelcomeVip')+'</span></div><button class="btn g" data-a="referralWelcomeClose">'+t('referralWelcomeButton')+'</button></div>');
-  try{localStorage.setItem(key,'1')}catch(e){}
+  try{localStorage.setItem(key,BUKVOGRAD_LAUNCH_ID)}catch(e){}
 }
 function showSupportThanks(){
   const userId=String(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id||'guest');
   const tutorialComplete=!!(S.tutorialSeenByLang&&S.tutorialSeenByLang[S.lang])||!!S.tutorialSeen||!!S.onboardingSeen;
-  if(!tutorialComplete)return false;
-  const key='bukvograd:supportThanksSeen:'+userId;
-  try{if(localStorage.getItem(key)==='1')return false}catch(e){return false}
+  if(!tutorialComplete||userId==='guest')return false;
+  const now=new Date();
+  if(now.getDay()!==6)return false;
+  const saturdayKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  const key='bukvograd:supportThanksSaturday:'+userId;
+  try{
+    if(localStorage.getItem(key)===saturdayKey)return false;
+    // The original one-time campaign already paid this player; do not pay twice on rollout Saturday.
+    if(localStorage.getItem('bukvograd:supportThanksSeen:'+userId)==='1'){
+      localStorage.setItem(key,saturdayKey);return false;
+    }
+  }catch(e){return false}
   S.coins=(Number(S.coins)||0)+200;
   S._localUpdatedAt=Date.now();
   save();
-  try{
-    localStorage.setItem(key,'1');
-    localStorage.setItem('bukvograd:supportThanksLaunch:'+userId,BUKVOGRAD_LAUNCH_ID);
-    // Re-show the existing referral welcome once, on the launch after this thank-you.
-    localStorage.removeItem('bukvograd:referralWelcomeSeen:'+userId);
-  }catch(e){}
-  syncProgressNow('POST').catch(error=>console.warn('Support thank-you reward sync failed.',error));
+  try{localStorage.setItem(key,saturdayKey)}catch(e){}
+  syncProgressNow('POST').catch(error=>console.warn('Weekly support reward sync failed.',error));
   const copy=S.lang==='uk'
     ?{title:'❤️ Дякуємо за підтримку!',body:'Дякуємо, що підтримуєш розвиток Буквограда! Завдяки таким гравцям гра стає кращою, з’являються нові можливості, рівні та оновлення.',button:'Продовжити'}
     :S.lang==='en'
@@ -3383,7 +3381,7 @@ document.addEventListener('click',e=>{
     case 'tutorialSkip':finishIntroTutorial();break;
     case 'tutorialDone':S.onboardingSeen=true;S.tutorialSeen=true;S.tutorialSeenByLang=S.tutorialSeenByLang||{};S.tutorialSeenByLang[S.lang]=true;save();closeM();showReferralWelcome();break;
     case 'referralWelcomeClose':closeM();break;
-    case 'supportThanksClose':closeM();break;
+    case 'supportThanksClose':closeM();showReferralWelcome();break;
     case 'vipBenefitsClose':closeM();break;
 
     case 'menu':closeM();go('menu');break;
