@@ -30,10 +30,10 @@ jobs:
         run: |
           npm install --no-save nspell dictionary-ru dictionary-uk
           python -m pip install --disable-pip-version-check wordfreq
-      - name: Audit approved Russian and Ukrainian wordlists
-        run: |
-          node scripts/audit-word-bank.mjs
-          python scripts/audit-word-frequency.py
+      - name: Hunspell spelling and whitelist tests
+        run: node scripts/audit-word-bank.mjs
+      - name: Common-use frequency tests
+        run: python scripts/audit-word-frequency.py
       - name: Check inline JavaScript, assets, translations and HTML IDs
         run: |
           node <<'NODE'
