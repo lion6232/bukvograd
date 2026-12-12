@@ -23,7 +23,7 @@ const forbidden = {
   uk: new Set(['ЛУЖА', 'ОКРАС', 'СТАРОЖ', 'СМОЛОСКИП'])
 };
 let failures = 0;
-for (const lang of ['ru', 'uk']) {
+for (const lang of languages) {
   const words = bank[lang];
   for (const level of seeds[lang]) for (const word of level) if (!words.includes(word)) {
     console.error(lang + ': level seed is not in approved whitelist: ' + word);
