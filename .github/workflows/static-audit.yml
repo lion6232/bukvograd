@@ -6,6 +6,7 @@ on:
     paths:
       - "index.html"
       - "assets/**"
+      - "scripts/**"
       - ".github/workflows/static-audit.yml"
   pull_request:
     paths:
