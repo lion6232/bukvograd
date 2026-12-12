@@ -2048,7 +2048,7 @@ function playableWordBank(lang){return [...new Set((WORD_BANK[lang]||[]).filter(
 /* Уровни строятся лениво: только для того языка, который реально открыт. */
 const lazyLevels=factory=>{const cache={},o={};for(const l of Object.keys(LEVEL_SEEDS))Object.defineProperty(o,l,{enumerable:true,get(){return cache[l]||(cache[l]=factory(l))}});return o};
 const LEVELS=lazyLevels(lang=>{
- const out=LEVEL_SEEDS[lang].map(x=>{const words=[...new Set(x.filter(w=>isPlayableDictionaryWord(lang,w)))];const placed=build(words);return words.length>=2&&!placed.skipped.length&&placed.words.length===words.length&&placed.letters.length<=10&&placed.rows<=12&&placed.cols<=12?words:null}).filter(Boolean),seen=new Set();
+ const out=LEVEL_SEEDS[lang].map(x=>{const words=[...new Set(x.filter(w=>isPlayableDictionaryWord(lang,w)))];if(words.length<2)return null;const placed=build(words);return !placed.skipped.length&&placed.words.length===words.length&&placed.letters.length<=10&&placed.rows<=12&&placed.cols<=12?words:null}).filter(Boolean),seen=new Set();
  for(const seed of out)seen.add(seed.slice().sort().join("|"));
  const bank=[...new Set(playableWordBank(lang))];
  /* Фиксированный seed: уровни одинаковы у всех игроков и при каждом запуске. */
