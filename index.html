@@ -3299,13 +3299,16 @@ async function showAdsgramRewardForKind(kind){
  try{
   const rewarded=await showAdsgramReward();
   if(!rewarded){toast(t('adNotValued'));return}
-  usage[kind]=(usage[kind]||0)+1;S.adUsage=usage;
-  if(kind==='coins'){S.coins=(Number(S.coins)||0)+60;toast(t('adCoinsToast'))}
-  else if(!G||cur!=='game'||G.over){
-   const key=kind==='letter'?'l':kind==='shuffle'?'s':'w';normalizeInventory();S.inv[key]=(Number(S.inv[key])||0)+1;toast(t('adHintAdded'));
+  if(kind==='coins'){
+   await performWalletAction('ad_reward',kind);
+   toast(t('adCoinsToast'));
+  }else if(!G||cur!=='game'||G.over){
+   await performWalletAction('ad_reward',kind);
+   toast(t('adHintAdded'));
   }else if(kind==='shuffle'){G.letters=shuf(G.letters);G.used++;render();toast(t('adShuffled'))}
   else if(kind==='letter'){const cells=Object.values(G.cells).filter(x=>!x.open);if(cells.length){cells[Math.random()*cells.length|0].open=true;G.used++;render();check()}else toast(t('adAllLetters'))}
   else if(kind==='word'){const words=G.words.filter(x=>!x.found);if(words.length){words[Math.random()*words.length|0].cells.forEach(x=>x.open=true);G.used++;render();check()}else toast(t('adAllWords'))}
+  usage[kind]=(usage[kind]||0)+1;S.adUsage=usage;
   save();if(cur==='shop')render();
  }catch(e){console.warn('AdsGram rewarded ad failed',e);toast(t('adFailed'))}
  finally{const b=document.querySelector('[data-a="adReward"][data-k="'+kind+'"]');if(b)b.disabled=false}
