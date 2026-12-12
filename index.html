@@ -3070,10 +3070,13 @@ let homeScreenStatus='checking';
 let homeScreenWasAdded=false;
 try{homeScreenWasAdded=localStorage.getItem('bukvogradHomeScreenAdded')==='1'}catch(e){}
 function showReferralWelcome(){
-  if(!isBukvogradTestAccount()||!S.tutorialSeenByLang||!S.tutorialSeenByLang[S.lang])return;
+  if(!isBukvogradTestAccount())return;
+  const tutorialComplete=!!(S.tutorialSeenByLang&&S.tutorialSeenByLang[S.lang])||!!S.tutorialSeen||!!S.onboardingSeen;
+  if(!tutorialComplete)return;
   const key=bukvogradTestStorageKey('referralWelcomeSeen');
-  try{if(localStorage.getItem(key)==='1')return;localStorage.setItem(key,'1')}catch(e){return}
+  try{if(localStorage.getItem(key)==='1')return}catch(e){return}
   M('<div class="mod intro-mod"><div class="mh"><b>'+t('referralWelcomeTitle')+'</b><button class="x" data-a="referralWelcomeClose">×</button></div><div class="intro-symbol">🎁</div><div class="intro-step-text">'+t('referralWelcomeText')+'</div><div class="panel" style="display:flex;justify-content:center;gap:12px;align-items:center;font-size:19px;font-weight:900;color:#18407f"><span>🪙 +100</span><span>⭐ '+t('referralWelcomeVip')+'</span></div><button class="btn g" data-a="referralWelcomeClose">'+t('referralWelcomeButton')+'</button></div>');
+  try{localStorage.setItem(key,'1')}catch(e){}
 }
 function showVipBenefits(){
   if(!isBukvogradTestAccount()||!vipUntil)return;
@@ -3085,7 +3088,7 @@ function finishIntroTutorial(){
   S.onboardingSeen=true;S.tutorialSeen=true;
   S.tutorialSeenByLang=S.tutorialSeenByLang||{};
   S.tutorialSeenByLang[S.lang]=true;
-  save();closeM();
+  save();closeM();showReferralWelcome();
 }
 function showIntroTutorial(step=0){
   introStep=Math.max(0,Math.min(2,step));
@@ -3464,7 +3467,7 @@ async function restoreBukvogradProgress(){
     console.warn('Bukvograd cloud progress could not be restored; local progress remains available.',error);
   }
 }
-restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFirstRunTutorial();if(tu){loadReferralStats();DuelsUI.handleStartParam()}});
+restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFirstRunTutorial();if(!$('#modal').classList.contains('on'))showReferralWelcome();if(tu){loadReferralStats();DuelsUI.handleStartParam()}});
 
 </script>
 
