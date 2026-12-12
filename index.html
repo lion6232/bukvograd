@@ -6079,3 +6079,25 @@ html,body{
   }
 }
 </style>
+
+
+<style id="bukvograd-friends-back-press-fix">
+/* Экран «Друзья»: не применять общий сдвиг кнопок вниз при нажатии. */
+#app .scr.referral-screen>.bar button.back-btn,
+#app .scr.referral-screen>.bar button.back-btn:active,
+#app .scr.referral-screen>.bar button.back-btn:focus,
+#app .scr.referral-screen>.bar button.back-btn:focus-visible{
+  position:absolute!important;
+  left:12px!important;
+  top:50%!important;
+  margin:0!important;
+  transform:translateY(-50%)!important;
+}
+#app .scr.referral-screen>.bar button.back-btn:active{
+  transform:translateY(-50%) scale(.97)!important;
+}
+#app .scr.referral-screen>.bar button.back-btn .game-icon{
+  transform:none!important;
+  object-position:center!important;
+}
+</style>
