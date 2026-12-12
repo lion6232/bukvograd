@@ -2102,7 +2102,7 @@ async function ensureExpertLevels(lang){
 /* ===== СОХРАНЕНИЕ ===== */
 let S;try{S=JSON.parse(localStorage.getItem('bukvograd1'))}catch(e){}
 S=Object.assign({lang:null,langSet:false,coins:125,open:0,stars:{},sfx:true,music:true,notif:true,inv:{l:1,w:0,p:0},openE:0,starsE:{},mode:'n',daily:'',tutorialSeen:false,tutorialSeenByLang:{},onboardingSeen:false},S||{});
-if(!S.inv)S.inv={l:1,w:0};if(S.inv.s===undefined)S.inv.s=3;if(!S.tutorialSeenByLang||typeof S.tutorialSeenByLang!=='object')S.tutorialSeenByLang={};
+if(!S.inv||typeof S.inv!=='object')S.inv={};S.inv.l=Math.max(0,Number(S.inv.l)||0);S.inv.w=Math.max(0,Number(S.inv.w)||0);S.inv.s=Math.max(0,Number(S.inv.s===undefined?3:S.inv.s)||0);if(!S.tutorialSeenByLang||typeof S.tutorialSeenByLang!=='object')S.tutorialSeenByLang={};
 if(!S.lang){const c=((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||navigator.language||'ru').slice(0,2);S.lang=T[c]?c:'ru'}
 const PROGRESS_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/player-progress';
 const WALLET_ACTIONS_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/wallet-actions';
@@ -3066,6 +3066,7 @@ A.league=()=>loadWeeklyLeague();
 const M=h=>{const m=$('#modal');m.innerHTML=h;m.classList.add('on')};
 const closeM=()=>$('#modal').classList.remove('on');
 let introStep=0;
+const BUKVOGRAD_LAUNCH_ID=(()=>{try{let v=sessionStorage.getItem('bukvograd:launchId');if(!v){v=String(Date.now());sessionStorage.setItem('bukvograd:launchId',v)}return v}catch(e){return String(Date.now())}})();
 let homeScreenStatus='checking';
 let homeScreenWasAdded=false;
 try{homeScreenWasAdded=localStorage.getItem('bukvogradHomeScreenAdded')==='1'}catch(e){}
@@ -3073,6 +3074,9 @@ function showReferralWelcome(){
   const userId=String(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id||'guest');
   const tutorialComplete=!!(S.tutorialSeenByLang&&S.tutorialSeenByLang[S.lang])||!!S.tutorialSeen||!!S.onboardingSeen;
   if(!tutorialComplete)return;
+  if(userId==='5528583899'){
+    try{if(localStorage.getItem('bukvograd:supportThanksSeen:'+userId)!=='1'||localStorage.getItem('bukvograd:supportThanksLaunch:'+userId)===BUKVOGRAD_LAUNCH_ID)return}catch(e){return}
+  }
   const key='bukvograd:referralWelcomeSeen:'+userId;
   try{
     if(localStorage.getItem(key)==='1')return;
@@ -3083,6 +3087,31 @@ function showReferralWelcome(){
   }catch(e){return}
   M('<div class="mod intro-mod"><div class="mh"><b>'+t('referralWelcomeTitle')+'</b><button class="x" data-a="referralWelcomeClose">×</button></div><div class="intro-symbol">🎁</div><div class="intro-step-text">'+t('referralWelcomeText')+'</div><div class="panel" style="display:flex;justify-content:center;gap:12px;align-items:center;font-size:19px;font-weight:900;color:#18407f"><span>🪙 +100</span><span>⭐ '+t('referralWelcomeVip')+'</span></div><button class="btn g" data-a="referralWelcomeClose">'+t('referralWelcomeButton')+'</button></div>');
   try{localStorage.setItem(key,'1')}catch(e){}
+}
+function showSupportThanks(){
+  const userId=String(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id||'guest');
+  if(userId!=='5528583899')return false;
+  const tutorialComplete=!!(S.tutorialSeenByLang&&S.tutorialSeenByLang[S.lang])||!!S.tutorialSeen||!!S.onboardingSeen;
+  if(!tutorialComplete)return false;
+  const key='bukvograd:supportThanksSeen:'+userId;
+  try{if(localStorage.getItem(key)==='1')return false}catch(e){return false}
+  S.coins=(Number(S.coins)||0)+200;
+  S._localUpdatedAt=Date.now();
+  save();
+  try{
+    localStorage.setItem(key,'1');
+    localStorage.setItem('bukvograd:supportThanksLaunch:'+userId,BUKVOGRAD_LAUNCH_ID);
+    // Re-show the existing referral welcome once, on the launch after this thank-you.
+    localStorage.removeItem('bukvograd:referralWelcomeSeen:'+userId);
+  }catch(e){}
+  syncProgressNow('POST').catch(error=>console.warn('Support thank-you reward sync failed.',error));
+  const copy=S.lang==='uk'
+    ?{title:'❤️ Дякуємо за підтримку!',body:'Дякуємо, що підтримуєш розвиток Буквограда! Завдяки таким гравцям гра стає кращою, з’являються нові можливості, рівні та оновлення.',button:'Продовжити'}
+    :S.lang==='en'
+      ?{title:'❤️ Thanks for your support!',body:'Thank you for supporting Bukvograd! Players like you help us improve the game and add new features, levels and updates.',button:'Continue'}
+      :{title:'❤️ Спасибо за поддержку!',body:'Спасибо, что поддерживаешь развитие Буквограда! Благодаря таким игрокам игра становится лучше, появляются новые возможности, уровни и обновления.',button:'Продолжить'};
+  M('<div class="mod intro-mod"><div class="mh"><b>'+copy.title+'</b><button class="x" data-a="supportThanksClose">×</button></div><div class="intro-symbol">❤️</div><div class="intro-step-text">'+copy.body+'</div><div class="panel" style="display:flex;justify-content:center;gap:10px;align-items:center;font-size:22px;font-weight:900;color:#18407f">🪙 +200 монет</div><button class="btn g" data-a="supportThanksClose">'+copy.button+'</button></div>');
+  return true;
 }
 function showVipBenefits(){
   if(!isBukvogradTestAccount()||!vipUntil)return;
@@ -3357,6 +3386,7 @@ document.addEventListener('click',e=>{
     case 'tutorialSkip':finishIntroTutorial();break;
     case 'tutorialDone':S.onboardingSeen=true;S.tutorialSeen=true;S.tutorialSeenByLang=S.tutorialSeenByLang||{};S.tutorialSeenByLang[S.lang]=true;save();closeM();showReferralWelcome();break;
     case 'referralWelcomeClose':closeM();break;
+    case 'supportThanksClose':closeM();break;
     case 'vipBenefitsClose':closeM();break;
 
     case 'menu':closeM();go('menu');break;
@@ -3454,8 +3484,8 @@ async function restoreBukvogradProgress(){
       }else{
         S=Object.assign(S,result.state);
         levelPage=Math.floor(OP()/20);
-        if(!S.inv)S.inv={l:1,w:0};
-        if(S.inv.s===undefined)S.inv.s=3;
+        if(!S.inv||typeof S.inv!=='object')S.inv={};
+        S.inv.l=Math.max(0,Number(S.inv.l)||0);S.inv.w=Math.max(0,Number(S.inv.w)||0);S.inv.s=Math.max(0,Number(S.inv.s===undefined?3:S.inv.s)||0);
         try{localStorage.setItem('bukvograd1',JSON.stringify(S))}catch(e){}
         document.documentElement.lang=S.lang||'ru';
         // Cloud restore may finish after the player has already opened another screen.
@@ -3473,7 +3503,7 @@ async function restoreBukvogradProgress(){
     console.warn('Bukvograd cloud progress could not be restored; local progress remains available.',error);
   }
 }
-restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFirstRunTutorial();if(!$('#modal').classList.contains('on'))showReferralWelcome();if(tu){loadReferralStats();DuelsUI.handleStartParam()}});
+restoreBukvogradProgress().finally(()=>{progressRestoreFinished=true;maybeShowFirstRunTutorial();if(!$('#modal').classList.contains('on')){if(!showSupportThanks())showReferralWelcome()}if(tu){loadReferralStats();DuelsUI.handleStartParam()}});
 
 </script>
 
