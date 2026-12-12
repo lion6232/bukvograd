@@ -1,0 +1,53 @@
+import fs from 'node:fs';
+import nspell from 'nspell';
+import ruDictionary from 'dictionary-ru';
+import ukDictionary from 'dictionary-uk';
+
+const html = fs.readFileSync('index.html', 'utf8');
+const matchBank = html.match(/const WORD_BANK=\\{([\\s\\S]*?)\\n\\};/);
+if (!matchBank) throw new Error('WORD_BANK whitelist was not found');
+const bank = {};
+for (const lang of ['ru', 'uk']) {
+  const match = matchBank[1].match(new RegExp('(?:^|\\n)' + lang + ':("(?:\\\\.|[^"\\\\])*")\\.split\\(" "\\)'));
+  if (!match) throw new Error('Missing ' + lang + ' whitelist');
+  bank[lang] = JSON.parse(match[1]).split(' ');
+}
+const spell = {ru: nspell(ruDictionary), uk: nspell(ukDictionary)};
+const alphabets = {ru: /^[А-ЯЁ]+$/u, uk: /^[А-ЯІЇЄҐ]+$/u};
+const forbidden = {
+  ru: new Set(['РОМА', 'СОЛ', 'ПОБЕРМЕТ', 'ПОБЕРМЁТ']),
+  uk: new Set(['ЛУЖА', 'ОКРАС', 'СТАРОЖ', 'СМОЛОСКИП'])
+};
+let failures = 0;
+for (const lang of ['ru', 'uk']) {
+  const words = bank[lang];
+  if (words.length < 100) {
+    console.error(lang + ': whitelist unexpectedly small (' + words.length + ')');
+    failures++;
+  }
+  if (new Set(words).size !== words.length) {
+    console.error(lang + ': duplicate words in whitelist');
+    failures++;
+  }
+  for (const word of words) {
+    if (word.length < 3 || word.length > 9 || !alphabets[lang].test(word) || /[ЬЪ]/u.test(word)) {
+      console.error(lang + ': invalid word shape: ' + word);
+      failures++;
+      continue;
+    }
+    if (forbidden[lang].has(word)) {
+      console.error(lang + ': forbidden word: ' + word);
+      failures++;
+    }
+    const lower = word.toLocaleLowerCase(lang === 'uk' ? 'uk-UA' : 'ru-RU');
+    const normalized = lang === 'ru' ? lower.replace(/ё/g, 'е') : lower;
+    const yoVariant = lang === 'ru' ? normalized.replace(/е/g, 'ё') : normalized;
+    if (!spell[lang].correct(normalized) && !spell[lang].correct(yoVariant)) {
+      console.error(lang + ': Hunspell rejected: ' + word);
+      failures++;
+    }
+  }
+  console.log(lang + ': ' + words.length + ' approved words passed Hunspell and structure checks');
+}
+if (failures) process.exit(1);
+console.log('Dictionary whitelist audit passed.');
