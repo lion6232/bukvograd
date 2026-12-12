@@ -3074,9 +3074,7 @@ function showReferralWelcome(){
   const userId=String(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id||'guest');
   const tutorialComplete=!!(S.tutorialSeenByLang&&S.tutorialSeenByLang[S.lang])||!!S.tutorialSeen||!!S.onboardingSeen;
   if(!tutorialComplete)return;
-  if(userId==='5528583899'){
-    try{if(localStorage.getItem('bukvograd:supportThanksSeen:'+userId)!=='1'||localStorage.getItem('bukvograd:supportThanksLaunch:'+userId)===BUKVOGRAD_LAUNCH_ID)return}catch(e){return}
-  }
+  try{if(localStorage.getItem('bukvograd:supportThanksSeen:'+userId)!=='1'||localStorage.getItem('bukvograd:supportThanksLaunch:'+userId)===BUKVOGRAD_LAUNCH_ID)return}catch(e){return}
   const key='bukvograd:referralWelcomeSeen:'+userId;
   try{
     if(localStorage.getItem(key)==='1')return;
@@ -3090,7 +3088,6 @@ function showReferralWelcome(){
 }
 function showSupportThanks(){
   const userId=String(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id||'guest');
-  if(userId!=='5528583899')return false;
   const tutorialComplete=!!(S.tutorialSeenByLang&&S.tutorialSeenByLang[S.lang])||!!S.tutorialSeen||!!S.onboardingSeen;
   if(!tutorialComplete)return false;
   const key='bukvograd:supportThanksSeen:'+userId;
