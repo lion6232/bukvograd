@@ -2150,7 +2150,7 @@ async function performWalletAction(action,item=null){
     const data=await response.json().catch(()=>({}));
     if(!response.ok||data.ok!==true)throw new Error(data.error||'Операция отклонена сервером');
     S.coins=Math.max(0,Number(data.coins)||0);
-    S.inv=data.inv&&typeof data.inv==='object'?data.inv:{l:0,w:0,p:0,s:0};
+    const walletInv=data.inv&&typeof data.inv==='object'?data.inv:{};S.inv={l:Math.max(0,Number(walletInv.l)||0),w:Math.max(0,Number(walletInv.w)||0),p:Math.max(0,Number(walletInv.p)||0),s:Math.max(0,Number(walletInv.s)||0)};
     S._localUpdatedAt=Date.now();
     try{localStorage.setItem('bukvograd1',JSON.stringify(S))}catch(e){}
     return data;
