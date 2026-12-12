@@ -2076,7 +2076,7 @@ async function ensureExpertLevels(lang){
      The remaining Erudite levels are appended in background batches. */
   EXPERT_LEVELS[lang]=out;
   for(const words of out)seen.add(words.slice().sort().join("|"));
-  const bank=[...new Set(playableWordBank(lang).filter(w=>w.length<=7))];
+  const bank=[...new Set(playableWordBank(lang).filter(w=>w.length<=9))];
   let seed=lang.split("").reduce((a,ch)=>((a*31+ch.charCodeAt(0))>>>0),2166136261);
   const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
   for(let tries=0;tries<60000&&out.length<1000;tries++){
@@ -2087,7 +2087,7 @@ async function ensureExpertLevels(lang){
    const words=[a,b,d],key=words.slice().sort().join("|");
    if(seen.has(key))continue;
    const placed=build(words);
-   if(placed.skipped.length||placed.words.length!==3||placed.letters.length>8||placed.rows>12||placed.cols>12)continue;
+   if(placed.skipped.length||placed.words.length!==3||placed.letters.length>12||placed.rows>12||placed.cols>12)continue;
    out.push(words);seen.add(key);
    if(tries%250===249)await new Promise(resolve=>setTimeout(resolve,0));
   }
