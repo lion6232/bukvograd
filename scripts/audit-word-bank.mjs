@@ -7,7 +7,8 @@ const html = fs.readFileSync('index.html', 'utf8');
 const matchBank = html.match(/const WORD_BANK=\{([\s\S]*?)\n\};/);
 if (!matchBank) throw new Error('WORD_BANK whitelist was not found');
 const bank = {};
-for (const lang of ['ru', 'uk']) {
+const languages = process.env.AUDIT_LANG ? [process.env.AUDIT_LANG] : ['ru', 'uk'];
+for (const lang of languages) {
   const match = matchBank[1].match(new RegExp('(?:^|\\n)' + lang + ':("(?:\\\\.|[^"\\\\])*")\\.split\\(" "\\)'));
   if (!match) throw new Error('Missing ' + lang + ' whitelist');
   bank[lang] = JSON.parse(match[1]).split(' ');
