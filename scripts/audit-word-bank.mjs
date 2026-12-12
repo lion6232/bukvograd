@@ -13,6 +13,9 @@ for (const lang of ['ru', 'uk']) {
   bank[lang] = JSON.parse(match[1]).split(' ');
 }
 const spell = {ru: nspell(ruDictionary), uk: nspell(ukDictionary)};
+const seedMatch = html.match(/const LEVEL_SEEDS=(\\{[\\s\\S]*?\\n\\};)/);
+if (!seedMatch) throw new Error('LEVEL_SEEDS was not found');
+const seeds = (new Function('return (' + seedMatch[1].slice(0, -1) + ')'))();
 const alphabets = {ru: /^[А-ЯЁ]+$/u, uk: /^[А-ЯІЇЄҐ]+$/u};
 const forbidden = {
   ru: new Set(['РОМА', 'СОЛ', 'ПОБЕРМЕТ', 'ПОБЕРМЁТ']),
@@ -21,6 +24,10 @@ const forbidden = {
 let failures = 0;
 for (const lang of ['ru', 'uk']) {
   const words = bank[lang];
+  for (const level of seeds[lang]) for (const word of level) if (!words.includes(word)) {
+    console.error(lang + ': level seed is not in approved whitelist: ' + word);
+    failures++;
+  }
   if (words.length < 100) {
     console.error(lang + ': whitelist unexpectedly small (' + words.length + ')');
     failures++;
