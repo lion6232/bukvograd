@@ -18,6 +18,15 @@ const seedMatch = html.match(/const LEVEL_SEEDS=(\{[\s\S]*?\n\};)/);
 if (!seedMatch) throw new Error('LEVEL_SEEDS was not found');
 const seeds = (new Function('return (' + seedMatch[1].slice(0, -1) + ')'))();
 const alphabets = {ru: /^[А-ЯЁ]+$/u, uk: /^[А-ЯІЇЄҐ]+$/u};
+const requiredGuards = [
+  '&&(WORD_BANK[lang]||[]).includes(value)',
+  'filter(word=>isPlayableDictionaryWord(lang,word))',
+  'playableWordBank(lang).filter(w=>w.length<=9)',
+  'BONUS_BANK[lang]||(BONUS_BANK[lang]=playableWordBank(lang))'
+];
+for (const guard of requiredGuards) {
+  if (!html.includes(guard)) throw new Error('Generation path is missing the whitelist guard: ' + guard);
+}
 const forbidden = {
   ru: new Set(['РОМА', 'СОЛ', 'ПОБЕРМЕТ', 'ПОБЕРМЁТ']),
   uk: new Set(['ЛУЖА', 'ОКРАС', 'СТАРОЖ', 'СМОЛОСКИП'])
