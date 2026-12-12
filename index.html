@@ -2101,8 +2101,15 @@ async function ensureExpertLevels(lang){
 
 /* ===== СОХРАНЕНИЕ ===== */
 let S;try{S=JSON.parse(localStorage.getItem('bukvograd1'))}catch(e){}
-S=Object.assign({lang:null,langSet:false,coins:125,open:0,stars:{},sfx:true,music:true,notif:true,inv:{l:1,w:0,p:0},openE:0,starsE:{},mode:'n',daily:'',tutorialSeen:false,tutorialSeenByLang:{},onboardingSeen:false},S||{});
-if(!S.inv||typeof S.inv!=='object')S.inv={};S.inv.l=Math.max(0,Number(S.inv.l)||0);S.inv.w=Math.max(0,Number(S.inv.w)||0);S.inv.s=Math.max(0,Number(S.inv.s===undefined?3:S.inv.s)||0);if(!S.tutorialSeenByLang||typeof S.tutorialSeenByLang!=='object')S.tutorialSeenByLang={};
+S=Object.assign({lang:null,langSet:false,coins:125,open:0,stars:{},sfx:true,music:true,notif:true,inv:{l:1,w:0,p:0,s:3},openE:0,starsE:{},mode:'n',daily:'',tutorialSeen:false,tutorialSeenByLang:{},onboardingSeen:false},S||{});
+function normalizeInventory(){
+  const inv=S.inv&&typeof S.inv==='object'?S.inv:{};
+  const count=(value,fallback=0)=>{const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.floor(n)):fallback};
+  S.inv={...inv,l:count(inv.l),w:count(inv.w),p:count(inv.p),s:count(inv.s,3)};
+  return S.inv;
+}
+normalizeInventory();
+if(!S.tutorialSeenByLang||typeof S.tutorialSeenByLang!=='object')S.tutorialSeenByLang={};
 if(!S.lang){const c=((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||navigator.language||'ru').slice(0,2);S.lang=T[c]?c:'ru'}
 const PROGRESS_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/player-progress';
 const WALLET_ACTIONS_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/wallet-actions';
@@ -2150,7 +2157,7 @@ async function performWalletAction(action,item=null){
     const data=await response.json().catch(()=>({}));
     if(!response.ok||data.ok!==true)throw new Error(data.error||'Операция отклонена сервером');
     S.coins=Math.max(0,Number(data.coins)||0);
-    const walletInv=data.inv&&typeof data.inv==='object'?data.inv:{};S.inv={l:Math.max(0,Number(walletInv.l)||0),w:Math.max(0,Number(walletInv.w)||0),p:Math.max(0,Number(walletInv.p)||0),s:Math.max(0,Number(walletInv.s)||0)};
+    const walletInv=data.inv&&typeof data.inv==='object'?data.inv:{};S.inv={...walletInv};normalizeInventory();
     S._localUpdatedAt=Date.now();
     try{localStorage.setItem('bukvograd1',JSON.stringify(S))}catch(e){}
     return data;
@@ -2181,7 +2188,7 @@ async function syncProgressNow(method='POST',keepalive=false){
       const saved=await response.json().catch(()=>null);
       if(saved&&saved.state&&typeof saved.state==='object'){
         S.coins=Math.max(0,Number(saved.state.coins)||0);
-        S.inv=saved.state.inv&&typeof saved.state.inv==='object'?saved.state.inv:{l:0,w:0,p:0,s:0};
+        S.inv=saved.state.inv&&typeof saved.state.inv==='object'?saved.state.inv:{l:0,w:0,p:0,s:3};normalizeInventory();
         if(Number.isFinite(Number(saved.state.open)))S.open=Math.max(0,Number(saved.state.open));
         if(Number.isFinite(Number(saved.state.openE)))S.openE=Math.max(0,Number(saved.state.openE));
         if(saved.state.stars&&typeof saved.state.stars==='object')S.stars=saved.state.stars;
@@ -2546,6 +2553,7 @@ function start(i,daily,duel){
   if(!S.tutorialSeenByLang[S.lang]){M(`<div class="mod"><div class="mh"><b><img class="game-icon" src="assets/icons/puzzle.webp?v=20261211e"> ${t('tutorialTitle')}</b></div><div style="font-size:18px;line-height:1.5;text-align:center;padding:8px 4px">${t('tutorialText')}</div><button class="btn g" data-a="tutorialDone">${t('tutorialOk')}</button></div>`);}else{showReferralWelcome();}
 }
 V.game=()=>{
+  normalizeInventory();
   const n=G.letters.length,R=98.8,C=130;
   const gs=G.e?'':(G.used===0?3:G.used<=1?2:1),gst=gs?`<span class="game-stars">${Array.from({length:3},(_,i)=>'<img class="game-icon" src="assets/icons/star.webp?v=20261211e" style="width:15px;opacity:'+(i<gs?'1':'.25')+'">').join('')}</span>`:'';
   const lt=G.letters.map((ch,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return`<div class="lt" style="left:50%;top:50%;--letter-angle:${a}rad;transform:translate(-50%,-50%) rotate(${a}rad) translateX(98.8px) rotate(${-a}rad)">${ch}</div>`}).join('');
@@ -2555,9 +2563,9 @@ V.game=()=>{
   <div class="game-progress"><span>${t('progress')}</span><div class="track"><div class="fill" id="progress-fill"></div></div><span class="count" id="progress-count">0/${G.words.length}</span></div>
   ${G.duelId?'<div class="duel-live-progress" id="duel-live-progress"><span>'+t('duelYou')+': 0/'+G.words.length+'</span><span>'+t('duelOpponent')+': 0/'+G.words.length+'</span><b>'+t('duelOpponentNotStarted')+'</b></div>':''}
   <div id="gridw"><div id="grid"></div></div><div id="prev"></div>
-  <div class="wheelw"><div class="wheel-tools wheel-tools-left"><button class="ib sq l" data-a="shuf"><img class="game-icon" src="assets/icons/refresh.webp?v=20261211e"><i>${S.inv.s}</i></button></div>
+  <div class="wheelw"><div class="wheel-tools wheel-tools-left"><button class="ib sq l" data-a="shuf"><img class="game-icon" src="assets/icons/refresh.webp?v=20261211e"><i>${Number(S.inv?.s)||0}</i></button></div>
   <div id="wheel">${lt}<svg id="trail" viewBox="0 0 260 260"></svg></div>
-  <div class="wheel-tools wheel-tools-right"><button class="ib sq r" data-a="hint"><img class="game-icon" src="assets/icons/bulb.webp?v=20261211e"><i>${S.inv.l}</i></button><button class="ib sq r2" data-a="hintw"><img class="game-icon" src="assets/icons/wand.webp?v=20261211e"><i>${S.inv.w}</i></button></div></div></div>`;
+  <div class="wheel-tools wheel-tools-right"><button class="ib sq r" data-a="hint"><img class="game-icon" src="assets/icons/bulb.webp?v=20261211e"><i>${Number(S.inv?.l)||0}</i></button><button class="ib sq r2" data-a="hintw"><img class="game-icon" src="assets/icons/wand.webp?v=20261211e"><i>${Number(S.inv?.w)||0}</i></button></div></div></div>`;
 };
 function updateProgress(){
   if(!G)return;
@@ -2798,7 +2806,7 @@ async function claimDailyChest(button){
    render();toast(result.reason==='already_claimed'?t('chestClaimed'):t('chestAds'));return;
   }
   S.coins=(Number(S.coins)||0)+Number(result.coins||0);
-  S.inv=S.inv||{l:0,w:0,s:0};S.inv.l=(Number(S.inv.l)||0)+1;
+  normalizeInventory();S.inv.l+=1;
   save();
   dailyChestStatus={...(dailyChestStatus||{}),claimed:true,ad_views:result.ad_views||0};
   render();
@@ -3257,7 +3265,7 @@ async function buyCoinsStars(productCode,button){
             const check=await fetch(VIP_API,{method:'POST',headers,body:JSON.stringify({action:'order_status',order_id:data.order_id})});
             const result=await check.json();
             if(check.ok&&result.status==='paid'&&Number.isFinite(Number(result.coins))&&Number.isFinite(Number(result.hints))){
-              S.coins=Number(result.coins);S.inv=S.inv||{l:0,w:0,s:0};S.inv.l=Number(result.hints);S._localUpdatedAt=Date.now();save();await syncProgressNow('POST');confirmed=true;break;
+              S.coins=Number(result.coins);normalizeInventory();S.inv.l=Number(result.hints)||0;S._localUpdatedAt=Date.now();save();await syncProgressNow('POST');confirmed=true;break;
             }
           }catch(e){}
           await new Promise(resolve=>setTimeout(resolve,800));
@@ -3284,7 +3292,7 @@ async function showAdsgramRewardForKind(kind){
   usage[kind]=(usage[kind]||0)+1;S.adUsage=usage;
   if(kind==='coins'){S.coins=(Number(S.coins)||0)+60;toast(t('adCoinsToast'))}
   else if(!G||cur!=='game'||G.over){
-   const key=kind==='letter'?'l':kind==='shuffle'?'s':'w';S.inv=S.inv||{l:0,s:0,w:0};S.inv[key]=(S.inv[key]||0)+1;toast(t('adHintAdded'));
+   const key=kind==='letter'?'l':kind==='shuffle'?'s':'w';normalizeInventory();S.inv[key]=(Number(S.inv[key])||0)+1;toast(t('adHintAdded'));
   }else if(kind==='shuffle'){G.letters=shuf(G.letters);G.used++;render();toast(t('adShuffled'))}
   else if(kind==='letter'){const cells=Object.values(G.cells).filter(x=>!x.open);if(cells.length){cells[Math.random()*cells.length|0].open=true;G.used++;render();check()}else toast(t('adAllLetters'))}
   else if(kind==='word'){const words=G.words.filter(x=>!x.found);if(words.length){words[Math.random()*words.length|0].cells.forEach(x=>x.open=true);G.used++;render();check()}else toast(t('adAllWords'))}
@@ -3479,8 +3487,7 @@ async function restoreBukvogradProgress(){
       }else{
         S=Object.assign(S,result.state);
         levelPage=Math.floor(OP()/20);
-        if(!S.inv||typeof S.inv!=='object')S.inv={};
-        S.inv.l=Math.max(0,Number(S.inv.l)||0);S.inv.w=Math.max(0,Number(S.inv.w)||0);S.inv.s=Math.max(0,Number(S.inv.s===undefined?3:S.inv.s)||0);
+        normalizeInventory();
         try{localStorage.setItem('bukvograd1',JSON.stringify(S))}catch(e){}
         document.documentElement.lang=S.lang||'ru';
         // Cloud restore may finish after the player has already opened another screen.
