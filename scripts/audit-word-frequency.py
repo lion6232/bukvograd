@@ -1,15 +1,16 @@
-import re, json, sys
+import re
+import json
 from pathlib import Path
 from wordfreq import zipf_frequency
 
 html = Path("index.html").read_text(encoding="utf-8")
-m = re.search(r"const WORD_BANK=\\{([\\s\\S]*?)\\n\\};", html)
+m = re.search(r"const WORD_BANK=\{([\s\S]*?)\n\};", html)
 if not m:
     raise SystemExit("WORD_BANK whitelist not found")
 thresholds = {"ru": 2.0, "uk": 1.7}
 failed = 0
 for lang, threshold in thresholds.items():
-    item = re.search(r"(?:^|\\n)" + lang + r':("(?:\\\\.|[^"\\\\])*")\\.split\\(" "\\)', m.group(1))
+    item = re.search(r'(?:^|\n)' + lang + r':("(?:\\.|[^"\\])*")\.split\(" "\)', m.group(1))
     if not item:
         raise SystemExit("Missing " + lang + " whitelist")
     words = json.loads(item.group(1)).split()
