@@ -4,7 +4,7 @@ import ruDictionary from 'dictionary-ru';
 import ukDictionary from 'dictionary-uk';
 
 const html = fs.readFileSync('index.html', 'utf8');
-const matchBank = html.match(/const WORD_BANK=\\{([\\s\\S]*?)\\n\\};/);
+const matchBank = html.match(/const WORD_BANK=\{([\s\S]*?)\n\};/);
 if (!matchBank) throw new Error('WORD_BANK whitelist was not found');
 const bank = {};
 for (const lang of ['ru', 'uk']) {
@@ -13,7 +13,7 @@ for (const lang of ['ru', 'uk']) {
   bank[lang] = JSON.parse(match[1]).split(' ');
 }
 const spell = {ru: nspell(ruDictionary), uk: nspell(ukDictionary)};
-const seedMatch = html.match(/const LEVEL_SEEDS=(\\{[\\s\\S]*?\\n\\};)/);
+const seedMatch = html.match(/const LEVEL_SEEDS=(\{[\s\S]*?\n\};)/);
 if (!seedMatch) throw new Error('LEVEL_SEEDS was not found');
 const seeds = (new Function('return (' + seedMatch[1].slice(0, -1) + ')'))();
 const alphabets = {ru: /^[А-ЯЁ]+$/u, uk: /^[А-ЯІЇЄҐ]+$/u};
