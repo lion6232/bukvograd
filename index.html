@@ -3070,11 +3070,17 @@ let homeScreenStatus='checking';
 let homeScreenWasAdded=false;
 try{homeScreenWasAdded=localStorage.getItem('bukvogradHomeScreenAdded')==='1'}catch(e){}
 function showReferralWelcome(){
-  if(!isBukvogradTestAccount())return;
+  const userId=String(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id||'guest');
   const tutorialComplete=!!(S.tutorialSeenByLang&&S.tutorialSeenByLang[S.lang])||!!S.tutorialSeen||!!S.onboardingSeen;
   if(!tutorialComplete)return;
-  const key=bukvogradTestStorageKey('referralWelcomeSeen');
-  try{if(localStorage.getItem(key)==='1')return}catch(e){return}
+  const key='bukvograd:referralWelcomeSeen:'+userId;
+  try{
+    if(localStorage.getItem(key)==='1')return;
+    // Preserve the one-time display already completed on the original test account.
+    if(userId===BUKVOGRAD_TEST_ACCOUNT_ID&&localStorage.getItem(bukvogradTestStorageKey('referralWelcomeSeen'))==='1'){
+      localStorage.setItem(key,'1');return;
+    }
+  }catch(e){return}
   M('<div class="mod intro-mod"><div class="mh"><b>'+t('referralWelcomeTitle')+'</b><button class="x" data-a="referralWelcomeClose">×</button></div><div class="intro-symbol">🎁</div><div class="intro-step-text">'+t('referralWelcomeText')+'</div><div class="panel" style="display:flex;justify-content:center;gap:12px;align-items:center;font-size:19px;font-weight:900;color:#18407f"><span>🪙 +100</span><span>⭐ '+t('referralWelcomeVip')+'</span></div><button class="btn g" data-a="referralWelcomeClose">'+t('referralWelcomeButton')+'</button></div>');
   try{localStorage.setItem(key,'1')}catch(e){}
 }
