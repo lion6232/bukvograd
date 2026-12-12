@@ -31,6 +31,9 @@ const forbidden = {
   ru: new Set(['РОМА', 'СОЛ', 'ПОБЕРМЕТ', 'ПОБЕРМЁТ']),
   uk: new Set(['ЛУЖА', 'ОКРАС', 'СТАРОЖ', 'СМОЛОСКИП'])
 };
+const blocklistMatch = html.match(/const WORD_BLOCKLIST=(\{[\s\S]*?\n\};)/);
+if (!blocklistMatch) throw new Error('WORD_BLOCKLIST was not found');
+const blocklist = new Function('return (' + blocklistMatch[1].slice(0, -1) + ')')();
 let failures = 0;
 for (const lang of languages) {
   const words = bank[lang];
@@ -51,6 +54,10 @@ for (const lang of languages) {
       console.error(lang + ': invalid word shape: ' + word);
       failures++;
       continue;
+    }
+    if (blocklist[lang]?.has(word)) {
+      console.error(lang + ': word is present in WORD_BLOCKLIST: ' + word);
+      failures++;
     }
     if (forbidden[lang].has(word)) {
       console.error(lang + ': forbidden word: ' + word);
