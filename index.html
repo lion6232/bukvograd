@@ -3175,7 +3175,7 @@ async function refreshVipStatus(rerender=true){
     if(!response.ok)throw new Error('HTTP '+response.status);
     const data=await response.json();const previousVipUntil=vipUntil;const hadLoadedVipStatus=vipStatusLoaded;vipUntil=data.vip_until||null;vipStatusReady=true;vipStatusLoaded=true;
     try{if(vipUntil)localStorage.setItem('bukvogradVipUntil',vipUntil);else localStorage.removeItem('bukvogradVipUntil')}catch(e){}
-    if(hadLoadedVipStatus&&isBukvogradTestAccount()&&vipUntil&&Date.parse(vipUntil)>Date.now()&&(!previousVipUntil||Date.parse(vipUntil)>Date.parse(previousVipUntil)))showVipBenefits();
+    if(isBukvogradTestAccount()&&vipUntil&&Date.parse(vipUntil)>Date.now()&&(!hadLoadedVipStatus||!previousVipUntil||Date.parse(vipUntil)>Date.parse(previousVipUntil)))showVipBenefits();
     if(rerender&&cur==='shop')render();
     return true;
   }catch(error){vipStatusReady=true;console.warn('VIP status is temporarily unavailable.',error);return false}
