@@ -3402,8 +3402,8 @@ document.addEventListener('click',e=>{
     case 'extras':go('extras');break;
     case 'achievements':go('achievements');break;
     case 'challenges':go('challenges');refreshChannelTaskStatus();break;
-    case 'league':go('league');refreshChannelTaskStatus();break;
-    case 'openChannelTask':window.open('https://t.me/+48V9fd7no0E4OWJi','_blank');break;
+    case 'league':go('league');break;
+    case 'openChannelTask':if(tg&&typeof tg.openTelegramLink==='function')tg.openTelegramLink('https://t.me/+48V9fd7no0E4OWJi');else window.open('https://t.me/+48V9fd7no0E4OWJi','_blank');break;
     case 'claimChannelTask':{
       if(channelTaskBusy||channelTaskClaimed)break;
       const h=telegramProgressHeaders();if(!h){toast(t('duelTelegramOnly'));break}
