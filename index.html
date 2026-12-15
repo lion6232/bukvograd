@@ -6057,6 +6057,34 @@ html,body{
 }
 </style>
 
+<style id="bukvograd-menu-icon-centering">
+/* Иконки подарка и ёлки имеют одинаковую оптическую область и центр. */
+#app .scr.menu.premium-home .menu-secondary>button[data-a="shop"]>.game-icon,
+#app .scr.menu.premium-home .menu-rewards-duels>button[data-a="newyear"]>.newyear-menu-icon{
+  display:grid!important;
+  place-items:center!important;
+  box-sizing:border-box!important;
+  width:36px!important;
+  height:36px!important;
+  min-width:36px!important;
+  max-width:36px!important;
+  flex:0 0 36px!important;
+  margin:0!important;
+  padding:0!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  line-height:1!important;
+  text-align:center!important;
+  vertical-align:middle!important;
+}
+#app .scr.menu.premium-home .menu-rewards-duels>button[data-a="newyear"]>.newyear-menu-icon{
+  font-size:29px!important;
+}
+#app .scr.menu.premium-home .menu-secondary>button[data-a="shop"]{
+  align-items:center!important;
+}
+</style>
+
 <style id="bukvograd-stage3-round-controls">
 /* Этап 3: круглые контролы, единые SVG и свободное место под нижний бортик. */
 #app .btn-3d--round{
