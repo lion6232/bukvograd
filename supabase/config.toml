@@ -20,3 +20,6 @@ verify_jwt = false
 
 [functions.bukvograd-bot]
 verify_jwt = false
+
+[functions.new-year-tournament]
+verify_jwt = false
