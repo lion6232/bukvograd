@@ -2770,6 +2770,7 @@ V.shop=()=>{
   return`<div class="scr shop-screen"><div class="bar">${backBtn('shopback',true)}<b style="font-size:18px">${t('shop')}</b>${coinBalance('coinPacks')}</div>
   ${chestPanel}
   ${adsPanel}
+  <div class="panel channel-subscription-shop-task"><div class="shop-heading">📢 ${ex("channelTask")}</div><div class="shop-info">${ex("channelTaskInfo")}</div><div class="shop-item"><span>🪙 100</span><div class="channel-task-actions"><button class="btn b" data-a="openChannelTask">${ex("channelTaskJoin")}</button>${channelTaskClaimed?'<span class="ex-claimed">✓ '+ex("channelTaskDone")+'</span>':'<button class="btn g" data-a="claimChannelTask" '+(channelTaskBusy?'disabled':'')+'>'+ex("channelTaskCheck")+'</button>'}</div></div></div>
 
   <div class="panel shop-coins-panel">${it.map(x=>'<div class="shop-item"><div class="coin-reward-label"><span>'+x[2]+'</span><div class="ic">'+x[1]+'</div></div><button class="btn g" data-a="buy" data-k="'+x[0]+'" data-p="'+x[3]+'"><img class="game-icon" src="assets/icons/coin.webp?v=20261211e"> '+x[3]+'<br>'+t('buy')+'</button></div>').join('')}</div>
   <div class="panel stars-coins-panel" id="coin-packs"><div class="shop-heading">${coinPackTitle}</div><div class="shop-info">${coinPackInfo}</div>
@@ -3102,10 +3103,10 @@ let channelTaskClaimed=false,channelTaskBusy=false;
 const CHANNEL_TASK_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/channel-subscription-reward';
 async function refreshChannelTaskStatus(){
  const h=telegramProgressHeaders();if(!h)return;
- try{const r=await fetch(CHANNEL_TASK_API,{method:'POST',headers:h,body:JSON.stringify({action:'status'}),cache:'no-store'});const d=await r.json().catch(()=>({}));if(r.ok&&d.ok){channelTaskClaimed=!!d.claimed;if(cur==='challenges')render()}}
+ try{const r=await fetch(CHANNEL_TASK_API,{method:'POST',headers:h,body:JSON.stringify({action:'status'}),cache:'no-store'});const d=await r.json().catch(()=>({}));if(r.ok&&d.ok){channelTaskClaimed=!!d.claimed;if(cur==='challenges'||cur==='shop')render()}}
  catch(e){console.warn('Channel task status check failed',e)}
 }
-V.challenges=()=>'<div class="scr ex-screen ex-list-screen"><div class="bar ex-header">'+backBtn("extras")+'<b>'+ex("daily")+'</b><span></span></div><div class="ex-list"><article class="ex-card'+(channelTaskClaimed?' is-claimed':'')+'"><div class="ex-card-main"><div class="ex-card-icon">📢</div><div class="ex-card-copy"><b class="ex-card-title">'+ex("channelTask")+'</b><div class="ex-card-desc">'+ex("channelTaskInfo")+'</div></div><div class="ex-card-count">100 🪙</div></div><div class="ex-card-foot"><button class="btn b" data-a="openChannelTask">'+ex("channelTaskJoin")+'</button>'+(channelTaskClaimed?'<span class="ex-claimed">✓ '+ex("channelTaskDone")+'</span>':'<button class="btn g ex-claim" data-a="claimChannelTask" '+(channelTaskBusy?'disabled':'')+'>'+ex("channelTaskCheck")+'</button>')+'</div></article>'+exT().map(x=>exCard(x,exQ().claimed.includes(x.id),x.v>=x.g&&!exQ().claimed.includes(x.id)?"claimChallenge":null)).join("")+'</div></div>';
+V.challenges=()=>'<div class="scr ex-screen ex-list-screen"><div class="bar ex-header">'+backBtn("extras")+'<b>'+ex("daily")+'</b><span></span></div><div class="ex-list">'+exT().map(x=>exCard(x,exQ().claimed.includes(x.id),x.v>=x.g&&!exQ().claimed.includes(x.id)?"claimChallenge":null)).join("")+'</div></div>';
 let exReq=0;
 async function loadWeeklyLeague(){const id=++exReq,box=document.getElementById("weekly-list");if(!box)return;box.innerHTML='<div class="ex-loading">'+ex("loading")+'</div>';const h=telegramProgressHeaders();if(!h){box.textContent=ex("error");return}try{const r=await fetch(PLAYER_RANKING_API,{headers:h,cache:"no-store"});if(!r.ok)throw Error();const d=await r.json();if(id!==exReq||cur!=="league")return;const rows=Array.isArray(d.weekly_players)?d.weekly_players:[];box.innerHTML=rows.length?'<div class="ex-league-rows">'+rows.map(p=>'<div class="row rating-player'+(p.is_me?" me":"")+'"><b>'+p.rank+'</b><i class="rating-avatar">🏅</i><span class="rating-name">'+(p.is_me? t('ratingYou') : escapeRatingText(p.username?'@'+String(p.username).replace(/^@/,''):(p.name||'Игрок')))+'</span><strong class="rating-score">'+Number(p.points||0).toLocaleString()+' <small>'+ex("points")+'</small></strong></div>').join("")+'</div>':'<div class="ex-empty"><div class="ex-trophy">🏆</div><h2>'+ex("emptyTitle")+'</h2><p>'+ex("emptyText")+'</p><button class="btn g" data-a="play">'+ex("play")+'</button></div>'}catch(e){if(id===exReq)box.textContent=ex("error")}}
 V.league=()=>'<div class="scr ex-screen ex-league-screen"><div class="bar ex-header">'+backBtn("extras")+'<b>'+ex("league")+'</b><span></span></div><div class="ex-league-panel" id="weekly-list"><div class="ex-loading">'+ex("loading")+'</div></div><div class="ex-info-card"><span>ℹ️</span><p>'+ex("info")+'</p></div></div>';
@@ -3411,7 +3412,7 @@ document.addEventListener('click',e=>{
       fetch(CHANNEL_TASK_API,{method:'POST',headers:h,body:JSON.stringify({action:'claim'})})
         .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||ex('channelTaskError'));if(!d.subscribed){toast(ex('channelTaskNeed'));return}channelTaskClaimed=!!d.claimed;if(d.awarded&&Number.isFinite(Number(d.coins)))S.coins=Number(d.coins);save();render();if(d.awarded)toast('+100 🪙')})
         .catch(err=>{toast(err.message||ex('channelTaskError'))})
-        .finally(()=>{channelTaskBusy=false;if(cur==='challenges')render()});
+        .finally(()=>{channelTaskBusy=false;if(cur==='challenges'||cur==='shop')render()});
       break;
     }
     case 'claimChallenge':{const q=exQ(),x=exT().find(z=>z.id===d.id);if(x&&x.v>=x.g&&!q.claimed.includes(x.id)){el.disabled=true;performWalletAction('claim_reward',x.id).then(()=>{q.claimed.push(x.id);save();render()}).catch(error=>{toast(error.message||'Награда пока недоступна');el.disabled=false})}break}
