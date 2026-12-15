@@ -161,7 +161,6 @@ Deno.serve(async (req: Request) => {
       ranked = rows.map((row: any) => {
         const state = row.state && typeof row.state === "object" ? row.state : {};
         const stars = countStars(state.stars) + countStars(state.starsE);
-        const coins = Number(state.coins);
         const weekly = state.weeklyLeague && typeof state.weeklyLeague === "object"
           ? state.weeklyLeague
           : {};
@@ -170,7 +169,7 @@ Deno.serve(async (req: Request) => {
           first_name: clean(row.telegram_first_name, 64),
           last_name: clean(row.telegram_last_name, 64),
           username: clean(row.telegram_username, 32),
-          points: stars * 150 + (Number.isFinite(coins) ? Math.max(0, Math.floor(coins)) : 0),
+          points: stars * 150,
           weekly_points: Number.isFinite(Number(weekly.points)) ? Math.max(0, Math.floor(Number(weekly.points))) : 0,
           weekly_week: clean(weekly.week, 10),
           updated_at: row.updated_at || "",
