@@ -3481,7 +3481,7 @@ document.addEventListener('click',e=>{
     case 'ratingRefresh':playerRankingPage=0;loadPlayerRanking(0);break;
     case 'ratingPage':loadPlayerRanking(Number(d.page));break;
     case 'shuf':if(G.over)break;if(S.inv.s<=0){back='game';go('shop');break}el.disabled=true;performWalletAction('shuffle').then(()=>{if(!G||G.over)return;G.letters=shuf(G.letters);save();beep(500,.1);render()}).catch(error=>{toast(error.message||t('poor'));el.disabled=false});break;
-    case 'shop':{closeM();back=cur;dailyChestStatus=null;go('shop');dailyChestRequest('status').then(data=>{dailyChestStatus=data;if(cur==='shop'){const panel=document.querySelector('.shop-chest-panel');if(panel)panel.outerHTML=renderDailyChestShopPanel()}}).catch(e=>console.warn('Daily chest status failed',e));break}
+    case 'shop':{closeM();back=cur;dailyChestStatus=null;go('shop');refreshChannelTaskStatus();dailyChestRequest('status').then(data=>{dailyChestStatus=data;if(cur==='shop'){const panel=document.querySelector('.shop-chest-panel');if(panel)panel.outerHTML=renderDailyChestShopPanel()}}).catch(e=>console.warn('Daily chest status failed',e));break}
     case 'shopback':go(back==='game'&&G&&!G.over?'game':back==='menu'?'menu':'levels');break;
     case 'buy':{const item=d.k;if(!['l','w','s'].includes(item)){toast(t('poor'));break}el.disabled=true;performWalletAction('shop_buy',item).then(()=>{save();beep(900,.2);toast(t('bought'));render()}).catch(error=>{toast(error.message||t('poor'));el.disabled=false});break}
     case 'hint':case 'hintw':{
