@@ -1934,6 +1934,35 @@ body[data-screen="win"] #app{background:#143b63!important}
 
 <meta name="bukvograd-build" content="20261211e">
 
+<style id="bukvograd-newyear-layout-fix">
+#app .menu-rewards-duels{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#app .menu-rewards-duels>.btn{width:100%!important;min-width:0!important;min-height:58px!important;box-sizing:border-box!important;white-space:normal!important;line-height:1.15!important;padding:7px 9px!important;font-size:clamp(13px,3.8vw,16px)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important}
+#app .menu-rewards-duels .newyear-menu-icon{font-size:27px;flex:0 0 auto}
+#app .menu-rewards-duels .newyear-menu-btn span:last-child{min-width:0;overflow-wrap:anywhere}
+#app .newyear-screen{overflow-y:auto!important;align-items:stretch!important}
+#app #new-year-tournament-content{display:flex!important;flex-direction:column!important;gap:14px!important;padding:clamp(12px,3.5vw,18px)!important;overflow:visible!important}
+#app .ny-hero{text-align:center;padding:8px 4px 14px;border-bottom:1px solid #cfe1f0}
+#app .ny-tree{font-size:34px;line-height:1.2}
+#app .ny-hero h2{margin:5px 0 7px;font-size:clamp(20px,5.2vw,25px);line-height:1.2;overflow-wrap:anywhere}
+#app .ny-status{margin:0 auto;max-width:36em;font-size:14px;line-height:1.4;color:#52677e}
+#app .ny-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+#app .ny-stats>div{min-width:0;padding:10px 6px;border-radius:14px;background:linear-gradient(180deg,#f4faff,#e5f2ff);border:1px solid #d4e6f5}
+#app .ny-stats small{display:block;font-size:12px;color:#536d87;line-height:1.25}
+#app .ny-stats b{display:block;margin-top:4px;font-size:22px;line-height:1.15;color:#19477d;overflow-wrap:anywhere}
+#app .ny-section{min-width:0}
+#app .ny-section h3{margin:0 0 9px;font-size:19px;line-height:1.25}
+#app .ny-prize-list{display:flex;flex-direction:column;gap:8px}
+#app .ny-prize-card{display:grid!important;grid-template-columns:42px minmax(0,1fr)!important;grid-template-rows:auto auto;column-gap:10px;align-items:center;min-width:0;padding:11px 12px;border:1px solid #d9e9f7;border-bottom:4px solid #c6dced;border-radius:17px;background:linear-gradient(145deg,#fff,#edf6ff);box-shadow:0 3px 9px #24577a12}
+#app .ny-prize-medal{grid-column:1;grid-row:1/3;display:grid;place-items:center;font-size:27px;line-height:1}
+#app .ny-prize-place{grid-column:2;grid-row:1;font-size:12px;font-weight:800;line-height:1.2;color:#60758b}
+#app .ny-prize-name{grid-column:2;grid-row:2;min-width:0;font-size:15px;line-height:1.3;font-weight:900;color:#19477d;white-space:normal;overflow-wrap:anywhere}
+#app .ny-leaderboard{display:flex;flex-direction:column;gap:7px;min-width:0}
+#app .ny-leaderboard .rating-player{display:grid!important;grid-template-columns:28px 36px minmax(0,1fr) auto!important;gap:8px!important;align-items:center!important;min-width:0;padding:9px!important}
+#app .ny-leaderboard .rating-name{min-width:0;overflow-wrap:anywhere;white-space:normal}
+#app .ny-leaderboard .rating-score{white-space:nowrap;font-size:14px}
+#app .ny-rules{margin:0;padding:4px 2px 10px;text-align:center;font-size:12px;line-height:1.45;color:#60758b}
+@media(max-width:360px){#app .ny-leaderboard .rating-player{grid-template-columns:24px 32px minmax(0,1fr) auto!important;gap:6px!important}#app .ny-prize-name{font-size:14px}}
+</style>
 </head>
 <body>
 <div id="language-screen" aria-label="Language selection"></div><div id="app"></div>
@@ -3104,11 +3133,12 @@ async function loadNewYearTournament(){
   const prizeHtml=prizes.map(p=>'<div class="ny-prize-card"><span class="ny-prize-medal">'+(['🥇','🥈','🥉','🎁','🎁'][p.place-1]||'🎁')+'</span><span class="ny-prize-place">'+p.place+' '+newYearText('место','місце','place')+'</span><b class="ny-prize-name">'+escapeRatingText(prizeNames[p.place-1]||p.prize)+'</b></div>').join('');
   const players=data.players||[];
   const rows=players.length?players.slice(0,50).map(p=>'<div class="row rating-player'+(p.is_me?' me':p.rank===1?' first':'')+'"><b>'+p.rank+'</b><i class="rating-avatar">'+escapeRatingText((p.username||p.name||'И').slice(0,1).toUpperCase())+'</i><span class="rating-name">'+escapeRatingText(p.name)+(p.is_me?'<small class="rating-you">'+t('ratingYou')+'</small>':'')+'</span><strong class="rating-score">'+Number(p.points||0).toLocaleString()+' <small>'+t('ratingPoints')+'</small></strong></div>').join(''):'<div class="rating-state">'+newYearText('Пока нет участников. Пройди уровень — и появишься здесь!','Поки немає учасників. Пройди рівень — і з’явишся тут!','No players yet. Complete a level to appear here!')+'</div>';
-  const status=data.active?newYearText('Турнир идёт! Очки начисляются за впервые пройденные уровни.','Турнір триває! Бали нараховуються за вперше пройдені рівні.','Tournament is live! Points are awarded for first-time level completions.') : newYearText('Турнир завершён. Итоговые места определяются по рейтингу.','Турнір завершено. Підсумкові місця визначаються за рейтингом.','Tournament ended. Final places are determined by the leaderboard.');
-  box.innerHTML='<div style="text-align:center;padding:10px 4px"><div style="font-size:36px">🎄</div><b style="font-size:20px">'+escapeRatingText(data.title)+'</b><div style="margin-top:6px;font-size:13px;opacity:.8">'+status+'</div><div style="font-size:18px;font-weight:900;margin-top:10px">'+newYearText('Твои очки: ','Твої бали: ','Your points: ')+Number(data.my_points||0).toLocaleString()+'</div><div style="font-size:13px;opacity:.8">'+newYearText('Твоё место: ','Твоє місце: ','Your rank: ')+(data.my_rank?'#'+data.my_rank:newYearText('пока нет','поки немає','not ranked'))+'</div></div><div style="padding:8px"><b>'+newYearText('Призы','Призи','Prizes')+'</b>'+prizeHtml+'</div><div style="padding:8px"><b>'+newYearText('Турнирный рейтинг','Турнірний рейтинг','Tournament leaderboard')+'</b>'+rows+'</div><div style="font-size:12px;text-align:center;opacity:.75;padding:8px">'+newYearText('За каждый впервые пройденный уровень: 10 очков + 5 очков за каждую звезду. Дуэли и повторные прохождения не учитываются.','За кожен вперше пройдений рівень: 10 балів + 5 балів за кожну зірку. Дуелі та повторні проходження не враховуються.','Each first-time level completion: 10 points + 5 per star. Duels and replayed levels do not count.')+'</div>';
+  const now=Date.now(),startAt=new Date(data.starts_at).getTime(),endAt=new Date(data.ends_at).getTime();
+  const status=now<startAt?newYearText('Старт турнира — 16 декабря. Готовься к соревнованию!','Старт турніру — 16 грудня. Готуйся до змагання!','Tournament starts December 16. Get ready!'):now<endAt?newYearText('Турнир идёт! Очки начисляются за впервые пройденные уровни.','Турнір триває! Бали нараховуються за вперше пройдені рівні.','Tournament is live! Points are awarded for first-time level completions.'):newYearText('Турнир завершён. Итоговые места определяются по рейтингу.','Турнір завершено. Підсумкові місця визначаються за рейтингом.','Tournament ended. Final places are determined by the leaderboard.');
+  box.innerHTML='<div class="ny-hero"><div class="ny-tree">🎄</div><h2>'+escapeRatingText(data.title)+'</h2><p class="ny-status">'+status+'</p><div class="ny-stats"><div><small>'+newYearText('Твои очки','Твої бали','Your points')+'</small><b>'+Number(data.my_points||0).toLocaleString()+'</b></div><div><small>'+newYearText('Твоё место','Твоє місце','Your rank')+'</small><b>'+(data.my_rank?'#'+data.my_rank:'—')+'</b></div></div></div><section class="ny-section"><h3>'+newYearText('Призы','Призи','Prizes')+'</h3><div class="ny-prize-list">'+prizeHtml+'</div></section><section class="ny-section"><h3>'+newYearText('Турнирный рейтинг','Турнірний рейтинг','Tournament leaderboard')+'</h3><div class="ny-leaderboard">'+rows+'</div></section><p class="ny-rules">'+newYearText('За каждый впервые пройденный уровень: 10 очков + 5 очков за каждую звезду. Дуэли и повторные прохождения не учитываются.','За кожен вперше пройдений рівень: 10 балів + 5 балів за кожну зірку. Дуелі та повторні проходження не враховуються.','Each first-time level completion: 10 points + 5 per star. Duels and replayed levels do not count.')+'</p>';
  }catch(error){console.warn('New Year tournament load failed',error);box.textContent=newYearText('Не удалось загрузить турнир. Попробуй обновить страницу.','Не вдалося завантажити турнір. Спробуй оновити сторінку.','Could not load tournament. Try refreshing.')}
 }
-V.newyear=()=>'<div class="scr rating-screen"><div class="bar">'+backBtn('menu')+'<b>'+newYearText('Новогодний турнир','Новорічний турнір','New Year tournament')+'</b><span style="width:46px"></span></div><div class="panel" id="new-year-tournament-content"><div class="rating-state">'+newYearText('Загружаем…','Завантаження…','Loading…')+'</div></div><button class="btn b" data-a="newYearRefresh">'+t('ratingRefresh')+'</button><button class="btn p" data-a="menu">'+t('chats')+'</button></div>';
+V.newyear=()=>'<div class="scr rating-screen newyear-screen"><div class="bar">'+backBtn('menu')+'<b>'+newYearText('Новогодний турнир','Новорічний турнір','New Year tournament')+'</b><span style="width:46px"></span></div><div class="panel" id="new-year-tournament-content"><div class="rating-state">'+newYearText('Загружаем…','Завантаження…','Loading…')+'</div></div><button class="btn b" data-a="newYearRefresh">'+t('ratingRefresh')+'</button><button class="btn p" data-a="menu">'+t('chats')+'</button></div>';
 A.newyear=()=>loadNewYearTournament();
 
 
