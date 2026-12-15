@@ -3469,7 +3469,7 @@ document.addEventListener('click',e=>{
     case 'achievements':go('achievements');break;
     case 'challenges':go('challenges');refreshChannelTaskStatus();break;
     case 'league':go('league');break;
-    case 'openChannelTask':if(tg&&typeof tg.openTelegramLink==='function')tg.openTelegramLink('https://t.imem.me/bukvograd_news?inv=8n0DhuDfvz-5ggRV');else window.open('https://t.imem.me/bukvograd_news?inv=8n0DhuDfvz-5ggRV','_blank');break;
+    case 'openChannelTask':{const channelUrl='https://t.imem.me/bukvograd_news?inv=8n0DhuDfvz-5ggRV';if(tg&&typeof tg.openLink==='function')tg.openLink(channelUrl);else window.open(channelUrl,'_blank','noopener');break;}
     case 'claimChannelTask':{
       if(channelTaskBusy||channelTaskClaimed)break;
       const h=telegramProgressHeaders();if(!h){toast(t('duelTelegramOnly'));break}
