@@ -6378,3 +6378,75 @@ html,body{
  }
 }
 </style>
+
+
+<style id="home-menu-vertical-center-final">
+/* FINAL HOME MENU ALIGNMENT: icon centered above centered caption in every tile. */
+#app .scr.menu.premium-home .menu-bottom .menu-secondary>button.home-menu-item,
+#app .scr.menu.premium-home .menu-bottom .menu-rewards-duels>button.home-menu-item{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:34px auto!important;
+  justify-items:center!important;
+  align-content:center!important;
+  align-items:center!important;
+  justify-content:center!important;
+  justify-items:center!important;
+  gap:2px!important;
+  min-height:82px!important;
+  height:auto!important;
+  box-sizing:border-box!important;
+  padding:7px 8px!important;
+  text-align:center!important;
+  white-space:normal!important;
+}
+#app .scr.menu.premium-home .menu-bottom .menu-secondary>button.home-menu-item>.game-icon,
+#app .scr.menu.premium-home .menu-bottom .menu-rewards-duels>button.home-menu-item>.game-icon,
+#app .scr.menu.premium-home .menu-bottom .menu-rewards-duels>button.home-menu-item>.newyear-menu-icon{
+  grid-column:1!important;
+  grid-row:1!important;
+  display:grid!important;
+  place-items:center!important;
+  width:32px!important;
+  height:32px!important;
+  min-width:32px!important;
+  max-width:32px!important;
+  min-height:32px!important;
+  max-height:32px!important;
+  margin:0!important;
+  padding:0!important;
+  align-self:center!important;
+  justify-self:center!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  flex:none!important;
+  transform:none!important;
+  line-height:1!important;
+}
+#app .scr.menu.premium-home .menu-bottom .menu-rewards-duels>button.home-menu-item>.newyear-menu-icon{
+  font-size:30px!important;
+}
+#app .scr.menu.premium-home .menu-bottom .menu-secondary>button.home-menu-item>.home-menu-label,
+#app .scr.menu.premium-home .menu-bottom .menu-rewards-duels>button.home-menu-item>.home-menu-label{
+  grid-column:1!important;
+  grid-row:2!important;
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  align-self:center!important;
+  justify-self:center!important;
+  text-align:center!important;
+  text-indent:0!important;
+  line-height:1.05!important;
+  white-space:normal!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  flex:none!important;
+}
+#app .scr.menu.premium-home .menu-bottom .menu-rewards-duels>button.home-menu-item>.home-menu-label{
+  font-size:clamp(12px,3.3vw,15px)!important;
+}
+</style>
