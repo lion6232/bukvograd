@@ -2512,7 +2512,7 @@ V.menu=()=>`<div class="scr menu premium-home">
 <div class="mascot-wrap"><img class="mascot-art" id="bukvograd-mascot" src="assets/mascot.webp" alt="${S.lang==='uk'?'Кіт-мандрівник':S.lang==='en'?'Travelling cat':'Кот-путешественник'}" draggable="false"></div>
 <div class="scene-letter letter-a">${S.lang==='en'?'A':'А'}</div><div class="scene-letter letter-b">${S.lang==='en'?'B':'В'}</div><div class="scene-spark sp-a">✦</div><div class="scene-spark sp-b">✧</div>
 </div>
-<div class="menu-bottom"><button class="btn g big play-cta btn-3d btn-3d--green" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp?v=20261211e" alt=""></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p btn-3d" data-a="referrals"><img class="game-icon" src="assets/icons/friends.webp?v=20261211e" alt=""> ${t('friendsBtn')}</button><button class="btn b btn-3d" data-a="shop"><img class="game-icon" src="assets/icons/shop-v2.webp?v=20261211e" alt=""> ${S.lang==='en'?'Shop':'Магазин'}</button></div><div class="menu-rewards-duels"><button class="btn b btn-3d" data-a="extras"><img class="game-icon" src="assets/icons/rewards.webp?v=20261211e" alt=""> ${S.lang==='en'?'Rewards':S.lang==='uk'?'Нагороди':'Награды'}</button><button class="btn duel-menu-btn btn-3d" data-a="duels"><img class="game-icon" src="assets/icons/duels.webp?v=20261211e" alt=""> ${t('duels')}</button></div><button class="btn b home-shortcut" data-a="homeShortcut"><img class="game-icon" src="assets/icons/add_to_home_q68.webp?v=20261211e" alt=""> ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
+<div class="menu-bottom"><button class="btn g big play-cta btn-3d btn-3d--green" data-a="play"><span><img class="game-icon" src="assets/icons/play.webp?v=20261211e" alt=""></span> ${t('play')}</button><div class="menu-secondary"><button class="btn p btn-3d" data-a="referrals"><img class="game-icon" src="assets/icons/friends.webp?v=20261211e" alt=""> ${t('friendsBtn')}</button><button class="btn b btn-3d" data-a="shop"><img class="game-icon" src="assets/icons/shop-v2.webp?v=20261211e" alt=""> ${S.lang==='en'?'Shop':'Магазин'}</button></div><div class="menu-rewards-duels"><button class="btn p btn-3d" data-a="newyear">🎄 Новогодний турнир</button><button class="btn b btn-3d" data-a="extras"><img class="game-icon" src="assets/icons/rewards.webp?v=20261211e" alt=""> ${S.lang==='en'?'Rewards':S.lang==='uk'?'Нагороди':'Награды'}</button><button class="btn duel-menu-btn btn-3d" data-a="duels"><img class="game-icon" src="assets/icons/duels.webp?v=20261211e" alt=""> ${t('duels')}</button></div><button class="btn b home-shortcut" data-a="homeShortcut"><img class="game-icon" src="assets/icons/add_to_home_q68.webp?v=20261211e" alt=""> ${t(homeScreenStatus==='added'?'homeAdded':'homeAdd')}</button></div></div>`;
 
 V.levels=()=>{
   const n=LV().length,pages=Math.ceil(n/20);
@@ -3084,6 +3084,27 @@ A.duels=()=>{DuelsUI.refreshDuels(true);if(DuelsUI.activeTab==='rating')DuelsUI.
 V.rating=()=>'<div class="scr rating-screen"><div class="bar">'+backBtn('menu')+'<b>'+t('rate')+'</b><span style="width:46px"></span></div><div class="panel" id="rating-list"><div class="rating-state">'+t('ratingLoading')+'</div></div><button class="btn b" data-a="ratingRefresh">'+t('ratingRefresh')+'</button><button class="btn p" data-a="menu">'+t('chats')+'</button></div>';
 A.rating=()=>loadPlayerRanking();
 
+const NEW_YEAR_TOURNAMENT_API='https://pvfptzqevtgaxdohgjyi.supabase.co/functions/v1/new-year-tournament';
+function newYearText(ru,uk,en){return S.lang==='uk'?uk:S.lang==='en'?en:ru}
+async function loadNewYearTournament(){
+ const box=$('#new-year-tournament-content');if(!box)return;
+ box.innerHTML='<div class="rating-state">'+newYearText('Загружаем турнир…','Завантажуємо турнір…','Loading tournament…')+'</div>';
+ const headers=telegramProgressHeaders();if(!headers){box.textContent=newYearText('Открой игру через Telegram.','Відкрий гру через Telegram.','Open the game through Telegram.');return}
+ try{
+  const response=await fetch(NEW_YEAR_TOURNAMENT_API,{headers,cache:'no-store'});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||('HTTP '+response.status));
+  const prizes=data.prizes||[];
+  const prizeHtml=prizes.map(p=>'<div class="row" style="justify-content:space-between;padding:8px 10px;border-radius:12px;background:#fff2;margin:5px 0"><b>'+(['🥇','🥈','🥉','🎁','🎁'][p.place-1])+' '+p.place+' место</b><span>'+escapeRatingText(p.prize)+'</span></div>').join('');
+  const players=data.players||[];
+  const rows=players.length?players.slice(0,50).map(p=>'<div class="row rating-player'+(p.is_me?' me':p.rank===1?' first':'')+'"><b>'+p.rank+'</b><i class="rating-avatar">'+escapeRatingText((p.username||p.name||'И').slice(0,1).toUpperCase())+'</i><span class="rating-name">'+escapeRatingText(p.name)+(p.is_me?'<small class="rating-you">'+t('ratingYou')+'</small>':'')+'</span><strong class="rating-score">'+Number(p.points||0).toLocaleString()+' <small>'+t('ratingPoints')+'</small></strong></div>').join(''):'<div class="rating-state">'+newYearText('Пока нет участников. Пройди уровень — и появишься здесь!','Поки немає учасників. Пройди рівень — і з’явишся тут!','No players yet. Complete a level to appear here!')+'</div>';
+  const status=data.active?newYearText('Турнир идёт! Очки начисляются за впервые пройденные уровни.','Турнір триває! Бали нараховуються за вперше пройдені рівні.','Tournament is live! Points are awarded for first-time level completions.') : newYearText('Турнир завершён. Итоговые места определяются по рейтингу.','Турнір завершено. Підсумкові місця визначаються за рейтингом.','Tournament ended. Final places are determined by the leaderboard.');
+  box.innerHTML='<div style="text-align:center;padding:10px 4px"><div style="font-size:36px">🎄</div><b style="font-size:20px">'+escapeRatingText(data.title)+'</b><div style="margin-top:6px;font-size:13px;opacity:.8">'+status+'</div><div style="font-size:18px;font-weight:900;margin-top:10px">'+newYearText('Твои очки: ','Твої бали: ','Your points: ')+Number(data.my_points||0).toLocaleString()+'</div><div style="font-size:13px;opacity:.8">'+newYearText('Твоё место: ','Твоє місце: ','Your rank: ')+(data.my_rank?'#'+data.my_rank:newYearText('пока нет','поки немає','not ranked'))+'</div></div><div style="padding:8px"><b>'+newYearText('Призы','Призи','Prizes')+'</b>'+prizeHtml+'</div><div style="padding:8px"><b>'+newYearText('Турнирный рейтинг','Турнірний рейтинг','Tournament leaderboard')+'</b>'+rows+'</div><div style="font-size:12px;text-align:center;opacity:.75;padding:8px">'+newYearText('За каждый впервые пройденный уровень: 10 очков + 5 очков за каждую звезду. Дуэли и повторные прохождения не учитываются.','За кожен вперше пройдений рівень: 10 балів + 5 балів за кожну зірку. Дуелі та повторні проходження не враховуються.','Each first-time level completion: 10 points + 5 per star. Duels and replayed levels do not count.')+'</div>';
+ }catch(error){console.warn('New Year tournament load failed',error);box.textContent=newYearText('Не удалось загрузить турнир. Попробуй обновить страницу.','Не вдалося завантажити турнір. Спробуй оновити сторінку.','Could not load tournament. Try refreshing.')}
+}
+V.newyear=()=>'<div class="scr rating-screen"><div class="bar">'+backBtn('menu')+'<b>'+newYearText('Новогодний турнир','Новорічний турнір','New Year tournament')+'</b><span style="width:46px"></span></div><div class="panel" id="new-year-tournament-content"><div class="rating-state">'+newYearText('Загружаем…','Завантаження…','Loading…')+'</div></div><button class="btn b" data-a="newYearRefresh">'+t('ratingRefresh')+'</button><button class="btn p" data-a="menu">'+t('chats')+'</button></div>';
+A.newyear=()=>loadNewYearTournament();
+
+
 
 // ACHIEVEMENTS / DAILY TASKS / WEEKLY LEAGUE
 const EX={
@@ -3479,6 +3500,8 @@ document.addEventListener('click',e=>{
     case 'tolv':closeM();go('levels');break;
     case 'rating':closeM();go('rating');break;
     case 'ratingRefresh':playerRankingPage=0;loadPlayerRanking(0);break;
+    case 'newyear':go('newyear');break;
+    case 'newYearRefresh':loadNewYearTournament();break;
     case 'ratingPage':loadPlayerRanking(Number(d.page));break;
     case 'shuf':if(G.over)break;if(S.inv.s<=0){back='game';go('shop');break}el.disabled=true;performWalletAction('shuffle').then(()=>{if(!G||G.over)return;G.letters=shuf(G.letters);save();beep(500,.1);render()}).catch(error=>{toast(error.message||t('poor'));el.disabled=false});break;
     case 'shop':{closeM();back=cur;dailyChestStatus=null;go('shop');refreshChannelTaskStatus();dailyChestRequest('status').then(data=>{dailyChestStatus=data;if(cur==='shop'){const panel=document.querySelector('.shop-chest-panel');if(panel)panel.outerHTML=renderDailyChestShopPanel()}}).catch(e=>console.warn('Daily chest status failed',e));break}
