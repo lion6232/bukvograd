@@ -2201,6 +2201,11 @@ async function performWalletAction(action,item=null){
     const response=await fetch(WALLET_ACTIONS_API,{method:'POST',headers,body:JSON.stringify({action,item,reward_code:action==='claim_reward'?item:undefined,request_id:(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}))})});
     const data=await response.json().catch(()=>({}));
     if(!response.ok||data.ok!==true){
+      // A 409 can mean either stale inventory or insufficient funds.
+      // Do not mask an insufficient-balance response with the generic refresh notice.
+      const walletErrorText=String(data.error||data.code||'').toLowerCase();
+      const insufficientFunds=/(insufficient|not enough|low balance|balance too low|недостат|не вистач|мало монет)/i.test(walletErrorText);
+      if(response.status===409&&insufficientFunds)throw new Error(t('poor'));
       // Recover stale local inventory from the server's canonical progress.
       if(response.status===409){
         let refreshed=false;
