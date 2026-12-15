@@ -64,6 +64,24 @@ Deno.serve(async (req: Request) => {
       if (row.completed_at < entry.first) entry.first = row.completed_at;
       byUser.set(id,entry);
     }
+    // Verified referrals created during the tournament award the inviter 100 bonus points each.
+    const referralQuery = new URLSearchParams({
+      select:"inviter_telegram_id,invitee_telegram_id,created_at,status",
+      created_at:"gte."+cfg.starts_at,
+      and:"(created_at.lt."+cfg.ends_at+",status.eq.rewarded)",
+      limit:"10000"
+    });
+    const referralsRes = await fetch(base+"player_referrals?"+referralQuery.toString(),{headers});
+    if (!referralsRes.ok) throw new Error("Tournament referral scores unavailable");
+    const referrals = await referralsRes.json();
+    for (const referral of referrals) {
+      const id=String(referral.inviter_telegram_id);
+      if (!/^\\d+$/.test(id)) continue;
+      const entry=byUser.get(id)||{points:0,levels:0,first:referral.created_at};
+      entry.points+=100;
+      if (referral.created_at < entry.first) entry.first=referral.created_at;
+      byUser.set(id,entry);
+    }
     const ids = [...byUser.keys()];
     let profiles: any[] = [];
     if (ids.length) {
