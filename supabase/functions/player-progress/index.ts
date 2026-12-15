@@ -139,6 +139,7 @@ Deno.serve(async (req: Request) => {
           telegram_first_name: telegramUser.first_name || null,
           telegram_last_name: telegramUser.last_name || null,
           telegram_username: telegramUser.username || null,
+          updated_at: new Date().toISOString(),
         }),
       });
       if (!profileUpdate.ok) {
