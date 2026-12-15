@@ -81,7 +81,7 @@ Deno.serve(async (req: Request) => {
     const mine = ranked.find(p=>p.id===user.id);
     return json({
       title:cfg.title, starts_at:cfg.starts_at, ends_at:cfg.ends_at, status:cfg.status,
-      active:cfg.status==="active" && Date.now()<new Date(cfg.ends_at).getTime(),
+      active:cfg.status==="active" && Date.now()>=new Date(cfg.starts_at).getTime() && Date.now()<new Date(cfg.ends_at).getTime(),
       players:ranked.slice(0,100).map(({id,...p})=>p),
       my_rank:mine?.rank??null,my_points:mine?.points??0,my_levels:mine?.levels??0,
       total_players:ranked.length,
