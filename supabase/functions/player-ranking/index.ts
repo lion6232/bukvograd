@@ -158,6 +158,17 @@ Deno.serve(async (req: Request) => {
         if (pageRows.length < 1000) break;
       }
 
+      const bonusUrl = supabaseUrl.replace(/\/+$/, "") + "/rest/v1/player_ranking_bonus?select=telegram_user_id,points";
+      const bonusResponse = await fetch(bonusUrl, { headers });
+      if (!bonusResponse.ok) {
+        console.error("Player ranking bonus read failed", bonusResponse.status, await bonusResponse.text());
+        return response({ error: "Could not load player ranking bonuses" }, 500);
+      }
+      const bonusRows = await bonusResponse.json();
+      const bonusByUser = new Map<string, number>(
+        (Array.isArray(bonusRows) ? bonusRows : []).map((item: any) => [String(item.telegram_user_id), Number(item.points) || 0]),
+      );
+
       ranked = rows.map((row: any) => {
         const state = row.state && typeof row.state === "object" ? row.state : {};
         const stars = countStars(state.stars) + countStars(state.starsE);
@@ -169,7 +180,7 @@ Deno.serve(async (req: Request) => {
           first_name: clean(row.telegram_first_name, 64),
           last_name: clean(row.telegram_last_name, 64),
           username: clean(row.telegram_username, 32),
-          points: stars * 150,
+          points: stars * 150 + (bonusByUser.get(String(row.telegram_user_id)) || 0),
           weekly_points: Number.isFinite(Number(weekly.points)) ? Math.max(0, Math.floor(Number(weekly.points))) : 0,
           weekly_week: clean(weekly.week, 10),
           updated_at: row.updated_at || "",
