@@ -129,7 +129,7 @@ Deno.serve(async (req: Request) => {
       "Content-Type": "application/json",
     };
     const selectUrl = base + "?telegram_user_id=eq." + encodeURIComponent(telegramUserId) +
-      "&select=state,schema_version,updated_at&limit=1";
+      "&select=state,schema_version,updated_at,preferred_language&limit=1";
 
     if (req.method === "GET") {
       const profileUpdate = await fetch(base + "?telegram_user_id=eq." + encodeURIComponent(telegramUserId), {
@@ -152,7 +152,12 @@ Deno.serve(async (req: Request) => {
         return response({ error: "Could not load progress" }, 500);
       }
       const rows = await result.json();
-      return response({ state: rows[0]?.state ?? null, updated_at: rows[0]?.updated_at ?? null });
+      const row = rows[0];
+      const restoredState = row?.state && typeof row.state === "object" ? { ...row.state } : null;
+      if (restoredState && ["ru", "uk", "en"].includes(row?.preferred_language)) {
+        restoredState.lang = row.preferred_language;
+      }
+      return response({ state: restoredState, updated_at: row?.updated_at ?? null });
     }
 
     if (req.method === "DELETE") {
@@ -201,6 +206,9 @@ Deno.serve(async (req: Request) => {
         telegram_first_name: telegramUser.first_name || null,
         telegram_last_name: telegramUser.last_name || null,
         telegram_username: telegramUser.username || null,
+        ...(typeof body.state.lang === "string" && ["ru", "uk", "en"].includes(body.state.lang)
+          ? { preferred_language: body.state.lang }
+          : {}),
       }),
     });
     if (!profileResult.ok) {
