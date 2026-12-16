@@ -3461,11 +3461,11 @@ async function continueToNextLevel(button){
  start(n);
 }
 /* ===== ДЕЙСТВИЯ ===== */
-function setLang(l){S.lang=l;document.documentElement.lang=l;save();if(cur==='game'){go('levels')}else render()}
+function setLang(l){S.lang=l;document.documentElement.lang=l;save();void syncProgressNow('POST');if(cur==='game'){go('levels')}else render()}
 document.addEventListener('click',e=>{
   if(S.music)startBackgroundMusic();
   const firstLang=e.target.closest('[data-first-lang]');
-  if(firstLang){S.lang=firstLang.dataset.firstLang;S.langSet=true;document.documentElement.lang=S.lang;save();const screen=$('#language-screen');if(screen)screen.classList.remove('show');beep(660,.12);render();maybeShowFirstRunTutorial();return}
+  if(firstLang){S.lang=firstLang.dataset.firstLang;S.langSet=true;document.documentElement.lang=S.lang;save();void syncProgressNow('POST');const screen=$('#language-screen');if(screen)screen.classList.remove('show');beep(660,.12);render();maybeShowFirstRunTutorial();return}
   const el=e.target.closest('[data-a]');if(!el)return;
   const a=el.dataset.a,d=el.dataset;
   switch(a){
