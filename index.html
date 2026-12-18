@@ -6484,8 +6484,17 @@ html,body{
   transform:translateY(-50%)!important;
 }
 #app .newyear-screen>.bar>b{
-  flex:1 1 auto!important;
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  width:calc(100% - 136px)!important;
   min-width:0!important;
+  margin:0!important;
   text-align:center!important;
+}
+#app .newyear-screen>.bar>span{
+  width:0!important;
+  flex:0 0 0!important;
 }
 </style>
