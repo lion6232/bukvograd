@@ -6464,3 +6464,28 @@ html,body{
   font-size:clamp(12px,3.3vw,15px)!important;
 }
 </style>
+
+<style id="bukvograd-newyear-back-button-alignment">
+/* Новогодний турнир: фиксируем стрелку назад в той же позиции, что и на остальных экранах. */
+#app .newyear-screen>.bar{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:72px!important;
+  flex:0 0 auto!important;
+  padding:8px 68px!important;
+}
+#app .newyear-screen>.bar .back-btn{
+  position:absolute!important;
+  left:12px!important;
+  top:50%!important;
+  margin-top:-23px!important;
+  transform:none!important;
+}
+#app .newyear-screen>.bar>b{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  text-align:center!important;
+}
+</style>
